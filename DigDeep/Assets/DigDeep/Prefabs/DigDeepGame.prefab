@@ -82,6 +82,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5625426700930978155}
+  - {fileID: 7158134438326121370}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8885782632649181621
@@ -121,3 +122,62 @@ MonoBehaviour:
   crusher: {fileID: 1846557916, guid: 781aa91b10db2904bbb6375d450cbd00, type: 3}
   dynamite: {fileID: -1467981909, guid: ab98177c7145da14aa1cb0d4b3bb2407, type: 3}
   font: {fileID: 12800000, guid: 995492bfe62ca8149a3bc1e6ea771ebe, type: 3}
+--- !u!1 &7158134438326121369
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7158134438326121370}
+  - component: {fileID: 7158134438326121371}
+  m_Layer: 0
+  m_Name: DummyAds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7158134438326121370
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7158134438326121369}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6681187384812444713}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7158134438326121371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7158134438326121369}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 458bbeb2f01c456a8368462db2659b97, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DigDeep.DummyAds
+  networks:
+  - name: Network A
+    eCPM: 10
+    fillRate: 0.5
+  - name: Network B
+    eCPM: 9
+    fillRate: 0.6
+  - name: Network C
+    eCPM: 7
+    fillRate: 0.8
+  useBidding: 1
+  noFill: 0
+  askSeconds: 0.5
+  interstitialSeconds: 3
+  rewardedSeconds: 5

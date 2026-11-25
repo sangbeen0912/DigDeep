@@ -36,6 +36,9 @@ namespace DigDeep
         public int RunOil { get; private set; }
         public int Deepest { get; private set; }
         public int BestDepth { get; private set; }
+        public int CompletedAdRuns { get; private set; }
+        public int RewardedAdBlockedThrough { get; private set; }
+        public bool HasRunMinerals => RunCoal > 0 || RunIron > 0 || RunGold > 0 || RunDiamond > 0 || RunOil > 0;
         public TutorialProgress Tutorial { get; }
         public DropFailure LastDropFailure { get; private set; }
         public int HealthMaximum => Math.Max(1, settings.blockHealth);
@@ -47,7 +50,7 @@ namespace DigDeep
         public event Action<Vector2Int> Exploded;
         public int LastRewardAmount { get; private set; }
         public bool IsDynamite => Picks[Selected].Name == "DYNAMITE";
-        bool recordCelebrated;
+        bool recordCelebrated, runMineralBonusGranted;
         readonly GameSettings settings;
         OreSpawnManager ores;
         readonly Dictionary<Vector2Int, float> health = new Dictionary<Vector2Int, float>();
@@ -61,6 +64,8 @@ namespace DigDeep
         {
             this.settings = settings; Money = Math.Max(0, progress.money);
             BestDepth = Math.Max(0, progress.bestDepth);
+            CompletedAdRuns = progress.completedAdRuns;
+            RewardedAdBlockedThrough = progress.rewardedAdBlockedThrough;
             Tutorial = (progress.tutorial ?? new TutorialProgress()).Copy();
             Coal = Math.Max(0, progress.coal); Iron = Math.Max(0, progress.iron); Gold = Math.Max(0, progress.gold);
             Diamond = Math.Max(0, progress.diamond); Oil = Math.Max(0, progress.oil); EnergyTenths = Math.Max(0, progress.energyTenths);
@@ -77,6 +82,8 @@ namespace DigDeep
         public ProgressData Growth()
         {
             var data = new ProgressData { money = Money, coal = Coal, iron = Iron, gold = Gold, diamond = Diamond, oil = Oil, energyTenths = EnergyTenths, bestDepth = BestDepth, tutorial = Tutorial.Copy() };
+            data.completedAdRuns = CompletedAdRuns;
+            data.rewardedAdBlockedThrough = RewardedAdBlockedThrough;
             foreach (var entry in OreCatalog.All) if (discovered.Contains(entry.Kind)) data.discovered.Add(entry.Id);
             foreach (var p in Picks) data.picks.Add(new PickProgress { id = p.Name, power = p.Power, maximum = p.Maximum, upgrade = p.Upgrade });
             return data;
@@ -103,6 +110,7 @@ namespace DigDeep
             foreach (var p in Picks) p.Remaining = p.Maximum;
             Position = new Vector2Int(2, -1); Target = null; Selected = 0;
             recordCelebrated = false;
+            runMineralBonusGranted = false;
             RunIncome = RunCoal = RunIron = RunGold = RunDiamond = RunOil = Deepest = 0; State = SessionState.Ready; Changed?.Invoke();
         }
         public bool Select(int index)
@@ -215,6 +223,35 @@ namespace DigDeep
             CheckExhaustion(); GrowthChanged?.Invoke(); Exploded?.Invoke(cell); Changed?.Invoke(); return true;
         }
         public string ResultSummary() => "이번 판 도달 깊이\n" + Deepest + "행";
+        public void CountCompletedAdRun()
+        {
+            CompletedAdRuns = AddCapped(CompletedAdRuns, 1);
+            GrowthChanged?.Invoke();
+        }
+
+        public void StartRewardedAdCooldown()
+        {
+            RewardedAdBlockedThrough = AddCapped(CompletedAdRuns, 8);
+            GrowthChanged?.Invoke();
+        }
+
+        public bool GrantRunMineralBonus()
+        {
+            if (State != SessionState.GameOver || runMineralBonusGranted || !HasRunMinerals) return false;
+            runMineralBonusGranted = true;
+            // The original drops are already in inventory. Add half of each amount, rounding halves up.
+            Coal = AddCapped(Coal, HalfRoundedUp(RunCoal));
+            Iron = AddCapped(Iron, HalfRoundedUp(RunIron));
+            Gold = AddCapped(Gold, HalfRoundedUp(RunGold));
+            Diamond = AddCapped(Diamond, HalfRoundedUp(RunDiamond));
+            Oil = AddCapped(Oil, HalfRoundedUp(RunOil));
+            GrowthChanged?.Invoke();
+            Changed?.Invoke();
+            return true;
+        }
+
+        static int HalfRoundedUp(int count) => count / 2 + count % 2;
+
         public bool GrantResources(int money, int coal, int iron, int gold, int diamond = 0, int oil = 0, int energyTenths = 0)
         {
             if (State != SessionState.Ready || money < 0 || coal < 0 || iron < 0 || gold < 0 || diamond < 0 || oil < 0 || energyTenths < 0) return false;

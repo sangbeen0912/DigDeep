@@ -11,6 +11,9 @@ namespace DigDeep
         public const float IdlePickAngle = -35;
         GameManager game;
         RectTransform root, field, world, pickRect, marker, overlay;
+        RectTransform adOverlay;
+        Image rewardAdButton, adCloseButton;
+        Text adTitle, adCountdown, adNetwork;
         Image pickImage, markerImage, readyButton, regroupButton, shopButton, inventoryButton, upgradeButton, resetButton;
         GameMenus menus;
         TutorialView tutorialView;
@@ -144,11 +147,21 @@ namespace DigDeep
             var button = Box(overlay, "Play or restart", new Rect(45, 159, 310, 57), gold);
             buttons["restart"] = button;
             mainLabel = Label(button.transform, "Label", new Rect(0, 0, 310, 57), "다시 준비", 24, dark, TextAnchor.MiddleCenter);
+            rewardAdButton = Button(overlay, "광고 보고 획득 광물 1.5배", new Rect(45, 224, 310, 44), new Color32(47, 91, 91, 255), Color.white, 18);
+            buttons["watch-reward"] = rewardAdButton;
+            rewardAdButton.gameObject.SetActive(false);
             menus = gameObject.AddComponent<GameMenus>(); menus.Initialize(game, root);
             noticePanel = Box(root, "Mining notice panel", new Rect(35, 190, 410, 45), new Color32(20, 30, 38, 235));
             notice = Label(noticePanel.transform, "Mining notice", new Rect(6, 0, 398, 45), "", 16, Color.white, TextAnchor.MiddleCenter);
             noticePanel.gameObject.SetActive(false);
             tutorialView = gameObject.AddComponent<TutorialView>(); tutorialView.Initialize(game, root);
+            adOverlay = Box(root, "Ad overlay", new Rect(0, 0, Width, Height), new Color32(18, 27, 41, 255)).rectTransform;
+            adTitle = Label(adOverlay, "Ad type", new Rect(20, 316, 440, 48), "", 29, gold, TextAnchor.MiddleCenter);
+            adCountdown = Label(adOverlay, "Ad countdown", new Rect(20, 370, 440, 85), "", 54, Color.white, TextAnchor.MiddleCenter);
+            adNetwork = Label(adOverlay, "Ad network", new Rect(20, 466, 440, 30), "", 18, Color.white, TextAnchor.MiddleCenter);
+            adCloseButton = Button(adOverlay, "닫기", new Rect(355, 25, 100, 54), new Color32(52, 66, 85, 255), Color.white, 18);
+            buttons["ad-close"] = adCloseButton;
+            adOverlay.gameObject.SetActive(false);
             game.Session.Impact += OnImpact; game.Session.RecordBroken += OnRecordBroken; game.Session.Exploded += OnExplosion;
             Layout();
         }
@@ -167,6 +180,7 @@ namespace DigDeep
         void LateUpdate()
         {
             Layout();
+            if (RefreshAd()) return;
             var session = game.Session;
             float desired = Mathf.Max(0, Surface + (session.Position.y + .5f) * Pitch - 530);
             // Freeze camera while dragging so the release target does not shift under the finger.
@@ -241,6 +255,7 @@ namespace DigDeep
             bool playing = session.State == SessionState.Playing;
             bool ready = session.State == SessionState.Ready;
             overlay.gameObject.SetActive(session.State == SessionState.GameOver);
+            rewardAdButton.gameObject.SetActive(game.CanWatchReward);
             readyButton.gameObject.SetActive(ready); readyHint.gameObject.SetActive(ready && game.Tutorial.Prompt != TutorialPrompt.Dig);
             regroupButton.gameObject.SetActive(playing);
             shopButton.gameObject.SetActive(!playing); upgradeButton.gameObject.SetActive(!playing); inventoryButton.gameObject.SetActive(!playing);
@@ -258,6 +273,21 @@ namespace DigDeep
             tutorialView.Refresh();
             UpdateParticles();
             UpdateFeedback();
+        }
+
+        bool RefreshAd()
+        {
+            var ads = game.Ads;
+            bool showing = ads != null && ads.IsShowing;
+            adOverlay.gameObject.SetActive(showing);
+            if (!showing) return false;
+            adOverlay.SetAsLastSibling();
+            adTitle.text = ads.IsRewarded ? "보상형 광고" : "전면 광고";
+            int remaining = ads.RemainingSeconds;
+            adCountdown.text = remaining > 0 ? remaining.ToString() : "광고 종료";
+            adNetwork.text = ads.NetworkName;
+            adCloseButton.gameObject.SetActive(ads.CanClose);
+            return true;
         }
 
         public void OnRecordBroken(int row) => ShowNotice("최고 깊이 갱신! " + row + "행", false);
@@ -361,6 +391,9 @@ namespace DigDeep
         public Rect CellBounds(Vector2Int cell) => new Rect(Left + cell.x * Pitch, Surface + cell.y * Pitch - scroll, Pitch, Pitch);
         public string ActionAt(Vector2 point)
         {
+            if (game.Ads != null && game.Ads.IsShowing)
+                return game.Ads.CanClose && ButtonBounds("ad-close").Contains(point) ? "ad-close" : "blocked";
+            if (game.CanWatchReward && ButtonBounds("watch-reward").Contains(point)) return "watch-reward";
             if (game.Modal == GameModal.None)
                 foreach (var optional in optionalButtons)
                     if (optional.Value.Target != null && optional.Value.Available() && RootBounds(optional.Value.Target).Contains(point)) return optional.Key;
@@ -429,9 +462,12 @@ namespace DigDeep
         }
         public void EndDrag()
         { dragging = false; marker.gameObject.SetActive(false); foreach (var image in routeMarkers) image.gameObject.SetActive(false); menus.EndScroll(); }
-        public bool BeginMenuScroll(Vector2 point) => menus.BeginScroll(point);
+        public bool BeginMenuScroll(Vector2 point) => (game.Ads == null || !game.Ads.IsShowing) && menus.BeginScroll(point);
         public void DragMenuScroll(float distance) => menus.DragScroll(distance);
-        public void MenuWheel(Vector2 point, float distance) => menus.Wheel(point, distance);
+        public void MenuWheel(Vector2 point, float distance)
+        {
+            if (game.Ads == null || !game.Ads.IsShowing) menus.Wheel(point, distance);
+        }
         static Vector2 Center(Vector2Int cell) => new Vector2(Left + (cell.x + .5f) * Pitch, Surface + (cell.y + .5f) * Pitch);
         public static void TiltPickIcon(Image image)
         {

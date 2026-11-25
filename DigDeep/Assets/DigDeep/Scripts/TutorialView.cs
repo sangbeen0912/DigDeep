@@ -58,6 +58,7 @@ namespace DigDeep
                     note = "두 번 이상 캔 뒤 손을 떼세요."; break;
                 case TutorialPrompt.Restart:
                     focus = game.View.ButtonBounds("restart"); caption = "채굴 종료";
+                    if (game.CanWatchReward) focus.yMax = game.View.ButtonBounds("watch-reward").yMax;
                     action = "<color=#FFD166>다시 준비</color>를 눌러주세요.";
                     note = "곡괭이를 회복하고 다음 안내로 가요."; break;
                 case TutorialPrompt.Inventory:

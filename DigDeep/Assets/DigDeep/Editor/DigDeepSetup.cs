@@ -108,5 +108,40 @@ namespace DigDeep.Editor
                 locationPathName = "Builds/Web", target = BuildTarget.WebGL, options = BuildOptions.None });
             if (report.summary.result != BuildResult.Succeeded) throw new Exception("Web build failed: " + report.summary.result);
         }
+
+        public static void BuildCloudflareWeb()
+        {
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new Exception("Unity Web Build Support is required.");
+
+            var previousFormat = PlayerSettings.WebGL.compressionFormat;
+            bool previousFallback = PlayerSettings.WebGL.decompressionFallback;
+            bool previousHashedNames = PlayerSettings.WebGL.nameFilesAsHashes;
+            try
+            {
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.nameFilesAsHashes = true;
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { ScenePath },
+                    locationPathName = "Builds/CloudflareWeb",
+                    target = BuildTarget.WebGL,
+                    options = BuildOptions.None
+                });
+                if (report.summary.result != BuildResult.Succeeded)
+                    throw new Exception("Cloudflare WebGL build failed: " + report.summary.result);
+                long maximumAssetSize = 25L * 1024 * 1024;
+                foreach (string asset in Directory.EnumerateFiles("Builds/CloudflareWeb", "*", SearchOption.AllDirectories))
+                    if (new FileInfo(asset).Length > maximumAssetSize)
+                        throw new Exception("Cloudflare's 25 MiB per-file limit was exceeded by " + asset);
+            }
+            finally
+            {
+                PlayerSettings.WebGL.compressionFormat = previousFormat;
+                PlayerSettings.WebGL.decompressionFallback = previousFallback;
+                PlayerSettings.WebGL.nameFilesAsHashes = previousHashedNames;
+            }
+        }
     }
 }

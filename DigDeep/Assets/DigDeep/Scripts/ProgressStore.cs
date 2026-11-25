@@ -7,6 +7,7 @@ namespace DigDeep
     [Serializable] public sealed class ProgressData
     {
         public int version = 7, money, coal, iron, gold, diamond, oil, energyTenths, bestDepth;
+        public int completedAdRuns, rewardedAdBlockedThrough;
         public TutorialProgress tutorial = new TutorialProgress();
         public List<string> discovered = new List<string>();
         public List<PickProgress> picks = new List<PickProgress>();
@@ -19,6 +20,7 @@ namespace DigDeep
             if (string.IsNullOrEmpty(json) || !json.Contains("\"version\"")) return false;
             try { data = JsonUtility.FromJson<ProgressData>(json); } catch { return false; }
             if (data == null || data.version < 1 || data.version > 7 || data.money < 0 || data.coal < 0 || data.iron < 0 || data.gold < 0 || data.diamond < 0 || data.oil < 0 || data.energyTenths < 0 || data.bestDepth < 0 ||
+                data.completedAdRuns < 0 || data.rewardedAdBlockedThrough < 0 ||
                 data.picks == null || data.picks.Count < 1 || data.picks.Count > GameSettings.MaximumPicks) return false;
             foreach (var p in data.picks)
                 if (p == null || !GameSettings.KnownPick(p.id) || p.upgrade < 0) return false;
