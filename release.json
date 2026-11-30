@@ -1,27 +1,27 @@
 {
   "game": "DigDeep",
-  "built_at": "2026-11-30T11:06:08.908959+00:00",
+  "built_at": "2026-11-30T18:30:13.100666+00:00",
   "source_commit": "355abd3d683a874c27944a63f4ae69a6e5fbb482",
   "assets": [
     {
-      "path": "Build/Web.f818d868343f.data",
-      "sha256": "f818d868343f61e92cd300d3b54d91e0bb9b747af8a85d5389a74b3f210c7a34",
-      "bytes": 23197969
+      "path": "Build/Web.d2ce0c9795a7.data",
+      "sha256": "d2ce0c9795a7e38aea09a505c1f4804385174903c3ca8a2027bf157f7cb55387",
+      "bytes": 26590714
     },
     {
-      "path": "Build/Web.15c7b299694f.framework.js",
-      "sha256": "15c7b299694f8dea34ef957ea38a5275f30ef714e1ad990dffe8557a7bf444f2",
+      "path": "Build/Web.83a04bdc4e0f.framework.js",
+      "sha256": "83a04bdc4e0fc1b2d6b38af9d6450a031ba3729aca690c05069e5e7a93419d07",
       "bytes": 469448
     },
     {
-      "path": "Build/Web.c8c09c433aef.loader.js",
-      "sha256": "c8c09c433aef572b6cc39e5a8b403158971a6451ba405cc14b3c96ca25c065ae",
+      "path": "Build/Web.ac9b585ce0be.loader.js",
+      "sha256": "ac9b585ce0bef62dc334aacaddcd073883635a17a87b7d83f0f2d078bed29147",
       "bytes": 26983
     },
     {
-      "path": "Build/Web.be8a5f8afa6d.wasm",
-      "sha256": "be8a5f8afa6d4bc3d46d9c022b4e483fa587d811b540af17fbfa2f3e70d95afc",
-      "bytes": 48731510
+      "path": "Build/Web.46d273b96fbd.wasm",
+      "sha256": "46d273b96fbd07a0128ce0efb8d683a7e6eb18e5630d160d7bcc11e8cfd90ea0",
+      "bytes": 48816189
     }
   ]
 }
