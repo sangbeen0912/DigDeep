@@ -11,7 +11,7 @@ namespace DigDeep.Editor
 {
     public static class ForgePrototypeSetup
     {
-        public static readonly float[] Success={50,50,50,50,50,20,20,20,20,20,8,8,8,4,4,4,2,2,2,1};
+        public static readonly float[] Success=ForgeBalanceSetup.Success;
         public static void VerifyOnly()
         {
             ForgeFrameworkChecks.Run();ForgePrototypeChecks.Run();RuleChecks.Run();
@@ -20,28 +20,9 @@ namespace DigDeep.Editor
         [MenuItem("DigDeep/Apply first-field prototype and verify (no build)")]
         public static void ApplyAndVerify()
         {
-            if(Array.IndexOf(Environment.GetCommandLineArgs(),"-digdeep-revision-test")<0)throw new Exception("Isolated verification flag required.");
-            AssetDatabase.Refresh();RefiningContentSetup.Import("HuntWorldMap",false,0,1024);RefiningContentSetup.Import("HuntMeadow",false,0,1024);ImportEnemies();
-            var config=AssetDatabase.LoadAssetAtPath<ForgeSettings>("Assets/DigDeep/Forge/ForgeSettings.asset");
-            config.maximumSwordLevel=20;config.enhancementMoney=10;config.enhancementEnergyTenths=1;
-            config.enhancementRules=Success.Select((s,lv)=>new EnhancementRule{level=lv,
-                normal=new EnhancementRates{success=s,maintain=lv==0?100-s:85-s,damage=lv==0?0:10,destroy=lv==0?0:5},
-                withChanceScroll=new EnhancementRates{success=s+20,maintain=lv==0?80-s:65-s,damage=lv==0?0:10,destroy=lv==0?0:5}}).ToArray();
-            config.swordDamageByLevel=Enumerable.Range(0,21).Select(lv=>(float)Math.Round(10*Math.Pow(1.6,lv),MidpointRounding.AwayFromZero)).ToArray();
-            config.Item("chance").moneyPrice=10;config.Item("chance").description="성공 확률 +20%p";
-            config.Item("protection").moneyPrice=80;config.Item("double").moneyPrice=180;config.Item("double").description="성공 시 +2강 (최대 20강)";
-            config.monsters=new[]{Enemy("field-leaf","풀잎 슬라임","LeafSlime",8,10,1,1),Enemy("field-snail","돌껍질 달팽이","StoneSnail",14,15,1,1),Enemy("field-boar","덤불 멧돼지","BrambleBoar",23,20,1,2),Enemy("field-guardian","들판의 수호골렘","MeadowGuardian",30,50,3,0)};
-            config.monsters[3].firstReward.items=new[]{new ForgeItemStock{id="protection",count=1},new ForgeItemStock{id="double",count=1}};
-            config.stages=new[]{new HuntStageDefinition{id="field",title="들판",monsters=new[]{"field-leaf","field-snail","field-boar"},boss="field-guardian"}};
-            EditorUtility.SetDirty(config);AssetDatabase.SaveAssets();
-            foreach(string name in ForgeNavigation.AdventureScenes)
-            {
-                var scene=EditorSceneManager.OpenScene(ForgeNavigation.ScenePath(name));var screen=UnityEngine.Object.FindFirstObjectByType<ForgeScreen>();ForgeVisualSetup.Assign(screen);
-                EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
-            }
-            ForgeFrameworkChecks.Run();ForgePrototypeChecks.Run();RuleChecks.Run();
-            EditorSceneManager.OpenScene(DigDeepSetup.ScenePath);Debug.Log("DIGDEEP_FORGE_PROTOTYPE_APPLIED_NO_BUILD");
+            ForgeBalanceSetup.ApplyAndVerify();
         }
+
         static HuntMonsterDefinition Enemy(string id,string title,string sprite,float health,int money,int energy,int chance)
         {
             var icon=AssetDatabase.LoadAllAssetsAtPath("Assets/DigDeep/Art/FieldEnemies.png").OfType<Sprite>().Single(s=>s.name==sprite);

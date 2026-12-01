@@ -15,249 +15,256 @@ MonoBehaviour:
   maximumSwordLevel: 20
   enhancementMoney: 10
   enhancementEnergyTenths: 1
+  enhancementMoneyByLevel: 0a0000000f000000140000001e000000280000003c0000005a0000008c000000dc0000005e0100002602000084030000dc050000c409000068100000581b0000e02e00000852000088900000e8fd0000
+  enhancementEnergyByLevel: 0100000002000000030000000400000005000000070000000a0000000f00000016000000200000002d000000410000005a0000007d000000af000000f00000004a010000c20100006c02000052030000
+  totems:
+  - id: field-totem
+    title: "\uB4E4\uD310\uC758 \uD1A0\uD15C"
+    icon: {fileID: -1466793817, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    successBonus: 0.05
   enhancementRules:
   - level: 0
     normal:
-      success: 50
-      maintain: 50
-      damage: 0
-      destroy: 0
+      success: 99
+      maintain: 0.5
+      damage: 0.25
+      destroy: 0.25
     withChanceScroll:
-      success: 70
-      maintain: 30
+      success: 100
+      maintain: 0
       damage: 0
       destroy: 0
   - level: 1
     normal:
-      success: 50
-      maintain: 35
-      damage: 10
-      destroy: 5
+      success: 95
+      maintain: 2.5
+      damage: 1.25
+      destroy: 1.25
     withChanceScroll:
-      success: 70
-      maintain: 15
-      damage: 10
-      destroy: 5
+      success: 100
+      maintain: 0
+      damage: 0
+      destroy: 0
   - level: 2
     normal:
-      success: 50
-      maintain: 35
-      damage: 10
-      destroy: 5
+      success: 90
+      maintain: 5
+      damage: 2.5
+      destroy: 2.5
     withChanceScroll:
-      success: 70
-      maintain: 15
-      damage: 10
-      destroy: 5
+      success: 100
+      maintain: 0
+      damage: 0
+      destroy: 0
   - level: 3
     normal:
-      success: 50
-      maintain: 35
-      damage: 10
-      destroy: 5
+      success: 85
+      maintain: 7.5
+      damage: 3.75
+      destroy: 3.75
     withChanceScroll:
-      success: 70
-      maintain: 15
-      damage: 10
-      destroy: 5
+      success: 95
+      maintain: 2.5
+      damage: 1.25
+      destroy: 1.25
   - level: 4
     normal:
-      success: 50
-      maintain: 35
-      damage: 10
+      success: 80
+      maintain: 10
+      damage: 5
       destroy: 5
     withChanceScroll:
-      success: 70
-      maintain: 15
-      damage: 10
-      destroy: 5
+      success: 90
+      maintain: 5
+      damage: 2.5
+      destroy: 2.5
   - level: 5
     normal:
-      success: 20
-      maintain: 65
-      damage: 10
-      destroy: 5
+      success: 75
+      maintain: 12.5
+      damage: 6.25
+      destroy: 6.25
     withChanceScroll:
-      success: 40
-      maintain: 45
-      damage: 10
-      destroy: 5
+      success: 85
+      maintain: 7.5
+      damage: 3.75
+      destroy: 3.75
   - level: 6
     normal:
-      success: 20
-      maintain: 65
-      damage: 10
-      destroy: 5
+      success: 65
+      maintain: 17.5
+      damage: 8.75
+      destroy: 8.75
     withChanceScroll:
-      success: 40
-      maintain: 45
-      damage: 10
-      destroy: 5
+      success: 75
+      maintain: 12.5
+      damage: 6.25
+      destroy: 6.25
   - level: 7
     normal:
-      success: 20
-      maintain: 65
-      damage: 10
-      destroy: 5
+      success: 55
+      maintain: 22.5
+      damage: 11.25
+      destroy: 11.25
     withChanceScroll:
-      success: 40
-      maintain: 45
-      damage: 10
-      destroy: 5
+      success: 65
+      maintain: 17.5
+      damage: 8.75
+      destroy: 8.75
   - level: 8
     normal:
-      success: 20
-      maintain: 65
-      damage: 10
-      destroy: 5
+      success: 45
+      maintain: 27.5
+      damage: 13.75
+      destroy: 13.75
     withChanceScroll:
-      success: 40
-      maintain: 45
-      damage: 10
-      destroy: 5
+      success: 55
+      maintain: 22.5
+      damage: 11.25
+      destroy: 11.25
   - level: 9
     normal:
-      success: 20
-      maintain: 65
-      damage: 10
-      destroy: 5
+      success: 35
+      maintain: 32.5
+      damage: 16.25
+      destroy: 16.25
     withChanceScroll:
-      success: 40
-      maintain: 45
-      damage: 10
-      destroy: 5
+      success: 45
+      maintain: 27.5
+      damage: 13.75
+      destroy: 13.75
   - level: 10
     normal:
-      success: 8
-      maintain: 77
-      damage: 10
-      destroy: 5
+      success: 25
+      maintain: 37.5
+      damage: 18.75
+      destroy: 18.75
     withChanceScroll:
-      success: 28
-      maintain: 57
-      damage: 10
-      destroy: 5
+      success: 35
+      maintain: 32.5
+      damage: 16.25
+      destroy: 16.25
   - level: 11
     normal:
-      success: 8
-      maintain: 77
-      damage: 10
-      destroy: 5
+      success: 15
+      maintain: 38.25
+      damage: 21.0375
+      destroy: 25.712502
     withChanceScroll:
-      success: 28
-      maintain: 57
-      damage: 10
-      destroy: 5
+      success: 25
+      maintain: 33.75
+      damage: 18.5625
+      destroy: 22.687502
   - level: 12
     normal:
-      success: 8
-      maintain: 77
-      damage: 10
-      destroy: 5
+      success: 10
+      maintain: 35.999996
+      damage: 21.6
+      destroy: 32.4
     withChanceScroll:
-      success: 28
-      maintain: 57
-      damage: 10
-      destroy: 5
+      success: 20
+      maintain: 31.999998
+      damage: 19.199999
+      destroy: 28.800003
   - level: 13
     normal:
-      success: 4
-      maintain: 81
-      damage: 10
-      destroy: 5
+      success: 6
+      maintain: 32.899998
+      damage: 21.384998
+      destroy: 39.715004
     withChanceScroll:
-      success: 24
-      maintain: 61
-      damage: 10
-      destroy: 5
+      success: 16
+      maintain: 29.399998
+      damage: 19.109999
+      destroy: 35.490005
   - level: 14
     normal:
       success: 4
-      maintain: 81
-      damage: 10
-      destroy: 5
+      maintain: 28.800001
+      damage: 20.16
+      destroy: 47.039997
     withChanceScroll:
-      success: 24
-      maintain: 61
-      damage: 10
-      destroy: 5
+      success: 14
+      maintain: 25.800001
+      damage: 18.06
+      destroy: 42.14
   - level: 15
     normal:
-      success: 4
-      maintain: 81
-      damage: 10
-      destroy: 5
+      success: 2
+      maintain: 24.5
+      damage: 18.375
+      destroy: 55.125
     withChanceScroll:
-      success: 24
-      maintain: 61
-      damage: 10
-      destroy: 5
+      success: 12
+      maintain: 22
+      damage: 16.5
+      destroy: 49.5
   - level: 16
     normal:
-      success: 2
-      maintain: 83
-      damage: 10
-      destroy: 5
+      success: 1
+      maintain: 19.8
+      damage: 15.839999
+      destroy: 63.36
     withChanceScroll:
-      success: 22
-      maintain: 63
-      damage: 10
-      destroy: 5
+      success: 11
+      maintain: 17.8
+      damage: 14.24
+      destroy: 56.960003
   - level: 17
     normal:
-      success: 2
-      maintain: 83
-      damage: 10
-      destroy: 5
+      success: 0.5
+      maintain: 14.924997
+      damage: 12.686249
+      destroy: 71.888756
     withChanceScroll:
-      success: 22
-      maintain: 63
-      damage: 10
-      destroy: 5
+      success: 10.5
+      maintain: 13.424998
+      damage: 11.411248
+      destroy: 64.66376
   - level: 18
     normal:
-      success: 2
-      maintain: 83
-      damage: 10
-      destroy: 5
+      success: 0.25
+      maintain: 9.974997
+      damage: 8.977497
+      destroy: 80.79751
     withChanceScroll:
-      success: 22
-      maintain: 63
-      damage: 10
-      destroy: 5
+      success: 10.25
+      maintain: 8.974997
+      damage: 8.0774975
+      destroy: 72.6975
   - level: 19
     normal:
-      success: 1
-      maintain: 84
-      damage: 10
-      destroy: 5
+      success: 0.1
+      maintain: 4.994995
+      damage: 4.745246
+      destroy: 90.15976
     withChanceScroll:
-      success: 21
-      maintain: 64
-      damage: 10
-      destroy: 5
+      success: 10.1
+      maintain: 4.4949956
+      damage: 4.270246
+      destroy: 81.13476
   swordDamageByLevel:
   - 10
+  - 11
+  - 12
+  - 13
+  - 15
   - 16
-  - 26
-  - 41
-  - 66
-  - 105
-  - 168
-  - 268
-  - 429
-  - 687
-  - 1100
-  - 1759
-  - 2815
-  - 4504
-  - 7206
-  - 11529
-  - 18447
-  - 29515
-  - 47224
-  - 75558
-  - 120893
+  - 19
+  - 25
+  - 35
+  - 53
+  - 87
+  - 157
+  - 313
+  - 627
+  - 1254
+  - 2507
+  - 5014
+  - 10029
+  - 20057
+  - 40115
+  - 80229
   items:
   - id: protection
     title: "\uD30C\uAD34\uBC29\uC9C0 \uC2A4\uD06C\uB864"
@@ -265,74 +272,167 @@ MonoBehaviour:
     effect: 1
     icon: {fileID: -1496777818, guid: 615a2993eee87104f812cbd262a9527f, type: 3}
     purchasable: 1
-    moneyPrice: 80
+    moneyPrice: 100
   - id: chance
     title: "\uD655\uB960\uC5C5 \uC2A4\uD06C\uB864"
-    description: "\uC131\uACF5 \uD655\uB960 +20%p"
+    description: "\uC131\uACF5 \uD655\uB960 +10%p"
     effect: 2
     icon: {fileID: 1470358111, guid: 615a2993eee87104f812cbd262a9527f, type: 3}
     purchasable: 1
-    moneyPrice: 10
+    moneyPrice: 100
   - id: double
     title: "\uB300\uC131\uACF5 \uC2A4\uD06C\uB864"
     description: "\uC131\uACF5 \uC2DC +2\uAC15 (\uCD5C\uB300 20\uAC15)"
     effect: 3
     icon: {fileID: 1063374975, guid: 615a2993eee87104f812cbd262a9527f, type: 3}
     purchasable: 1
-    moneyPrice: 180
+    moneyPrice: 100
   stages:
   - id: field
     title: "\uB4E4\uD310"
-    requiredBoss: 
+    requiredBoss:
     boss: field-guardian
     monsters:
     - field-leaf
     - field-snail
     - field-boar
+    - field-rabbit
+    - field-mouse
+    - field-grasshopper
+    - field-bee
+    - field-dog
+    - field-beetle
+    - field-stag
   monsters:
   - id: field-leaf
     title: "\uD480\uC78E \uC2AC\uB77C\uC784"
     image: {fileID: -1316727419, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
-    health: 8
+    health: 11
+    rarity: 0
+    minimumSwordLevel: 1
     firstReward:
       configured: 1
-      money: 10
-      energyTenths: 1
-      items:
-      - id: chance
-        count: 1
+      totemId:
+      money: 30
+      energyTenths: 0
+      items: []
   - id: field-snail
     title: "\uB3CC\uAECD\uC9C8 \uB2EC\uD33D\uC774"
     image: {fileID: 1608460888, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
-    health: 14
+    health: 12
+    rarity: 1
+    minimumSwordLevel: 2
     firstReward:
       configured: 1
-      money: 15
-      energyTenths: 1
-      items:
-      - id: chance
-        count: 1
+      totemId:
+      money: 75
+      energyTenths: 6
+      items: []
   - id: field-boar
     title: "\uB364\uBD88 \uBA67\uB3FC\uC9C0"
     image: {fileID: 1576237218, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
-    health: 23
+    health: 14
+    rarity: 2
+    minimumSwordLevel: 4
     firstReward:
       configured: 1
-      money: 20
-      energyTenths: 1
-      items:
-      - id: chance
-        count: 2
+      totemId:
+      money: 225
+      energyTenths: 20
+      items: []
+  - id: field-rabbit
+    title: "\uD480\uBC2D \uD1A0\uB07C"
+    image: {fileID: 1015234191, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 11
+    rarity: 0
+    minimumSwordLevel: 1
+    firstReward:
+      configured: 1
+      totemId:
+      money: 30
+      energyTenths: 0
+      items: []
+  - id: field-mouse
+    title: "\uB4E4\uC950"
+    image: {fileID: -1850168239, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 11
+    rarity: 0
+    minimumSwordLevel: 1
+    firstReward:
+      configured: 1
+      totemId:
+      money: 30
+      energyTenths: 0
+      items: []
+  - id: field-grasshopper
+    title: "\uBA54\uB69C\uAE30"
+    image: {fileID: 2014656569, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 11
+    rarity: 0
+    minimumSwordLevel: 1
+    firstReward:
+      configured: 1
+      totemId:
+      money: 30
+      energyTenths: 0
+      items: []
+  - id: field-bee
+    title: "\uC77C\uBC8C"
+    image: {fileID: 275600895, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 11
+    rarity: 0
+    minimumSwordLevel: 1
+    firstReward:
+      configured: 1
+      totemId:
+      money: 30
+      energyTenths: 0
+      items: []
+  - id: field-dog
+    title: "\uC57C\uC0DD \uB4E4\uAC1C"
+    image: {fileID: 927839242, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 13
+    rarity: 1
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 12
+      items: []
+  - id: field-beetle
+    title: "\uAC70\uB300 \uD48D\uB385\uC774"
+    image: {fileID: 1718467975, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 13
+    rarity: 1
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 12
+      items: []
+  - id: field-stag
+    title: "\uD070\uBFD4 \uC22B\uC0AC\uC2B4"
+    image: {fileID: 1205588807, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
+    health: 15
+    rarity: 2
+    minimumSwordLevel: 4
+    firstReward:
+      configured: 1
+      totemId:
+      money: 225
+      energyTenths: 20
+      items: []
   - id: field-guardian
     title: "\uB4E4\uD310\uC758 \uC218\uD638\uACE8\uB818"
     image: {fileID: 13681561, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
-    health: 30
+    health: 16
+    rarity: 3
+    minimumSwordLevel: 5
     firstReward:
       configured: 1
-      money: 50
-      energyTenths: 3
-      items:
-      - id: protection
-        count: 1
-      - id: double
-        count: 1
+      totemId: field-totem
+      money: 0
+      energyTenths: 0
+      items: []

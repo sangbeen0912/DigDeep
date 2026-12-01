@@ -1,0 +1,8 @@
+{
+  "tool": "built-in image_gen",
+  "atlas": "Assets/DigDeep/Art/FieldExpansion.png",
+  "layout": "2 columns, 4 rows, transparent alpha, seven monsters and one totem",
+  "generate_prompt": "Transparent production sprite atlas. Reading order rabbit, field mouse, grasshopper, worker bee, wild dog, stag beetle, stag, mossy leaf-crowned field totem. Friendly battle-ready chunky 16-bit pixel art, isolated complete silhouettes, no text or grid lines.",
+  "edit_prompt": "Remove all background, gradients, fog and auras outside sprites; preserve eight subjects and 2x4 arrangement, alpha0 outside silhouettes.",
+  "selected_generation": "exec-18c20b68-f374-40fb-acd5-bb3a5511746f.png"
+}

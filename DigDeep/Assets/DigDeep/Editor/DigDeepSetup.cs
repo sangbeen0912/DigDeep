@@ -100,8 +100,8 @@ namespace DigDeep.Editor
             Debug.Log("DIGDEEP_BUILD_SUCCESS");
         }
 
-        [MenuItem("DigDeep/Build mobile web")]
         static string[] WebScenes() => new[] { ScenePath }.Concat(EditorBuildSettings.scenes.Where(s => s.enabled && s.path != ScenePath).Select(s => s.path)).Distinct().ToArray();
+        [MenuItem("DigDeep/Build mobile web")]
         public static void BuildWeb()
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))

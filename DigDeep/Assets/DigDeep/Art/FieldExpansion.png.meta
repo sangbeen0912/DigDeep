@@ -1,0 +1,401 @@
+fileFormatVersion: 2
+guid: c431e3c04f1372149ac6707869df1fe9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6064077839450968818
+    second: FieldExpansion_0
+  - first:
+      213: 5213612469922183545
+    second: FieldExpansion_1
+  - first:
+      213: -690537115107065669
+    second: FieldExpansion_2
+  - first:
+      213: -4175381443829131820
+    second: FieldExpansion_3
+  - first:
+      213: 2223598808924711351
+    second: FieldExpansion_4
+  - first:
+      213: -2106424831100747973
+    second: FieldExpansion_5
+  - first:
+      213: 3253661037398785543
+    second: FieldExpansion_6
+  - first:
+      213: -7256226763700424903
+    second: FieldExpansion_7
+  - first:
+      213: -3769267871496148436
+    second: FieldExpansion_8
+  - first:
+      213: -2730901402605983227
+    second: FieldExpansion_9
+  - first:
+      213: 4738441783949624586
+    second: FieldExpansion_10
+  - first:
+      213: 5343210041126461396
+    second: FieldExpansion_11
+  - first:
+      213: -5842885546846352650
+    second: FieldExpansion_12
+  - first:
+      213: 1340428187794813024
+    second: FieldExpansion_13
+  - first:
+      213: -7909228657545014311
+    second: FieldExpansion_14
+  - first:
+      213: -2300311602177951106
+    second: FieldExpansion_15
+  - first:
+      213: -6532909066369625125
+    second: FieldExpansion_16
+  - first:
+      213: -2151653662221194551
+    second: FieldExpansion_17
+  - first:
+      213: -3156162203984698325
+    second: FieldExpansion_18
+  - first:
+      213: 7790589103256890608
+    second: FieldExpansion_19
+  - first:
+      213: -8930661342779496997
+    second: FieldExpansion_20
+  - first:
+      213: 4943650354308092436
+    second: FieldExpansion_21
+  - first:
+      213: -4209491999556121222
+    second: FieldExpansion_22
+  - first:
+      213: 8985130100006537534
+    second: FieldExpansion_23
+  - first:
+      213: -1980741237792568718
+    second: FieldExpansion_24
+  - first:
+      213: -4472292792923085681
+    second: FieldExpansion_25
+  - first:
+      213: 5833440751364466164
+    second: FieldExpansion_26
+  - first:
+      213: 1185614236509073984
+    second: FieldExpansion_27
+  - first:
+      213: -8135978831246347023
+    second: FieldExpansion_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FieldRabbit
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 1196
+        width: 244
+        height: 317
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50c690524905fc34f86077ac9432a1c5
+      internalID: 1015234191
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldMouse
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 1202
+        width: 262
+        height: 217
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed42e6df57a02804c9a1836dedef19b4
+      internalID: -1850168239
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Grasshopper
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 768
+        width: 358
+        height: 331
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b0833bf2a5fa004c9c90e88d309b761
+      internalID: 2014656569
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WorkerBee
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 768
+        width: 286
+        height: 331
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1b3e8c64903d5244b4c6e9cc57c7c7b
+      internalID: 275600895
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WildDog
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 384
+        width: 352
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3914d45e34c7efb4eb972ca58d4ce739
+      internalID: 927839242
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StagBeetle
+      rect:
+        serializedVersion: 2
+        x: 581
+        y: 384
+        width: 343
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4045b6f3dba127418dae49ba5978114
+      internalID: 1718467975
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldStag
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 25
+        width: 310
+        height: 359
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a6f481ee73dd714d871e79fdb12e6f3
+      internalID: 1205588807
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FieldTotem
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 29
+        width: 262
+        height: 355
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c38fa7ff64d47ea40a30dccad5ccde27
+      internalID: -1466793817
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 64dc5ddcc5eba5245977255bcc71018d
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FieldMouse: -1850168239
+      FieldRabbit: 1015234191
+      FieldStag: 1205588807
+      FieldTotem: -1466793817
+      Grasshopper: 2014656569
+      StagBeetle: 1718467975
+      WildDog: 927839242
+      WorkerBee: 275600895
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

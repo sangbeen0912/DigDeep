@@ -44,24 +44,29 @@ namespace DigDeep.Forge
         { var item = Settings.Item(id); return item != null && item.purchasable && item.moneyPrice >= 0 && Data.money >= item.moneyPrice && Stock(id) < int.MaxValue; }
         public bool Buy(string id)
         { if (!CanBuy(id)) return false; var next = Clone(Data); next.money -= Settings.Item(id).moneyPrice; StockDelta(next.forge, id, 1); return Commit(next); }
-        public bool EnhancementConfigured => Settings.enhancementMoney >= 0 && Settings.enhancementEnergyTenths >= 0 && Progress.swordLevel < Settings.maximumSwordLevel && Progress.swordLevel <= int.MaxValue - 2 && Settings.Rates(Progress.swordLevel, HasEffect(ForgeItemEffect.ChanceUp)) != null;
-        public bool CanEnhance => EnhancementConfigured && Data.money >= Settings.enhancementMoney && Data.energyTenths >= Settings.enhancementEnergyTenths;
+        public int EnhancementMoney => Settings.MoneyCost(Progress.swordLevel);
+        public int EnhancementEnergy => Settings.EnergyCost(Progress.swordLevel);
+        public bool OwnsTotem(string id) => !string.IsNullOrEmpty(id)&&Progress.claimedRewards.Exists(m=>Settings.Monster(m)?.firstReward?.totemId==id);
+        public float TotemMultiplier { get { float value=1;foreach(var t in Settings.totems??Array.Empty<ForgeTotemDefinition>())if(t!=null&&OwnsTotem(t.id))value*=1+t.successBonus;return value; } }
+        public EnhancementRates CurrentRates => Settings.Rates(Progress.swordLevel,HasEffect(ForgeItemEffect.ChanceUp),TotemMultiplier);
+        public bool EnhancementConfigured => EnhancementMoney >= 0 && EnhancementEnergy >= 0 && Progress.swordLevel < Settings.maximumSwordLevel && Progress.swordLevel <= int.MaxValue - 2 && CurrentRates != null;
+        public bool CanEnhance => EnhancementConfigured && Data.money >= EnhancementMoney && Data.energyTenths >= EnhancementEnergy;
         public bool Enhance(out SwordEnhancementResult result)
         {
             result = null; if (!CanEnhance) return false;
-            var outcome = Settings.Rates(Progress.swordLevel, HasEffect(ForgeItemEffect.ChanceUp)).Roll(random.NextDouble());
+            var outcome = CurrentRates.Roll(random.NextDouble());
             bool prevented = HasEffect(ForgeItemEffect.Protection) && (outcome == EnhancementOutcome.Damage || outcome == EnhancementOutcome.Destroy);
             if (prevented) outcome = EnhancementOutcome.Maintain;
             int level = Progress.swordLevel;
             int after = outcome == EnhancementOutcome.Success ? Math.Min(Settings.maximumSwordLevel,level + (HasEffect(ForgeItemEffect.DoubleSuccess) ? 2 : 1)) : outcome == EnhancementOutcome.Damage ? Math.Max(0, level - 1) : outcome == EnhancementOutcome.Destroy ? 0 : level;
-            var next = Clone(Data); next.money -= Settings.enhancementMoney; next.energyTenths -= Settings.enhancementEnergyTenths;
+            var next = Clone(Data); next.money -= EnhancementMoney; next.energyTenths -= EnhancementEnergy;
             foreach (string id in next.forge.armedItems) StockDelta(next.forge, id, -1);
             next.forge.armedItems.Clear(); next.forge.swordLevel = after;
             if (!Commit(next)) return false;
             result = new SwordEnhancementResult { outcome = outcome, before = level, after = after, protectedResult = prevented }; return true;
         }
         public bool StageCleared(string id)
-        { var stage=Settings.Stage(id);return stage!=null&&!string.IsNullOrEmpty(stage.boss)&&(StageProgress(id)?.defeated.Contains(stage.boss)??false); }
+        { var stage=Settings.Stage(id);return stage!=null&&!string.IsNullOrEmpty(stage.boss)&&(StageProgress(id)?.defeated.Contains(stage.boss)??false)&&Array.TrueForAll(stage.monsters??Array.Empty<string>(),m=>StageProgress(id).defeated.Contains(m)); }
         public bool StageUnlocked(string id)
         { var stage = Settings.Stage(id); return stage != null && (string.IsNullOrEmpty(stage.requiredBoss) || Progress.discovered.Contains(stage.requiredBoss)); }
         public HuntStageProgress StageProgress(string id) => Progress.stages.Find(s => s.id == id);
@@ -104,6 +109,7 @@ namespace DigDeep.Forge
             var reward = Settings.Monster(id)?.firstReward;
             if (!Progress.discovered.Contains(id) || Progress.claimedRewards.Contains(id) || reward == null || !reward.configured || reward.money < 0 || reward.energyTenths < 0 ||
                 (long)Data.money + reward.money > int.MaxValue || (long)Data.energyTenths + reward.energyTenths > int.MaxValue) return false;
+            if(!string.IsNullOrEmpty(reward.totemId)&&Settings.Totem(reward.totemId)==null)return false;
             var totals = new Dictionary<string, long>();
             foreach (var item in reward.items ?? Array.Empty<ForgeItemStock>())
             {

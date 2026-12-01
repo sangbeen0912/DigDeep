@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace DigDeep.Forge
 {
+    public enum MonsterRarity { Common, Rare, Epic, Boss }
+    [Serializable] public sealed class ForgeTotemDefinition
+    { public string id, title; public Sprite icon; [Min(0)] public float successBonus = .05f; }
     public enum ForgeItemEffect { None, Protection, ChanceUp, DoubleSuccess }
     public enum EnhancementOutcome { Success, Maintain, Damage, Destroy }
     [Serializable] public sealed class ForgeItemDefinition
@@ -34,6 +37,7 @@ namespace DigDeep.Forge
     [Serializable] public sealed class ForgeReward
     {
         public bool configured;
+        public string totemId;
         public int money, energyTenths;
         public ForgeItemStock[] items = Array.Empty<ForgeItemStock>();
     }
@@ -42,6 +46,9 @@ namespace DigDeep.Forge
         public string id, title;
         public Sprite image;
         public float health;
+        public MonsterRarity rarity;
+        public int minimumSwordLevel;
+        public string RarityTitle => rarity==MonsterRarity.Boss?"보스":rarity==MonsterRarity.Epic?"에픽":rarity==MonsterRarity.Rare?"희귀":"일반";
         public ForgeReward firstReward = new ForgeReward();
     }
     [Serializable] public sealed class HuntStageDefinition
@@ -55,6 +62,12 @@ namespace DigDeep.Forge
         // Negative costs or missing rules remain an explicit unconfigured state for optional future content.
         [Min(1)] public int maximumSwordLevel=20;
         public int enhancementMoney = -1, enhancementEnergyTenths = -1;
+        public int[] enhancementMoneyByLevel = Array.Empty<int>(), enhancementEnergyByLevel = Array.Empty<int>();
+        public ForgeTotemDefinition[] totems = Array.Empty<ForgeTotemDefinition>();
+        public int MoneyCost(int level) => Cost(enhancementMoneyByLevel,level,enhancementMoney);
+        public int EnergyCost(int level) => Cost(enhancementEnergyByLevel,level,enhancementEnergyTenths);
+        static int Cost(int[] costs,int level,int fallback) => level<0?-1:costs!=null&&costs.Length>0?(level<costs.Length?costs[level]:-1):fallback;
+        public ForgeTotemDefinition Totem(string id) => Array.Find(totems??Array.Empty<ForgeTotemDefinition>(),t=>t!=null&&t.id==id);
         public EnhancementRule[] enhancementRules = Array.Empty<EnhancementRule>();
         public float[] swordDamageByLevel = Array.Empty<float>();
         public ForgeItemDefinition[] items = {
@@ -80,13 +93,17 @@ namespace DigDeep.Forge
             return null;
         }
         public float SwordDamage(int level) => level >= 0 && level < (swordDamageByLevel?.Length ?? 0) ? swordDamageByLevel[level] : 0;
-        public EnhancementRates Rates(int level, bool boosted)
+        public EnhancementRates Rates(int level, bool boosted, float multiplier = 1f)
         {
             EnhancementRule rule=null;
             foreach(var entry in enhancementRules??Array.Empty<EnhancementRule>())if(entry!=null&&entry.level==level){rule=entry;break;}
             if (rule == null || rule.normal == null || !rule.normal.Valid) return null;
             var rates = boosted ? rule.withChanceScroll : rule.normal;
-            return rates != null && rates.Valid && (!boosted || rates.success >= rule.normal.success) ? rates : null;
+            if(rates==null||!rates.Valid||(boosted&&rates.success<rule.normal.success)||float.IsNaN(multiplier)||float.IsInfinity(multiplier)||multiplier<1)return null;
+            if(multiplier==1f)return rates;
+            float success=Mathf.Clamp(rule.normal.success*multiplier+(boosted?rule.withChanceScroll.success-rule.normal.success:0),0,100);
+            float remainder=100-rule.normal.success,scale=remainder>0?(100-success)/remainder:0;
+            return new EnhancementRates{success=success,maintain=rule.normal.maintain*scale,damage=rule.normal.damage*scale,destroy=rule.normal.destroy*scale};
         }
     }
 }

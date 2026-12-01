@@ -28,7 +28,9 @@ namespace DigDeep.Forge
         readonly List<ListArea> lists=new List<ListArea>();
         ListArea scrolling;
         RectTransform itemsPanel,shopPanel,confirmPanel,codexPanel;
-        Text walletMoney,walletEnergy,level,status,chancePreview,enhanceCaption,confirmTitle,confirmHint,confirmYes,enemyHp,resultTitle,detailTitle,detailReward,detailClaim;
+        Text totemStatus;
+        readonly Text[] chanceValues=new Text[4];
+        Text walletMoney,walletEnergy,level,status,enhanceCaption,confirmTitle,confirmHint,confirmYes,enemyHp,resultTitle,detailTitle,detailReward,detailClaim;
         Image hpFill,detailImage,resultReturn,confirmIcon,swordGlow;
         RectTransform swordVisual;
         float enhancementStarted;bool enhancementAnimating;Color enhancementTint;
@@ -112,8 +114,15 @@ namespace DigDeep.Forge
             Button(Root,"back",new Rect(20,110,176,50),"채굴로 돌아가기");Button(Root,"codex",new Rect(330,20,130,54),"도감");
             Button(Root,"shop",new Rect(330,94,130,50),"상점");
             Label(Root,"Forge title",new Rect(140,181,200,46),"대장간",30,gold,TextAnchor.MiddleCenter);
-            Frame(Root,"Enhancement chances panel",new Rect(40,239,400,62));
-            chancePreview=Label(Root,"Enhancement chances",new Rect(52,245,376,50),"",16,gold,TextAnchor.MiddleCenter);
+            string[] chanceTitles={"성공","유지","손상","파괴"};
+            Color[] chanceColors={new Color32(110,226,167,255),new Color32(218,231,237,255),new Color32(246,179,104,255),new Color32(247,128,128,255)};
+            for(int i=0;i<4;i++)
+            {
+                float x=20+i*112;var chanceCard=Frame(Root,"Chance card "+i,new Rect(x,239,104,66));
+                Label(chanceCard.transform,"Chance title "+i,new Rect(5,4,94,22),chanceTitles[i],14,new Color32(184,204,213,255),TextAnchor.MiddleCenter);
+                chanceValues[i]=Label(chanceCard.transform,"Chance value "+i,new Rect(4,26,96,34),"",22,chanceColors[i],TextAnchor.MiddleCenter);chanceValues[i].fontStyle=FontStyle.Bold;
+            }
+            totemStatus=Label(Root,"Permanent totems",new Rect(20,163,440,22),"",13,gold,TextAnchor.MiddleCenter);
             if(ironSword!=null)
             {
                 swordGlow=Picture(Root,"Enhancement glow",new Rect(186,312,108,230),ironSword,Color.clear);
@@ -157,16 +166,14 @@ namespace DigDeep.Forge
             }
             route.SetVerticesDirty();
             Frame(Root,"Map legend",new Rect(20,718,440,110));
-            var field=settings.Stage("field");var progress=Session.StageProgress("field");int defeated=0;
-            if(field!=null)foreach(var id in field.monsters??Array.Empty<string>())if(progress?.defeated.Contains(id)??false)defeated++;
             bool complete=Session.StageCleared("field");
-            Label(Root,"Map progress",new Rect(38,728,404,36),complete?"들판 탐험 완료!":"들판  ·  일반 적 "+defeated+" / "+(field?.monsters?.Length??0),21,gold,TextAnchor.MiddleCenter);
-            Label(Root,"Map instructions",new Rect(38,766,404,54),complete?"완료한 지점을 눌러 도감 보상을 확인하세요.":"구역 지점을 눌러 조우하세요.\n일반 적을 모두 처치하면 보스가 등장해요.",15,Color.white,TextAnchor.MiddleCenter);
+            Label(Root,"Map destination",new Rect(38,728,404,36),complete?"들판 탐험 완료!":"들판",21,gold,TextAnchor.MiddleCenter);
+            Label(Root,"Map instructions",new Rect(38,766,404,54),complete?"완료한 지점을 눌러 도감 보상을 확인하세요.":"구역 지점을 눌러 탐험하세요.",17,Color.white,TextAnchor.MiddleCenter);
         }
         void BuildBattle()
         {
             Header("조우");var enemy=Session.CurrentMonster;bool boss=enemy!=null&&settings.Stage(Session.Progress.selectedStage)?.boss==enemy.id;
-            Label(Root,"Enemy name",new Rect(30,137,420,50),enemy!=null?(boss?"보스 · ":"")+enemy.title:"탐험 완료",28,Color.white,TextAnchor.MiddleCenter);
+            Label(Root,"Enemy name",new Rect(30,137,420,50),enemy!=null?enemy.RarityTitle+" · "+enemy.title:"탐험 완료",28,Color.white,TextAnchor.MiddleCenter);
             Box(Root,"Health background",new Rect(55,205,370,20),new Color32(9,17,23,255));
             hpFill=Box(Root,"Health fill",new Rect(57,207,enemy!=null?366:0,16),new Color32(152,62,67,255));
             enemyHp=Label(Root,"Enemy health",new Rect(60,237,360,35),enemy!=null?"체력 "+enemy.health.ToString("0.##"):"체력 —",18,Color.white,TextAnchor.MiddleCenter);
@@ -240,15 +247,12 @@ namespace DigDeep.Forge
             if(walletMoney!=null){walletMoney.text=Session.Data.money.ToString("N0")+"원";walletEnergy.text=GameSettings.FormatEnergy(Session.Data.energyTenths);}
             if(level!=null)level.text="철검 +"+Session.Progress.swordLevel;
             if(enhanceCaption!=null)enhanceCaption.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최대 강화":"강화하기";
-            if(chancePreview!=null)
+            if(chanceValues[0]!=null)
             {
-                var rates=settings.Rates(Session.Progress.swordLevel,Session.HasEffect(ForgeItemEffect.ChanceUp));
-                if(rates==null)chancePreview.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최고 강화에 도달했어요.":"강화 정보를 준비 중이에요.";
-                else
-                {
-                    bool protect=Session.HasEffect(ForgeItemEffect.Protection);
-                    chancePreview.text="성공 "+rates.success.ToString("0.#")+"% · 유지 "+(rates.maintain+(protect?rates.damage+rates.destroy:0)).ToString("0.#")+"%\n손상 "+(protect?0:rates.damage).ToString("0.#")+"% · 파괴 "+(protect?0:rates.destroy).ToString("0.#")+"%";
-                }
+                var rates=Session.CurrentRates;
+                bool protect=Session.HasEffect(ForgeItemEffect.Protection);
+                float[] values=rates==null?null:new[]{rates.success,rates.maintain+(protect?rates.damage+rates.destroy:0),protect?0:rates.damage,protect?0:rates.destroy};
+                for(int i=0;i<4;i++)chanceValues[i].text=values==null?"—":values[i].ToString("0.##")+"%";
             }
             for(int i=0;i<2;i++)
             {
@@ -259,7 +263,8 @@ namespace DigDeep.Forge
                 slotCaptions[i].rectTransform.anchoredPosition=new Vector2(item?.icon!=null?43:14,-1);
                 slotCaptions[i].rectTransform.sizeDelta=new Vector2(item?.icon!=null?104:127,40);
             }
-            if(status!=null)status.text=!Session.EnhancementConfigured?"강화 수치를 준비 중이에요.":"강화 비용  "+settings.enhancementMoney.ToString("N0")+"원 · 에너지 "+GameSettings.FormatEnergy(settings.enhancementEnergyTenths);
+            if(totemStatus!=null)totemStatus.text=Session.TotemMultiplier>1?"들판의 토템 · 성공률 ×1.05 상시 적용":"";
+            if(status!=null)status.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최고 강화에 도달했어요.":!Session.EnhancementConfigured?"강화 수치를 준비 중이에요.":"강화 비용  "+Session.EnhancementMoney.ToString("N0")+"원 · 에너지 "+GameSettings.FormatEnergy(Session.EnhancementEnergy);
             foreach(var row in itemRows)row.Caption.text="보유 "+Session.Stock(row.Item.id)+"개"+(Session.IsArmed(row.Item.id)?" · 선택됨":"");
             foreach(var row in shopRows)row.Caption.text=row.Item.moneyPrice<0?"판매 준비 중":row.Item.moneyPrice.ToString("N0")+"원 · 보유 "+Session.Stock(row.Item.id);
             if(confirmPanel!=null&&confirmPanel.gameObject.activeSelf)
@@ -271,8 +276,15 @@ namespace DigDeep.Forge
             }
             if(codexPanel!=null&&codexPanel.gameObject.activeSelf)
             {
-                var m=settings.Monster(selectedMonster);var reward=m?.firstReward;detailTitle.text=m?.title??"";detailImage.sprite=m?.image;detailImage.enabled=m?.image!=null;
-                detailReward.text=reward==null||!reward.configured?"최초 처치 보상을 준비 중이에요.":"돈 "+reward.money.ToString("N0")+"원\n에너지 "+GameSettings.FormatEnergy(reward.energyTenths);
+                var m=settings.Monster(selectedMonster);var reward=m?.firstReward;detailTitle.text=m==null?"":m.RarityTitle+" · "+m.title;detailImage.sprite=m?.image;detailImage.enabled=m?.image!=null;
+                detailReward.text=reward==null||!reward.configured?"최초 처치 보상을 준비 중이에요.":"";
+                if(reward!=null&&reward.configured)
+                {
+                    if(reward.money>0)detailReward.text="돈 "+reward.money.ToString("N0")+"원";
+                    if(reward.energyTenths>0)detailReward.text+=(detailReward.text.Length>0?"\n":"")+"에너지 "+GameSettings.FormatEnergy(reward.energyTenths);
+                    var totem=settings.Totem(reward.totemId);
+                    if(totem!=null){detailImage.sprite=totem.icon;detailImage.enabled=totem.icon!=null;detailReward.text+=(detailReward.text.Length>0?"\n":"")+totem.title+"\n강화 성공률 ×"+(1+totem.successBonus).ToString("0.##")+"\n수령 즉시 영구 적용";}
+                }
                 if(reward!=null&&reward.configured)foreach(var item in reward.items??Array.Empty<ForgeItemStock>())detailReward.text+="\n"+settings.Item(item.id)?.title+" ×"+item.count;
                 detailClaim.text=Session.Progress.claimedRewards.Contains(selectedMonster)?"수령 완료":"보상 받기";
             }

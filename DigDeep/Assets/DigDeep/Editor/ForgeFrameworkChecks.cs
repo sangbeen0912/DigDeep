@@ -24,7 +24,7 @@ namespace DigDeep.Editor
         }
         static ForgeSettings Fixture(ForgeSettings source)
         {
-            var s=UnityEngine.Object.Instantiate(source);s.hideFlags=HideFlags.DontUnloadUnusedAsset;s.enhancementMoney=20;s.enhancementEnergyTenths=10;s.swordDamageByLevel=new float[]{50,50,50,50,50,50};
+            var s=UnityEngine.Object.Instantiate(source);s.hideFlags=HideFlags.DontUnloadUnusedAsset;s.enhancementMoneyByLevel=Array.Empty<int>();s.enhancementEnergyByLevel=Array.Empty<int>();s.enhancementMoney=20;s.enhancementEnergyTenths=10;s.swordDamageByLevel=new float[]{50,50,50,50,50,50};
             s.monsters=new[]{new HuntMonsterDefinition{id="fixture-a",title="검증용 A",health=10,firstReward=new ForgeReward{configured=true,money=10,energyTenths=5,items=new[]{new ForgeItemStock{id="protection",count=1}}}},new HuntMonsterDefinition{id="fixture-b",title="검증용 B",health=20},new HuntMonsterDefinition{id="fixture-boss",title="검증용 보스",health=30}};
             s.stages=new[]{new HuntStageDefinition{id="field",title="들판",monsters=new[]{"fixture-a","fixture-b"},boss="fixture-boss"},new HuntStageDefinition{id="fixture-next",title="검증용 다음 구역",requiredBoss="fixture-boss"}};return s;
         }
@@ -44,7 +44,7 @@ namespace DigDeep.Editor
         static void Unconfigured(ForgeSettings s,GameSettings mining)
         {
             Check(s.enhancementMoney==10&&s.enhancementEnergyTenths==1&&s.maximumSwordLevel==20&&s.enhancementRules.Length==20&&s.swordDamageByLevel.Length==21,"authorized prototype costs, twenty levels and sword damage are configured");
-            Check(s.monsters.Length==4&&s.stages.Length==1&&s.stages[0].id=="field"&&s.stages[0].monsters.Length==3&&!string.IsNullOrEmpty(s.stages[0].boss),"one real prototype field with three normals and a boss");
+            Check(s.monsters.Length==11&&s.stages.Length==1&&s.stages[0].id=="field"&&s.stages[0].monsters.Length==10&&!string.IsNullOrEmpty(s.stages[0].boss),"one real prototype field with ten field monsters and a boss");
             Check(s.items.Length==3&&s.items.All(i=>i.moneyPrice>0),"three scrolls have prototype shop prices");
             var missing=ScriptableObject.CreateInstance<ForgeSettings>();missing.monsters=s.monsters;
             var run=new ForgeSession(missing,Data(mining),_=>true,1);string before=JsonUtility.ToJson(run.Data);
@@ -149,7 +149,7 @@ namespace DigDeep.Editor
             screen=Open(ForgeNavigation.Map,fresh);Check(screen.ActionAt(ForgeMapGraphic.Points[0])=="stage:field"&&screen.ActionAt(ForgeMapGraphic.Points[1])==null,"only field selectable; future silhouettes locked");Capture(screen,"05-map-frame");Tap(screen,ForgeMapGraphic.Points[0].x,ForgeMapGraphic.Points[0].y);
             Check(ForgeNavigation.LastRequestedScene==ForgeNavigation.Battle,"field selection requests real battle scene");
             screen=Open(ForgeNavigation.Battle,new ProgressStore().Load(mining));Check(screen.ActionAt(new Vector2(240,750))=="attack"&&screen.Session.CurrentMonster.image!=null,"prototype encounter shows a real enemy and enables one attack");Capture(screen,"06-battle-frame");Tap(screen,90,40);Check(ForgeNavigation.LastRequestedScene==ForgeNavigation.Map,"encounter back returns to map");
-            screen=Open(ForgeNavigation.Codex,fresh);Capture(screen,"07-codex-frame");Check(screen.Root.GetComponentsInChildren<Text>(true).Count(t=>t.name.StartsWith("Monster name ")&&t.text=="???")==4,"undefeated prototype monsters remain silhouettes in the codex");
+            screen=Open(ForgeNavigation.Codex,fresh);Capture(screen,"07-codex-frame");Check(screen.Root.GetComponentsInChildren<Text>(true).Count(t=>t.name.StartsWith("Monster name ")&&t.text=="???")==11,"undefeated prototype monsters remain silhouettes in the codex");
         }
         static void FixtureScreens(ForgeSettings fixture,GameSettings mining)
         {

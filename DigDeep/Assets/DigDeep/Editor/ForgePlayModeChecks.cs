@@ -48,9 +48,9 @@ namespace DigDeep.Editor
                     if(step==1&&scene==ForgeNavigation.Forge)
                     {
                         Require(screen.Session.Data.money==321&&screen.Session.Data.energyTenths==17,"shared wallet entering forge");
-                        Click(screen,400,120);Require(screen.Modal=="shop","shop popup");Click(screen,350,330);Require(screen.Session.Data.money==311&&screen.Session.Stock("chance")==4,"purchase one chance scroll");screen.Handle("close-panel");
+                        Click(screen,400,120);Require(screen.Modal=="shop","shop popup");Click(screen,350,330);Require(screen.Session.Data.money==221&&screen.Session.Stock("chance")==4,"purchase one chance scroll");screen.Handle("close-panel");
                         Click(screen,80,650);Click(screen,350,330);Require(screen.Modal=="confirm","item confirmation");Click(screen,140,530);Require(screen.Session.IsArmed("chance"),"confirmed scroll reservation");screen.Handle("close-panel");
-                        Click(screen,240,770);Require(screen.Busy&&screen.Session.Data.money==301&&screen.Session.Data.energyTenths==16&&screen.Session.Stock("chance")==3,"enhancement pays and consumes exactly once");Advance(2,1);
+                        Click(screen,240,770);Require(screen.Busy&&screen.Session.Data.money==211&&screen.Session.Data.energyTenths==16&&screen.Session.Stock("chance")==3,"enhancement pays and consumes exactly once");Advance(2,1);
                     }
                     else if(step==2&&scene==ForgeNavigation.Forge&&!screen.Busy){Click(screen,400,650);Advance(3);}
                     else if(step==3&&scene==ForgeNavigation.Map){Click(screen,ForgeMapGraphic.Points[0].x,ForgeMapGraphic.Points[0].y);Advance(4);}
@@ -64,7 +64,7 @@ namespace DigDeep.Editor
                     else if(step==7&&scene==ForgeNavigation.Codex)
                     {
                         Click(screen,95,230);Require(screen.Modal=="codex","defeated enemy opens codex reward");Click(screen,240,678);
-                        Require(screen.Session.Progress.claimedRewards.Contains("field-leaf")&&screen.Session.Data.money==311&&screen.Session.Data.energyTenths==17,"one-time codex claim restores expected wallet");
+                        Require(screen.Session.Progress.claimedRewards.Contains("field-leaf")&&screen.Session.Data.money==241&&screen.Session.Data.energyTenths==16,"one-time codex claim restores expected wallet");
                         screen.Handle("close-panel");Click(screen,90,40);Advance(8);
                     }
                     else if(step==8&&scene==ForgeNavigation.Forge){Click(screen,100,130);Advance(9);}
@@ -72,7 +72,7 @@ namespace DigDeep.Editor
                 if(step==9&&scene==ForgeNavigation.Mining)
                 {
                     var game=UnityEngine.Object.FindFirstObjectByType<GameManager>();if(game?.Session==null)return;
-                    Require(game.Session.Money==311&&game.Session.EnergyTenths==17,"wallet survives roundtrip");game.SaveGrowth();var data=new ProgressStore().Load(game.settings);
+                    Require(game.Session.Money==241&&game.Session.EnergyTenths==16,"wallet survives roundtrip");game.SaveGrowth();var data=new ProgressStore().Load(game.settings);
                     Require(data.version==9&&data.forge.claimedRewards.Contains("field-leaf")&&data.forge.stages.Exists(s=>s.id=="field"&&s.defeated.Contains("field-leaf")),"mining save preserves new adventure progress");
                     UnityEditor.SessionState.SetInt(Prefix+"step",10);EditorApplication.isPlaying=false;
                 }
