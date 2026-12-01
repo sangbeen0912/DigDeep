@@ -26,7 +26,7 @@ namespace DigDeep.Forge
             var text = new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
             text.rectTransform.SetParent(rect,false);text.rectTransform.anchorMin=Vector2.zero;text.rectTransform.anchorMax=Vector2.one;
             text.rectTransform.offsetMin=new Vector2(skin!=null?37:6,0);text.rectTransform.offsetMax=new Vector2(-6,0);
-            text.font=game.font;text.fontSize=20;text.fontStyle=FontStyle.Bold;text.text="대장간";text.alignment=TextAnchor.MiddleCenter;text.color=new Color32(239,189,88,255);text.raycastTarget=false;
+            text.font=game.font;text.fontSize=18;text.fontStyle=FontStyle.Bold;text.text="대장간 이동";text.alignment=TextAnchor.MiddleCenter;text.color=new Color32(239,189,88,255);text.raycastTarget=false;
             button=rect.gameObject;game.View.RegisterOptionalButton(ActionId,rect,Available,Open);button.SetActive(Available());
         }
         bool Available() => isActiveAndEnabled && game != null && game.Session.State==SessionState.Ready && game.Modal==GameModal.None && (game.Ads==null || !game.Ads.IsShowing);

@@ -4,6 +4,7 @@ using UnityEngine;
 namespace DigDeep
 {
     public enum SessionState { Ready, Playing, GameOver }
+    public enum CouponResult { Success, Invalid, AlreadyUsed, Unavailable, Capacity, SaveFailed }
     public enum DropFailure { None, Unavailable, OutOfBounds, OutOfRange, Blocked }
     public sealed class Pickaxe
     {
@@ -22,6 +23,7 @@ namespace DigDeep
         public Vector2Int? Target { get; private set; }
         public int Selected { get; private set; }
         public int Money { get; private set; }
+        public bool MoredigRedeemed { get; private set; }
         public int Coal { get; private set; }
         public int Iron { get; private set; }
         public int Gold { get; private set; }
@@ -72,6 +74,7 @@ namespace DigDeep
         {
             forgeProgress = (progress.forge ?? new Forge.ForgeProgress()).Copy();
             this.settings = settings; Money = Math.Max(0, progress.money);
+            MoredigRedeemed = progress.moredigRedeemed;
             BestDepth = Math.Max(0, progress.bestDepth);
             CompletedAdRuns = progress.completedAdRuns;
             RewardedAdBlockedThrough = progress.rewardedAdBlockedThrough;
@@ -95,11 +98,32 @@ namespace DigDeep
         public ProgressData Growth()
         {
             var data = new ProgressData { forge = forgeProgress.Copy(), money = Money, coal = Coal, iron = Iron, gold = Gold, diamond = Diamond, oil = Oil, ruby = Ruby, sapphire = Sapphire, uranium = Uranium, energyTenths = EnergyTenths, bestDepth = BestDepth, tutorial = Tutorial.Copy() };
+            data.moredigRedeemed = MoredigRedeemed;
             data.completedAdRuns = CompletedAdRuns;
             data.rewardedAdBlockedThrough = RewardedAdBlockedThrough;
             foreach (var entry in OreCatalog.All) if (discovered.Contains(entry.Kind)) data.discovered.Add(entry.Id);
             foreach (var p in Picks) data.picks.Add(new PickProgress { id = p.Name, power = p.Power, maximum = p.Maximum, upgrade = p.Upgrade });
             return data;
+        }
+        // Persist the grant and redemption flag together before changing the live wallet.
+        public CouponResult RedeemCoupon(string code, Func<ProgressData, bool> persist)
+        {
+            if (State != SessionState.Ready) return CouponResult.Unavailable;
+            if (!string.Equals(code?.Trim(), "moredig", StringComparison.OrdinalIgnoreCase)) return CouponResult.Invalid;
+            if (MoredigRedeemed) return CouponResult.AlreadyUsed;
+            var next = Growth();
+            if (next.money > int.MaxValue - 100000 || next.coal > int.MaxValue - 500 || next.iron > int.MaxValue - 500 ||
+                next.gold > int.MaxValue - 100 || next.diamond > int.MaxValue - 200 || next.oil > int.MaxValue - 50 || next.energyTenths > int.MaxValue - 5000)
+                return CouponResult.Capacity;
+            next.money += 100000; next.coal += 500; next.iron += 500; next.gold += 100;
+            next.diamond += 200; next.oil += 50; next.energyTenths += 5000; next.moredigRedeemed = true;
+            foreach (string id in new[] { "Coal", "Iron", "Gold", "Diamond", "Oil" })
+                if (!next.discovered.Contains(id)) next.discovered.Add(id);
+            if (persist == null || !persist(next)) return CouponResult.SaveFailed;
+            Money = next.money; Coal = next.coal; Iron = next.iron; Gold = next.gold;
+            Diamond = next.diamond; Oil = next.oil; EnergyTenths = next.energyTenths; MoredigRedeemed = true;
+            foreach (string id in next.discovered) { var ore = OreCatalog.FromId(id); if (ore != null) discovered.Add(ore.Kind); }
+            MoneyChanged?.Invoke(Money); Changed?.Invoke(); return CouponResult.Success;
         }
         public Mineral Kind(Vector2Int cell) => ores.Kind(cell);
         public Vector2Int NextStrikeCell

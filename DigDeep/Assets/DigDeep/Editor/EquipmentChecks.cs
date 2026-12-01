@@ -123,7 +123,7 @@ namespace DigDeep.Editor
             {
                 root = Spawn(s, Data(s, "SUPERALLOY", "SUPERALLOY", "SUPERALLOY", "SUPERALLOY")); var g = root.GetComponent<GameManager>();
                 g.Session.GrantResources(100000, 500, 500, 100, 200, 50, 5000); Refresh(g); Check(g.Session.Money == 100000 && g.Session.EnergyTenths == 5000 && g.Session.Picks.All(p => p.Name == "SUPERALLOY"), "isolated resource fixture funds crafting without granting equipment");
-                Check(root.GetComponentsInChildren<Text>().Any(t => t.text == "대장간"), "old testing button is replaced by forge entrance");
+                Check(root.GetComponentsInChildren<Text>().Any(t => t.text == "대장간 이동"), "old testing button is replaced by forge entrance");
                 Click(g, 420, 140); Click(g, 140, 400); Check(g.Modal == GameModal.EquipmentChoice, "superalloy opens four-way branch UI");
                 foreach (var text in g.View.UiRoot.Find("Trading and confirmation/Equipment branch selection").GetComponentsInChildren<Text>()) if (text.gameObject.activeInHierarchy) Check(text.preferredHeight <= text.rectTransform.rect.height + 1, "branch text fits " + text.name);
                 MiningFeatureChecks.Capture(g, "100-equipment-four-branches");

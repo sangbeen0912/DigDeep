@@ -8,6 +8,7 @@ namespace DigDeep
     {
         public int version = 9, money, coal, iron, gold, diamond, oil, ruby, sapphire, uranium, energyTenths, bestDepth;
         public int completedAdRuns, rewardedAdBlockedThrough;
+        public bool moredigRedeemed;
         public Forge.ForgeProgress forge = new Forge.ForgeProgress();
         public TutorialProgress tutorial = new TutorialProgress();
         public List<string> discovered = new List<string>();

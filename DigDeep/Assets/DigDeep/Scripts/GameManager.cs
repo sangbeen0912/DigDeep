@@ -307,6 +307,11 @@ namespace DigDeep
         }
         public Sprite PickSprite(string id) => id == "DRILL" ? drill : id == "TUNGSTEN" ? tungsten : id == "CRUSHER" ? crusher : id == "DYNAMITE" ? dynamite : id == "SUPERALLOY" ? superalloyPick : id == "DIAMOND" ? diamondPick : id == "ALLOY" ? alloy : id == "IRON" ? iron : id == "STONE" ? stonePick : wood;
         public Sprite BlockSprite(Mineral kind, int row) => kind == Mineral.Ruby ? rubyOre : kind == Mineral.Sapphire ? sapphireOre : kind == Mineral.Uranium ? uraniumOre : kind == Mineral.Computer ? computerBlock : kind == Mineral.Oil ? null : kind == Mineral.Diamond ? diamondOre : kind == Mineral.Coal ? coalOre : kind == Mineral.Iron ? ironOre : kind == Mineral.Gold ? goldOre : row == 0 ? grass : stone;
+        public CouponResult RedeemCoupon(string code)
+        {
+            if (Modal != GameModal.None || (Ads != null && Ads.IsShowing)) return CouponResult.Unavailable;
+            return Session.RedeemCoupon(code, store.Save);
+        }
         public bool SaveBeforeSceneChange() => Session != null && store.Save(Session.Growth());
         public void SaveGrowth() { if (Session != null) store.Save(Session.Growth()); }
         void OnApplicationPause(bool paused) { if (paused) { CancelInput(); SaveGrowth(); } }
