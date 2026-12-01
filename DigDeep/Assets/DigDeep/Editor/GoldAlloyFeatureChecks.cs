@@ -56,9 +56,9 @@ namespace DigDeep.Editor
             run = new MiningSession(s, upgrade);
             Check(run.UpgradePick(0) && run.Picks[0].Name == "ALLOY" && run.Money == 0 && run.Coal == 0 && run.Iron == 0 && run.Gold == 0, "alloy recipe consumes exactly specified resources");
             Check(run.Picks[0].Power == 2.5f && run.Picks[0].Maximum == 80 && !run.UpgradePick(0) && run.UpgradeCost(0) == 1000, "alloy now requires diamond and energy for its next upgrade");
-            Check(ProgressData.TryParse(JsonUtility.ToJson(run.Growth()), out restored) && restored.version == 7 && restored.picks[0].power == 2.5f && new MiningSession(s, restored).Picks[0].Name == "ALLOY", "alloy save round trip");
+            Check(ProgressData.TryParse(JsonUtility.ToJson(run.Growth()), out restored) && restored.version == 9 && restored.picks[0].power == 2.5f && new MiningSession(s, restored).Picks[0].Name == "ALLOY", "alloy save round trip");
             var legacy = ProgressData.Initial(s, 123); legacy.version = 4; legacy.picks[0].id = "IRON"; legacy.coal = 6; legacy.iron = 7; legacy.tutorial.controlsStep = 3; legacy.tutorial.menuStep = 1;
-            Check(ProgressData.TryParse(JsonUtility.ToJson(legacy), out restored) && restored.version == 7 && restored.money == 123 && restored.coal == 6 && restored.iron == 7 && restored.gold == 0 && restored.tutorial.controlsStep == 3 && restored.tutorial.menuStep == 1, "version four preserves growth and tutorial checkpoints");
+            Check(ProgressData.TryParse(JsonUtility.ToJson(legacy), out restored) && restored.version == 9 && restored.money == 123 && restored.coal == 6 && restored.iron == 7 && restored.gold == 0 && restored.tutorial.controlsStep == 3 && restored.tutorial.menuStep == 1, "version four preserves growth and tutorial checkpoints");
             legacy.version = 5; legacy.gold = -1;
             Check(!ProgressData.TryParse(JsonUtility.ToJson(legacy), out _), "negative gold rejected");
             legacy.gold = 5; legacy.discovered.Clear();
@@ -67,7 +67,7 @@ namespace DigDeep.Editor
         static void SpawnRules(GameSettings source)
         {
             var lines = source.spawnLines;
-            Check(lines.Length == 4 && lines[0].firstRow == 2 && lines[0].lastRow == 10 && lines[0].RowCount == 9, "line one rows two to ten: nine rows");
+            Check(lines.Length == 5 && lines[0].firstRow == 2 && lines[0].lastRow == 10 && lines[0].RowCount == 9, "line one rows two to ten: nine rows");
             Check(lines[1].firstRow == 11 && lines[1].lastRow == 25 && lines[1].RowCount == 15, "line two: fifteen rows");
             Check(lines[2].firstRow == 26 && lines[2].lastRow == 45 && lines[2].RowCount == 20, "line three: twenty rows");
             Check(lines[0].coalPercent == 5 && lines[1].coalPercent == 5 && lines[1].ironPercent == 5 && lines[2].coalPercent == 1 && lines[2].ironPercent == 7 && lines[2].goldPercent == .8f, "approved candidate probabilities");

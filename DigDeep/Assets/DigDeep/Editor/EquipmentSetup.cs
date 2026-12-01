@@ -29,13 +29,7 @@ namespace DigDeep.Editor
         {
             Sprite Load(string name) => AssetDatabase.LoadAllAssetsAtPath("Assets/DigDeep/Art/" + name + ".png").OfType<Sprite>().Single();
             game.drill = Load("Drill"); game.tungsten = Load("TungstenPick"); game.crusher = Load("Crusher"); game.dynamite = Load("Dynamite");
-            var helper = game.GetComponentInChildren<DigDeep.Presentation.PresentationResourcesButton>(true);
-            if (helper != null)
-            {
-                helper.transform.name = "TestingTools";
-                helper.money = 100000; helper.coal = 500; helper.iron = 500; helper.gold = 100;
-                helper.diamond = 200; helper.oil = 50; helper.energyTenths = 5000;
-            }
+
         }
         static void Connect()
         {

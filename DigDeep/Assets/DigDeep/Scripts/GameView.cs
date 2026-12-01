@@ -23,10 +23,10 @@ namespace DigDeep
         int shownMoney = -1, shownDepth = -1, shownBest = -1;
         readonly int[] shownRemaining = { -1, -1, -1, -1 };
         readonly int[] shownMaximum = { -1, -1, -1, -1 };
-        Image noticePanel, impactFlash;
+        Image noticePanel, impactFlash, miningDelayProgress, miningDelayProgressFill;
         float noticeUntil;
         Color noticeColor;
-        sealed class Reward { public Text Text; public Vector2 Start; public float Born = -10; }
+        sealed class Reward { public Text Text; public Outline Stroke; public Vector2 Start; public float Born = -10; }
         readonly Reward[] rewards = new Reward[10];
         int nextReward;
         Text readyHint;
@@ -84,6 +84,11 @@ namespace DigDeep
                 tile.Health = Box(tile.Rect, "Block HP", new Rect(10, 77, 66, 3), gold);
                 tiles.Add(tile);
             }
+            // One progress indicator follows the active delayed target; no per-tile UI allocations.
+            miningDelayProgress = Box(world, "Mining delay progress", new Rect(0, 0, 72, 7), new Color32(18, 26, 32, 245));
+            miningDelayProgressFill = Box(miningDelayProgress.transform, "Progress fill", new Rect(1, 1, 0, 5), gold);
+            Label(miningDelayProgress.transform, "Progress label", new Rect(-2, 8, 76, 23), "채굴 지연", 12, Color.white, TextAnchor.MiddleCenter);
+            miningDelayProgress.gameObject.SetActive(false);
             for (int i = 0; i < 24; i++)
             {
                 var image = Box(world, "Reachable route", new Rect(0, 0, 10, 10), new Color32(123, 211, 166, 150));
@@ -104,7 +109,7 @@ namespace DigDeep
             {
                 var text = Label(world, "Ore reward " + i, new Rect(0, 0, 150, 35), "", 20, Color.white, TextAnchor.MiddleCenter);
                 var outline = text.gameObject.AddComponent<Outline>(); outline.effectColor = new Color32(236, 241, 233, 245); outline.effectDistance = new Vector2(1, -1);
-                text.gameObject.SetActive(false); rewards[i] = new Reward { Text = text };
+                text.gameObject.SetActive(false); rewards[i] = new Reward { Text = text, Stroke = outline };
             }
             var boomRect = RectNode(world, "Reusable explosion", new Rect(0, 0, 202, 160)); boomRect.pivot = new Vector2(.5f, .5f);
             boom = boomRect.gameObject.AddComponent<BlastBurstGraphic>(); boom.raycastTarget = false;
@@ -147,7 +152,7 @@ namespace DigDeep
             var button = Box(overlay, "Play or restart", new Rect(45, 159, 310, 57), gold);
             buttons["restart"] = button;
             mainLabel = Label(button.transform, "Label", new Rect(0, 0, 310, 57), "다시 준비", 24, dark, TextAnchor.MiddleCenter);
-            rewardAdButton = Button(overlay, "광고 보고 획득 광물 1.5배", new Rect(45, 224, 310, 44), new Color32(47, 91, 91, 255), Color.white, 18);
+            rewardAdButton = Button(overlay, "광고 보고 일반 광물 1.5배", new Rect(45, 224, 310, 44), new Color32(47, 91, 91, 255), Color.white, 18);
             buttons["watch-reward"] = rewardAdButton;
             rewardAdButton.gameObject.SetActive(false);
             menus = gameObject.AddComponent<GameMenus>(); menus.Initialize(game, root);
@@ -206,6 +211,14 @@ namespace DigDeep
                 tile.Health.gameObject.SetActive(damaged);
                 tile.Health.rectTransform.sizeDelta = new Vector2(66f * hp / maximum, 3);
             }
+            bool delayedMining = session.State == SessionState.Playing && game.Modal == GameModal.None && !dragging && game.IsMiningDelayedBlock;
+            miningDelayProgress.gameObject.SetActive(delayedMining);
+            if (delayedMining)
+            {
+                var cell = game.SwingCell;
+                miningDelayProgress.rectTransform.anchoredPosition = new Vector2(Left + cell.x * Pitch + 8, -(Surface + cell.y * Pitch + 6));
+                miningDelayProgressFill.rectTransform.sizeDelta = new Vector2(70 * game.MiningDelayProgress, 5);
+            }
             var position = Center(session.Position);
             if (game.IsSwinging) position = Center(game.SwingOrigin);
             if (dragging && !session.IsDynamite) position = new Vector2(dragPoint.x, dragPoint.y + scroll);
@@ -251,7 +264,7 @@ namespace DigDeep
                 durability[i].color = pick.Remaining == 0 ? new Color32(224, 124, 109, 255) : Color.white;
             }
             if (shownMoney != session.Money) { shownMoney = session.Money; money.text = shownMoney.ToString("N0") + "원"; }
-            if (shownDepth != session.Deepest || shownBest != session.BestDepth) { shownDepth = session.Deepest; shownBest = session.BestDepth; depth.text = "이번 판 " + shownDepth + "행\n최고 기록 " + shownBest + "행"; }
+            if (shownDepth != session.Deepest || shownBest != session.BestDepth) { shownDepth = session.Deepest; shownBest = session.BestDepth; depth.text = "이번 판 " + shownDepth + "M\n최고 기록 " + shownBest + "M"; }
             bool playing = session.State == SessionState.Playing;
             bool ready = session.State == SessionState.Ready;
             overlay.gameObject.SetActive(session.State == SessionState.GameOver);
@@ -290,7 +303,7 @@ namespace DigDeep
             return true;
         }
 
-        public void OnRecordBroken(int row) => ShowNotice("최고 깊이 갱신! " + row + "행", false);
+        public void OnRecordBroken(int row) => ShowNotice("최고 깊이 갱신! " + row + "M", false);
 
         public void OnImpact(Vector2Int cell, float damage, bool broken)
         {
@@ -306,11 +319,13 @@ namespace DigDeep
             impactFlash.rectTransform.anchoredPosition = new Vector2(Left + cell.x * Pitch + 1, -(Surface + cell.y * Pitch + 1));
             impactFlash.color = new Color(1, 1, 1, broken ? .35f : .2f); impactFlash.gameObject.SetActive(true);
             var ore = OreCatalog.Find(game.Session.Kind(cell));
-            if (broken && ore != null && game.Session.LastRewardAmount > 0)
+            if (broken && (ore != null || game.Session.Kind(cell) == Mineral.Computer) && game.Session.LastRewardAmount > 0)
             {
                 var reward = rewards[nextReward]; nextReward = (nextReward + 1) % rewards.Length;
                 reward.Start = Center(cell) - new Vector2(75, 30); reward.Born = impactTime;
-                reward.Text.text = ore.Name + " +" + game.Session.LastRewardAmount; reward.Text.color = tint; reward.Text.gameObject.SetActive(true);
+                bool computer = game.Session.Kind(cell) == Mineral.Computer;
+                reward.Stroke.effectColor = computer ? new Color32(19, 27, 34, 245) : new Color32(236, 241, 233, 245);
+                reward.Text.text = computer ? "+" + game.Session.LastRewardAmount + "원" : ore.Name + " +" + game.Session.LastRewardAmount; reward.Text.color = computer ? gold : tint; reward.Text.gameObject.SetActive(true);
             }
         }
 
@@ -331,7 +346,7 @@ namespace DigDeep
                 var color = chip.Tint; color.a = 1 - elapsed / .45f; chip.Image.color = color;
             }
         }
-        public static Color OreColor(Mineral kind) => kind == Mineral.Oil ? Color.black : kind == Mineral.Diamond ? new Color32(39, 221, 235, 255) : kind == Mineral.Coal ? new Color32(43, 47, 52, 255) : kind == Mineral.Iron ? new Color32(196, 137, 92, 255) : kind == Mineral.Gold ? new Color32(240, 193, 40, 255) : new Color32(157, 153, 141, 255);
+        public static Color OreColor(Mineral kind) => kind == Mineral.Ruby ? new Color32(232, 34, 65, 255) : kind == Mineral.Sapphire ? new Color32(44, 110, 255, 255) : kind == Mineral.Uranium ? new Color32(145, 231, 62, 255) : kind == Mineral.Computer ? new Color32(96, 183, 175, 255) : kind == Mineral.Oil ? Color.black : kind == Mineral.Diamond ? new Color32(39, 221, 235, 255) : kind == Mineral.Coal ? new Color32(43, 47, 52, 255) : kind == Mineral.Iron ? new Color32(196, 137, 92, 255) : kind == Mineral.Gold ? new Color32(240, 193, 40, 255) : new Color32(157, 153, 141, 255);
         public void ShowNotice(string message, bool error = true)
         {
             if (notice.text == message && Time.unscaledTime < noticeUntil - .7f) return;
@@ -339,6 +354,7 @@ namespace DigDeep
         }
         public void ResetRunVisuals()
         {
+            miningDelayProgress.gameObject.SetActive(false);
             scroll = 0; impactTime = -10; noticeUntil = 0; boomTime = -10; boom.gameObject.SetActive(false);
             foreach (var chip in chips) chip.Image.gameObject.SetActive(false);
             foreach (var reward in rewards) reward.Text.gameObject.SetActive(false);

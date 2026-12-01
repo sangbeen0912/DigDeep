@@ -39,7 +39,7 @@ namespace DigDeep.Editor
             Check(run.State == SessionState.GameOver && run.BestDepth == 20, "game over retains record"); run.Restart();
             Check(run.BestDepth == 20 && run.Deepest == 0, "restart retains record");
             const string old = "{\"version\":5,\"money\":123,\"coal\":2,\"iron\":3,\"gold\":4,\"tutorial\":{\"controlsStep\":3,\"menuStep\":1},\"picks\":[{\"id\":\"IRON\"}]}";
-            Check(ProgressData.TryParse(old, out restored) && restored.version == 7 && restored.bestDepth == 0 && restored.money == 123 && restored.gold == 4 && restored.tutorial.controlsStep == 3 && restored.picks[0].id == "IRON", "version five migration preserves growth and tutorial");
+            Check(ProgressData.TryParse(old, out restored) && restored.version == 9 && restored.bestDepth == 0 && restored.money == 123 && restored.gold == 4 && restored.tutorial.controlsStep == 3 && restored.picks[0].id == "IRON", "version five migration preserves growth and tutorial");
             restored.bestDepth = -1; Check(!ProgressData.TryParse(JsonUtility.ToJson(restored), out _), "negative record rejected");
             Check(new MiningSession(settings, ProgressData.Initial(settings)).BestDepth == 0, "data reset clears record");
             settings.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 1, goldPercent = 100 } };
@@ -52,15 +52,15 @@ namespace DigDeep.Editor
             var data = ProgressData.Initial(settings); data.coal = 200; data.iron = 100; data.gold = 30;
             var run = new MiningSession(settings, data); run.Start(); while (run.CanMine) run.Strike();
             string summary = run.ResultSummary();
-            Check(summary == "이번 판 도달 깊이\n20행", "result shows this run depth only despite stocked inventory and earned money");
+            Check(summary == "이번 판 도달 깊이\n20M", "result shows this run depth only despite stocked inventory and earned money");
             settings.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 1, coalPercent = 100 } };
             settings.woodDurability = 5; run = new MiningSession(settings, ProgressData.Initial(settings)); run.Start(); while (run.CanMine) run.Strike();
             summary = run.ResultSummary();
-            Check(summary == "이번 판 도달 깊이\n1행" && run.RunCoal == 1, "mined coal is retained but result shows only depth");
+            Check(summary == "이번 판 도달 깊이\n1M" && run.RunCoal == 1, "mined coal is retained but result shows only depth");
             settings.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 1, coalPercent = 100 }, new SpawnLine { firstRow = 2, lastRow = 2, ironPercent = 100 }, new SpawnLine { firstRow = 3, lastRow = 3, goldPercent = 100 } };
             settings.woodDurability = 35; run = new MiningSession(settings, ProgressData.Initial(settings)); run.Start(); while (run.CanMine) run.Strike();
             summary = run.ResultSummary();
-            Check(summary == "이번 판 도달 깊이\n3행" && run.RunCoal == 1 && run.RunIron == 1 && run.RunGold == 1, "all three minerals are retained but omitted from the result");
+            Check(summary == "이번 판 도달 깊이\n3M" && run.RunCoal == 1 && run.RunIron == 1 && run.RunGold == 1, "all three minerals are retained but omitted from the result");
             settings.spawnLines = new SpawnLine[0]; settings.woodDurability = 20;
         }
         static void Resources(GameSettings settings)
@@ -85,8 +85,7 @@ namespace DigDeep.Editor
             new ProgressStore().Reset(data);
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/DigDeep/Prefabs/DigDeepGame.prefab"));
             var game = instance.GetComponent<GameManager>(); game.settings = settings; MiningFeatureChecks.Tick(game, "Awake");
-            var presenter = instance.GetComponentsInChildren<MonoBehaviour>(true).FirstOrDefault(m => m.GetType().Name == "PresentationResourcesButton");
-            if (presenter != null) MiningFeatureChecks.Tick(presenter, "Awake");
+            instance.GetComponentInChildren<DigDeep.Forge.ForgePortal>()?.Attach();
             return instance;
         }
         static void Refresh(GameManager game) => MiningFeatureChecks.Tick(game.View, "LateUpdate");
@@ -106,47 +105,22 @@ namespace DigDeep.Editor
             {
                 var data = ProgressData.Initial(settings); data.tutorial = TutorialProgress.Completed();
                 instance = Spawn(settings, data); var game = instance.GetComponent<GameManager>();
-                var component = instance.GetComponentsInChildren<MonoBehaviour>(true).FirstOrDefault(m => m.GetType().Name == "PresentationResourcesButton");
-                if (component != null) MiningFeatureChecks.Tick(component, "Awake");
                 Refresh(game);
                 Check(game.shopSkin != null && game.inventorySkin != null && game.upgradeSkin != null && game.digSkin != null, "all new skins connected");
                 SameRect(new Rect(204, 118, 80, 50), game.View.ButtonBounds("shop"), "shop wider with same height");
                 SameRect(new Rect(292, 118, 80, 50), game.View.ButtonBounds("inventory"), "inventory rearranged");
                 SameRect(new Rect(380, 118, 80, 50), game.View.ButtonBounds("upgrade"), "upgrade retains right boundary");
                 Check(game.View.ActionAt(new Vector2(207, 140)) == "shop" && game.View.ActionAt(new Vector2(295, 140)) == "inventory" && game.View.ActionAt(new Vector2(383, 140)) == "upgrade", "newly widened button areas receive correct actions");
-                Check(game.View.ActionAt(new Vector2(288, 140)) == "blocked" && !GameUILayout.Presentation.Overlaps(GameUILayout.Shop), "button gaps and presentation area do not overlap");
+                Check(game.View.ActionAt(new Vector2(288, 140)) == "blocked" && !GameUILayout.ForgeEntrance.Overlaps(GameUILayout.Shop), "button gaps and presentation area do not overlap");
                 var menuImporter = (TextureImporter)AssetImporter.GetAtPath("Assets/DigDeep/Art/MenuButtons.png");
                 Check(!menuImporter.isReadable && menuImporter.maxTextureSize == 1024 && !menuImporter.mipmapEnabled, "UI atlas has bounded texture memory");
                 var shopImage = game.View.UiRoot.Find("상점").GetComponent<Image>();
                 float effectivePpu = shopImage.sprite.pixelsPerUnit / 100f * shopImage.pixelsPerUnitMultiplier;
                 Check(Mathf.Abs(shopImage.sprite.border.x / effectivePpu - 37f) < 1f, "texture downscaling preserves the menu icon area and text spacing");
                 MiningFeatureChecks.Capture(game, "60-buttons-ready");
-                if (component != null)
-                {
-                    MiningFeatureChecks.Tick(component, "Awake"); Refresh(game);
-                    var point = game.View.ScreenPoint(GameUILayout.Presentation.center);
-                    game.Controls.Down(point); game.Controls.Up(point); Refresh(game);
-                    Check(game.Session.Money == 100000 && game.Session.Gold == 100 && game.Session.State == SessionState.Ready && game.Session.Picks[0].Remaining == 20, "presentation button shares input without mining");
-                    Check(store.Load(settings).gold == 100 && store.Load(settings).money == 100000, "presentation grant automatically persists");
-                    MiningFeatureChecks.Capture(game, "61-presentation-grant");
-                    game.Play(); Refresh(game); var before = game.Session.Money; game.HandleAction("testing-resources");
-                    Check(game.Session.Money == before && !game.View.UiRoot.Find("Testing resource button").gameObject.activeSelf, "presentation button hidden and blocked during play");
-                    game.Session.Strike(); Refresh(game);
-                    Check(store.Load(settings).bestDepth == 1 && instance.GetComponentsInChildren<Text>(true).Any(t => t.text.StartsWith("최고 깊이 갱신!")), "record notice and save through manager");
-                    MiningFeatureChecks.Capture(game, "62-record-broken"); game.Regroup();
-                    MiningFeatureChecks.Tick(component, "OnDisable"); UnityEngine.Object.DestroyImmediate(component.gameObject); Refresh(game);
-                    Check(game.View.ActionAt(GameUILayout.Presentation.center) == "blocked" && game.Session.Money == 100001 && game.Session.Gold == 100, "removing optional component removes button and preserves game data");
-                    game.HandleAction("upgrade"); Check(game.Modal == GameModal.Upgrade, "regular UI still works after presentation removal"); game.HandleAction("close");
-                }
                 UnityEngine.Object.DestroyImmediate(instance); instance = null;
                 data = ProgressData.Initial(settings); instance = Spawn(settings, data); game = instance.GetComponent<GameManager>(); Focus(game, "play");
                 MiningFeatureChecks.Capture(game, "63-dig-tutorial-size");
-                var presenter = instance.GetComponentsInChildren<MonoBehaviour>(true).FirstOrDefault(m => m.GetType().Name == "PresentationResourcesButton");
-                if (presenter != null)
-                {
-                    MiningFeatureChecks.Tick(presenter, "Awake"); game.HandleAction("testing-resources");
-                    Check(game.Tutorial.Prompt == TutorialPrompt.Dig && game.Session.Tutorial.controlsStep == 0 && game.Session.Money == 100000, "presentation grant does not skip tutorial");
-                }
                 for (int step = 0; step < 3; step++)
                 {
                     UnityEngine.Object.DestroyImmediate(instance); instance = null;
@@ -161,7 +135,7 @@ namespace DigDeep.Editor
                 instance = Spawn(settings, data); game = instance.GetComponent<GameManager>(); game.Play(); while (game.Session.CanMine) game.Session.Strike(); Refresh(game);
                 MiningFeatureChecks.Capture(game, "65-results-no-ores");
                 var description = instance.GetComponentsInChildren<Text>(true).First(t => t.name == "Description").text;
-                Check(description == "이번 판 도달 깊이\n20행", "result UI displays only current-run depth");
+                Check(description == "이번 판 도달 깊이\n20M", "result UI displays only current-run depth");
                 UnityEngine.Object.DestroyImmediate(instance); instance = null;
                 settings.woodDurability = 35;
                 settings.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 1, coalPercent = 100 }, new SpawnLine { firstRow = 2, lastRow = 2, ironPercent = 100 }, new SpawnLine { firstRow = 3, lastRow = 3, goldPercent = 100 } };
@@ -169,7 +143,7 @@ namespace DigDeep.Editor
                 instance = Spawn(settings, data); game = instance.GetComponent<GameManager>(); game.Play(); while (game.Session.CanMine) game.Session.Strike(); Refresh(game);
                 MiningFeatureChecks.Capture(game, "66-results-all-ores");
                 var body = instance.GetComponentsInChildren<Text>(true).First(t => t.name == "Description");
-                Check(body.preferredHeight <= body.rectTransform.rect.height && body.text == "이번 판 도달 깊이\n3행", "depth-only result fits above restart even when all mineral types were mined");
+                Check(body.preferredHeight <= body.rectTransform.rect.height && body.text == "이번 판 도달 깊이\n3M", "depth-only result fits above restart even when all mineral types were mined");
                 game.Restart(); game.HandleAction("reset"); game.HandleAction("reset-next"); game.HandleAction("reset-confirm");
                 Check(game.Session.BestDepth == 0 && store.Load(settings).bestDepth == 0 && game.Session.Money == 0, "two-confirmation reset clears record and resources together");
             }

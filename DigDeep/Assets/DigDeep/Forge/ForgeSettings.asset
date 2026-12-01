@@ -1,0 +1,338 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7cf4d43fc4d1d94fb501e03d662214e, type: 3}
+  m_Name: ForgeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::DigDeep.Forge.ForgeSettings
+  maximumSwordLevel: 20
+  enhancementMoney: 10
+  enhancementEnergyTenths: 1
+  enhancementRules:
+  - level: 0
+    normal:
+      success: 50
+      maintain: 50
+      damage: 0
+      destroy: 0
+    withChanceScroll:
+      success: 70
+      maintain: 30
+      damage: 0
+      destroy: 0
+  - level: 1
+    normal:
+      success: 50
+      maintain: 35
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 70
+      maintain: 15
+      damage: 10
+      destroy: 5
+  - level: 2
+    normal:
+      success: 50
+      maintain: 35
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 70
+      maintain: 15
+      damage: 10
+      destroy: 5
+  - level: 3
+    normal:
+      success: 50
+      maintain: 35
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 70
+      maintain: 15
+      damage: 10
+      destroy: 5
+  - level: 4
+    normal:
+      success: 50
+      maintain: 35
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 70
+      maintain: 15
+      damage: 10
+      destroy: 5
+  - level: 5
+    normal:
+      success: 20
+      maintain: 65
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 40
+      maintain: 45
+      damage: 10
+      destroy: 5
+  - level: 6
+    normal:
+      success: 20
+      maintain: 65
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 40
+      maintain: 45
+      damage: 10
+      destroy: 5
+  - level: 7
+    normal:
+      success: 20
+      maintain: 65
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 40
+      maintain: 45
+      damage: 10
+      destroy: 5
+  - level: 8
+    normal:
+      success: 20
+      maintain: 65
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 40
+      maintain: 45
+      damage: 10
+      destroy: 5
+  - level: 9
+    normal:
+      success: 20
+      maintain: 65
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 40
+      maintain: 45
+      damage: 10
+      destroy: 5
+  - level: 10
+    normal:
+      success: 8
+      maintain: 77
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 28
+      maintain: 57
+      damage: 10
+      destroy: 5
+  - level: 11
+    normal:
+      success: 8
+      maintain: 77
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 28
+      maintain: 57
+      damage: 10
+      destroy: 5
+  - level: 12
+    normal:
+      success: 8
+      maintain: 77
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 28
+      maintain: 57
+      damage: 10
+      destroy: 5
+  - level: 13
+    normal:
+      success: 4
+      maintain: 81
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 24
+      maintain: 61
+      damage: 10
+      destroy: 5
+  - level: 14
+    normal:
+      success: 4
+      maintain: 81
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 24
+      maintain: 61
+      damage: 10
+      destroy: 5
+  - level: 15
+    normal:
+      success: 4
+      maintain: 81
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 24
+      maintain: 61
+      damage: 10
+      destroy: 5
+  - level: 16
+    normal:
+      success: 2
+      maintain: 83
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 22
+      maintain: 63
+      damage: 10
+      destroy: 5
+  - level: 17
+    normal:
+      success: 2
+      maintain: 83
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 22
+      maintain: 63
+      damage: 10
+      destroy: 5
+  - level: 18
+    normal:
+      success: 2
+      maintain: 83
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 22
+      maintain: 63
+      damage: 10
+      destroy: 5
+  - level: 19
+    normal:
+      success: 1
+      maintain: 84
+      damage: 10
+      destroy: 5
+    withChanceScroll:
+      success: 21
+      maintain: 64
+      damage: 10
+      destroy: 5
+  swordDamageByLevel:
+  - 10
+  - 16
+  - 26
+  - 41
+  - 66
+  - 105
+  - 168
+  - 268
+  - 429
+  - 687
+  - 1100
+  - 1759
+  - 2815
+  - 4504
+  - 7206
+  - 11529
+  - 18447
+  - 29515
+  - 47224
+  - 75558
+  - 120893
+  items:
+  - id: protection
+    title: "\uD30C\uAD34\uBC29\uC9C0 \uC2A4\uD06C\uB864"
+    description: "\uD30C\uAD34\xB7\uC190\uC0C1\uC744 \uC720\uC9C0\uB85C \uBC14\uAFD4\uC694"
+    effect: 1
+    icon: {fileID: -1496777818, guid: 615a2993eee87104f812cbd262a9527f, type: 3}
+    purchasable: 1
+    moneyPrice: 80
+  - id: chance
+    title: "\uD655\uB960\uC5C5 \uC2A4\uD06C\uB864"
+    description: "\uC131\uACF5 \uD655\uB960 +20%p"
+    effect: 2
+    icon: {fileID: 1470358111, guid: 615a2993eee87104f812cbd262a9527f, type: 3}
+    purchasable: 1
+    moneyPrice: 10
+  - id: double
+    title: "\uB300\uC131\uACF5 \uC2A4\uD06C\uB864"
+    description: "\uC131\uACF5 \uC2DC +2\uAC15 (\uCD5C\uB300 20\uAC15)"
+    effect: 3
+    icon: {fileID: 1063374975, guid: 615a2993eee87104f812cbd262a9527f, type: 3}
+    purchasable: 1
+    moneyPrice: 180
+  stages:
+  - id: field
+    title: "\uB4E4\uD310"
+    requiredBoss: 
+    boss: field-guardian
+    monsters:
+    - field-leaf
+    - field-snail
+    - field-boar
+  monsters:
+  - id: field-leaf
+    title: "\uD480\uC78E \uC2AC\uB77C\uC784"
+    image: {fileID: -1316727419, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
+    health: 8
+    firstReward:
+      configured: 1
+      money: 10
+      energyTenths: 1
+      items:
+      - id: chance
+        count: 1
+  - id: field-snail
+    title: "\uB3CC\uAECD\uC9C8 \uB2EC\uD33D\uC774"
+    image: {fileID: 1608460888, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
+    health: 14
+    firstReward:
+      configured: 1
+      money: 15
+      energyTenths: 1
+      items:
+      - id: chance
+        count: 1
+  - id: field-boar
+    title: "\uB364\uBD88 \uBA67\uB3FC\uC9C0"
+    image: {fileID: 1576237218, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
+    health: 23
+    firstReward:
+      configured: 1
+      money: 20
+      energyTenths: 1
+      items:
+      - id: chance
+        count: 2
+  - id: field-guardian
+    title: "\uB4E4\uD310\uC758 \uC218\uD638\uACE8\uB818"
+    image: {fileID: 13681561, guid: 5fb69a4181c39c2479ef9fd4a415d850, type: 3}
+    health: 30
+    firstReward:
+      configured: 1
+      money: 50
+      energyTenths: 3
+      items:
+      - id: protection
+        count: 1
+      - id: double
+        count: 1

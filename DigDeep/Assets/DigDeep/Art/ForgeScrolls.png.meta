@@ -1,0 +1,364 @@
+fileFormatVersion: 2
+guid: 615a2993eee87104f812cbd262a9527f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2077725685489410760
+    second: ForgeScrolls_0
+  - first:
+      213: 7383289541800003006
+    second: ForgeScrolls_1
+  - first:
+      213: -383442096971138210
+    second: ForgeScrolls_2
+  - first:
+      213: -672006295331274003
+    second: ForgeScrolls_3
+  - first:
+      213: -3927030015863791089
+    second: ForgeScrolls_4
+  - first:
+      213: -2876202744309760265
+    second: ForgeScrolls_5
+  - first:
+      213: 9104251531339009696
+    second: ForgeScrolls_6
+  - first:
+      213: -8011532590426610119
+    second: ForgeScrolls_7
+  - first:
+      213: 6557221793216435681
+    second: ForgeScrolls_8
+  - first:
+      213: 8053467698299074569
+    second: ForgeScrolls_9
+  - first:
+      213: -7841782889539318581
+    second: ForgeScrolls_10
+  - first:
+      213: -7489851153905596095
+    second: ForgeScrolls_11
+  - first:
+      213: -4294798590227277059
+    second: ForgeScrolls_12
+  - first:
+      213: 6481186874848466785
+    second: ForgeScrolls_13
+  - first:
+      213: -5963252956170608254
+    second: ForgeScrolls_14
+  - first:
+      213: -5701215451468102185
+    second: ForgeScrolls_15
+  - first:
+      213: 1962363547669449141
+    second: ForgeScrolls_16
+  - first:
+      213: -7034501247071035660
+    second: ForgeScrolls_17
+  - first:
+      213: 5257814010622723543
+    second: ForgeScrolls_18
+  - first:
+      213: -5792611706030816640
+    second: ForgeScrolls_19
+  - first:
+      213: 7893894630759491618
+    second: ForgeScrolls_20
+  - first:
+      213: -8726542240827916658
+    second: ForgeScrolls_21
+  - first:
+      213: -8888313965437557139
+    second: ForgeScrolls_22
+  - first:
+      213: -7422138315018305469
+    second: ForgeScrolls_23
+  - first:
+      213: -5894627088321156999
+    second: ForgeScrolls_24
+  - first:
+      213: -5505819169261165858
+    second: ForgeScrolls_25
+  - first:
+      213: -2797187393047585086
+    second: ForgeScrolls_26
+  - first:
+      213: 6085985942014670237
+    second: ForgeScrolls_27
+  - first:
+      213: 5258986404484350466
+    second: ForgeScrolls_28
+  - first:
+      213: 2220305061221618590
+    second: ForgeScrolls_29
+  - first:
+      213: -6174223166557089366
+    second: ForgeScrolls_30
+  - first:
+      213: 1871600301068083783
+    second: ForgeScrolls_31
+  - first:
+      213: 2233138725178029141
+    second: ForgeScrolls_32
+  - first:
+      213: -7840875703952718942
+    second: ForgeScrolls_33
+  - first:
+      213: -3427114557899307700
+    second: ForgeScrolls_34
+  - first:
+      213: 1306398514047888801
+    second: ForgeScrolls_35
+  - first:
+      213: 7913108034030097003
+    second: ForgeScrolls_36
+  - first:
+      213: -1803653691501838163
+    second: ForgeScrolls_37
+  - first:
+      213: 1314198450292735726
+    second: ForgeScrolls_38
+  - first:
+      213: -2032839911803969060
+    second: ForgeScrolls_39
+  - first:
+      213: -5724507282244403707
+    second: ForgeScrolls_40
+  - first:
+      213: 3324409016162666920
+    second: ForgeScrolls_41
+  - first:
+      213: -5346159152411129809
+    second: ForgeScrolls_42
+  - first:
+      213: -7206377746235132145
+    second: ForgeScrolls_43
+  - first:
+      213: 3031765272922717410
+    second: ForgeScrolls_44
+  - first:
+      213: 3875190724661929255
+    second: ForgeScrolls_45
+  - first:
+      213: -4264834296093743171
+    second: ForgeScrolls_46
+  - first:
+      213: 7049934780683630553
+    second: ForgeScrolls_47
+  - first:
+      213: -2897358005757178885
+    second: ForgeScrolls_48
+  - first:
+      213: 7073945053932259191
+    second: ForgeScrolls_49
+  - first:
+      213: 6308152149325598662
+    second: ForgeScrolls_50
+  - first:
+      213: 8767538641419246444
+    second: ForgeScrolls_51
+  - first:
+      213: 4915103918646085658
+    second: ForgeScrolls_52
+  - first:
+      213: -7639354681155223917
+    second: ForgeScrolls_53
+  - first:
+      213: -3298639368554835329
+    second: ForgeScrolls_54
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ProtectionScroll
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 134
+        width: 401
+        height: 436
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15c20bc050ad8cc478d0768951faa985
+      internalID: -1496777818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChanceScroll
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 134
+        width: 402
+        height: 436
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f66beb28d45faa40937990eae8b18de
+      internalID: 1470358111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DoubleScroll
+      rect:
+        serializedVersion: 2
+        x: 1564
+        y: 134
+        width: 401
+        height: 436
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85a96e66082004a419487995a898073b
+      internalID: 1063374975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 458930c143edc8449965ba9e5ce431d6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ChanceScroll: 1470358111
+      DoubleScroll: 1063374975
+      ProtectionScroll: -1496777818
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

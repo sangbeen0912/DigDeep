@@ -27,6 +27,9 @@ namespace DigDeep
         public int Gold { get; private set; }
         public int Diamond { get; private set; }
         public int Oil { get; private set; }
+        public int Ruby { get; private set; }
+        public int Sapphire { get; private set; }
+        public int Uranium { get; private set; }
         public int EnergyTenths { get; private set; }
         public int RunIncome { get; private set; }
         public int RunCoal { get; private set; }
@@ -34,11 +37,15 @@ namespace DigDeep
         public int RunGold { get; private set; }
         public int RunDiamond { get; private set; }
         public int RunOil { get; private set; }
+        public int RunRuby { get; private set; }
+        public int RunSapphire { get; private set; }
+        public int RunUranium { get; private set; }
         public int Deepest { get; private set; }
         public int BestDepth { get; private set; }
         public int CompletedAdRuns { get; private set; }
         public int RewardedAdBlockedThrough { get; private set; }
-        public bool HasRunMinerals => RunCoal > 0 || RunIron > 0 || RunGold > 0 || RunDiamond > 0 || RunOil > 0;
+        public bool HasRunMinerals => RunCoal > 0 || RunIron > 0 || RunGold > 0 || RunDiamond > 0 || RunOil > 0 || RunRuby > 0 || RunSapphire > 0 || RunUranium > 0;
+        public bool HasBonusEligibleRunMinerals { get { foreach (var ore in OreCatalog.All) if (!ore.MiningDelay && RunStock(ore.Kind) > 0) return true; return false; } }
         public TutorialProgress Tutorial { get; }
         public DropFailure LastDropFailure { get; private set; }
         public int HealthMaximum => Math.Max(1, settings.blockHealth);
@@ -52,6 +59,7 @@ namespace DigDeep
         public bool IsDynamite => Picks[Selected].Name == "DYNAMITE";
         bool recordCelebrated, runMineralBonusGranted;
         readonly GameSettings settings;
+        readonly Forge.ForgeProgress forgeProgress;
         OreSpawnManager ores;
         readonly Dictionary<Vector2Int, float> health = new Dictionary<Vector2Int, float>();
         readonly Queue<Vector2Int> pathQueue = new Queue<Vector2Int>(32);
@@ -62,6 +70,7 @@ namespace DigDeep
         public MiningSession(GameSettings settings, int money, int? seed = null) : this(settings, ProgressData.Initial(settings, money), seed) { }
         public MiningSession(GameSettings settings, ProgressData progress, int? seed = null)
         {
+            forgeProgress = (progress.forge ?? new Forge.ForgeProgress()).Copy();
             this.settings = settings; Money = Math.Max(0, progress.money);
             BestDepth = Math.Max(0, progress.bestDepth);
             CompletedAdRuns = progress.completedAdRuns;
@@ -69,6 +78,7 @@ namespace DigDeep
             Tutorial = (progress.tutorial ?? new TutorialProgress()).Copy();
             Coal = Math.Max(0, progress.coal); Iron = Math.Max(0, progress.iron); Gold = Math.Max(0, progress.gold);
             Diamond = Math.Max(0, progress.diamond); Oil = Math.Max(0, progress.oil); EnergyTenths = Math.Max(0, progress.energyTenths);
+            Ruby = Math.Max(0, progress.ruby); Sapphire = Math.Max(0, progress.sapphire); Uranium = Math.Max(0, progress.uranium);
             if (progress.discovered != null) foreach (var id in progress.discovered)
             { var entry = OreCatalog.FromId(id); if (entry != null) discovered.Add(entry.Kind); }
             if (Coal > 0) discovered.Add(Mineral.Coal);
@@ -76,12 +86,15 @@ namespace DigDeep
             if (Gold > 0) discovered.Add(Mineral.Gold);
             if (Diamond > 0) discovered.Add(Mineral.Diamond);
             if (Oil > 0) discovered.Add(Mineral.Oil);
+            if (Ruby > 0) discovered.Add(Mineral.Ruby);
+            if (Sapphire > 0) discovered.Add(Mineral.Sapphire);
+            if (Uranium > 0) discovered.Add(Mineral.Uranium);
             Picks = progress.picks.ConvertAll(p => new Pickaxe(p.id, settings.Power(p.id), settings.Durability(p.id), GameSettings.Tier(p.id))).ToArray();
             ores = new OreSpawnManager(settings, seed ?? UnityEngine.Random.Range(1, int.MaxValue));
         }
         public ProgressData Growth()
         {
-            var data = new ProgressData { money = Money, coal = Coal, iron = Iron, gold = Gold, diamond = Diamond, oil = Oil, energyTenths = EnergyTenths, bestDepth = BestDepth, tutorial = Tutorial.Copy() };
+            var data = new ProgressData { forge = forgeProgress.Copy(), money = Money, coal = Coal, iron = Iron, gold = Gold, diamond = Diamond, oil = Oil, ruby = Ruby, sapphire = Sapphire, uranium = Uranium, energyTenths = EnergyTenths, bestDepth = BestDepth, tutorial = Tutorial.Copy() };
             data.completedAdRuns = CompletedAdRuns;
             data.rewardedAdBlockedThrough = RewardedAdBlockedThrough;
             foreach (var entry in OreCatalog.All) if (discovered.Contains(entry.Kind)) data.discovered.Add(entry.Id);
@@ -89,9 +102,19 @@ namespace DigDeep
             return data;
         }
         public Mineral Kind(Vector2Int cell) => ores.Kind(cell);
+        public Vector2Int NextStrikeCell
+        {
+            get
+            {
+                var cell = Target ?? Position + Vector2Int.up;
+                while (Health(cell) == 0) cell += Vector2Int.up;
+                return cell;
+            }
+        }
         public int MaximumHealth(Vector2Int cell) => settings.OreHealth(Kind(cell));
         public float Health(Vector2Int cell) => cell.y < 0 ? 0 : health.TryGetValue(cell, out float value) ? value : MaximumHealth(cell);
-        public int Stock(Mineral ore) => ore == Mineral.Coal ? Coal : ore == Mineral.Iron ? Iron : ore == Mineral.Gold ? Gold : ore == Mineral.Diamond ? Diamond : ore == Mineral.Oil ? Oil : 0;
+        public int Stock(Mineral ore) => ore == Mineral.Coal ? Coal : ore == Mineral.Iron ? Iron : ore == Mineral.Gold ? Gold : ore == Mineral.Diamond ? Diamond : ore == Mineral.Oil ? Oil : ore == Mineral.Ruby ? Ruby : ore == Mineral.Sapphire ? Sapphire : ore == Mineral.Uranium ? Uranium : 0;
+        public int RunStock(Mineral ore) => ore == Mineral.Coal ? RunCoal : ore == Mineral.Iron ? RunIron : ore == Mineral.Gold ? RunGold : ore == Mineral.Diamond ? RunDiamond : ore == Mineral.Oil ? RunOil : ore == Mineral.Ruby ? RunRuby : ore == Mineral.Sapphire ? RunSapphire : ore == Mineral.Uranium ? RunUranium : 0;
         void ChangeStock(Mineral ore, int delta)
         {
             if (ore == Mineral.Coal) Coal += delta;
@@ -99,6 +122,9 @@ namespace DigDeep
             else if (ore == Mineral.Gold) Gold += delta;
             else if (ore == Mineral.Diamond) Diamond += delta;
             else if (ore == Mineral.Oil) Oil += delta;
+            else if (ore == Mineral.Ruby) Ruby += delta;
+            else if (ore == Mineral.Sapphire) Sapphire += delta;
+            else if (ore == Mineral.Uranium) Uranium += delta;
         }
         public bool IsDiscovered(Mineral ore) => discovered.Contains(ore);
         public void Start() { if (State != SessionState.Ready) return; State = SessionState.Playing; Changed?.Invoke(); }
@@ -111,7 +137,7 @@ namespace DigDeep
             Position = new Vector2Int(2, -1); Target = null; Selected = 0;
             recordCelebrated = false;
             runMineralBonusGranted = false;
-            RunIncome = RunCoal = RunIron = RunGold = RunDiamond = RunOil = Deepest = 0; State = SessionState.Ready; Changed?.Invoke();
+            RunIncome = RunCoal = RunIron = RunGold = RunDiamond = RunOil = RunRuby = RunSapphire = RunUranium = Deepest = 0; State = SessionState.Ready; Changed?.Invoke();
         }
         public bool Select(int index)
         {
@@ -172,7 +198,7 @@ namespace DigDeep
             if (OreCatalog.Find(kind) != null)
             {
                 discovered.Add(kind);
-                int amount = (int)Math.Min(int.MaxValue, 1L + bonus);
+                int amount = (int)Math.Min(int.MaxValue, 1L + (OreCatalog.HasMiningDelay(kind) ? 0 : Math.Max(0, bonus)));
                 int actual = Math.Min(amount, int.MaxValue - Stock(kind)); LastRewardAmount = actual;
                 ChangeStock(kind, actual);
                 if (kind == Mineral.Coal) RunCoal = AddCapped(RunCoal, actual);
@@ -180,10 +206,15 @@ namespace DigDeep
                 else if (kind == Mineral.Gold) RunGold = AddCapped(RunGold, actual);
                 else if (kind == Mineral.Diamond) RunDiamond = AddCapped(RunDiamond, actual);
                 else if (kind == Mineral.Oil) RunOil = AddCapped(RunOil, actual);
+                else if (kind == Mineral.Ruby) RunRuby = AddCapped(RunRuby, actual);
+                else if (kind == Mineral.Sapphire) RunSapphire = AddCapped(RunSapphire, actual);
+                else if (kind == Mineral.Uranium) RunUranium = AddCapped(RunUranium, actual);
             }
             else
             {
-                int earned = Math.Min(Math.Max(0, settings.blockReward), int.MaxValue - Money);
+                int reward = kind == Mineral.Computer ? settings.ComputerReward(cell.y + 1) : Math.Max(0, settings.blockReward);
+                int earned = Math.Min(reward, int.MaxValue - Money);
+                if (kind == Mineral.Computer) LastRewardAmount = earned;
                 Money += earned; RunIncome = AddCapped(RunIncome, earned); MoneyChanged?.Invoke(Money);
             }
         }
@@ -222,7 +253,7 @@ namespace DigDeep
             // Remote destruction never moves the equipment or advances depth records.
             CheckExhaustion(); GrowthChanged?.Invoke(); Exploded?.Invoke(cell); Changed?.Invoke(); return true;
         }
-        public string ResultSummary() => "이번 판 도달 깊이\n" + Deepest + "행";
+        public string ResultSummary() => "이번 판 도달 깊이\n" + Deepest + "M";
         public void CountCompletedAdRun()
         {
             CompletedAdRuns = AddCapped(CompletedAdRuns, 1);
@@ -237,14 +268,11 @@ namespace DigDeep
 
         public bool GrantRunMineralBonus()
         {
-            if (State != SessionState.GameOver || runMineralBonusGranted || !HasRunMinerals) return false;
+            if (State != SessionState.GameOver || runMineralBonusGranted || !HasBonusEligibleRunMinerals) return false;
             runMineralBonusGranted = true;
             // The original drops are already in inventory. Add half of each amount, rounding halves up.
-            Coal = AddCapped(Coal, HalfRoundedUp(RunCoal));
-            Iron = AddCapped(Iron, HalfRoundedUp(RunIron));
-            Gold = AddCapped(Gold, HalfRoundedUp(RunGold));
-            Diamond = AddCapped(Diamond, HalfRoundedUp(RunDiamond));
-            Oil = AddCapped(Oil, HalfRoundedUp(RunOil));
+            foreach (var ore in OreCatalog.All)
+                if (!ore.MiningDelay) ChangeStock(ore.Kind, Math.Min(HalfRoundedUp(RunStock(ore.Kind)), int.MaxValue - Stock(ore.Kind)));
             GrowthChanged?.Invoke();
             Changed?.Invoke();
             return true;

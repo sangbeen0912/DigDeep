@@ -33,7 +33,7 @@ namespace DigDeep.Editor
         static void Spawn(GameSettings source)
         {
             var line = source.spawnLines[3];
-            Check(source.spawnLines.Length == 4 && line.firstRow == 46 && line.lastRow == 65 && line.RowCount == 20, "line four covers rows 46 through 65, twenty rows");
+            Check(source.spawnLines.Length == 5 && line.firstRow == 46 && line.lastRow == 65 && line.RowCount == 20, "line four covers rows 46 through 65, twenty rows");
             Check(line.coalPercent == 1 && line.ironPercent == 10 && line.goldPercent == 2 && line.diamondPercent == .5f && line.oilPercent == .1f, "line four probabilities match all five minerals");
             var s = UnityEngine.Object.Instantiate(source);
             try
@@ -61,19 +61,19 @@ namespace DigDeep.Editor
         }
         static void Rules(GameSettings s)
         {
-            Check(s.OreHealth(Mineral.Diamond) == 30 && s.OreHealth(Mineral.Oil) == 30 && s.SellPrice(Mineral.Diamond) == 37 && s.SellPrice(Mineral.Oil) == 60 && s.SellPrice(Mineral.Gold) == 40, "diamond floors 125 percent and oil and gold retain fixed prices");
+            Check(s.OreHealth(Mineral.Diamond) == 30 && s.OreHealth(Mineral.Oil) == 2 && s.SellPrice(Mineral.Diamond) == 37 && s.SellPrice(Mineral.Oil) == 60 && s.SellPrice(Mineral.Gold) == 40, "diamond floors 125 percent and oil and gold retain fixed prices");
             foreach (var kind in new[] { Mineral.Diamond, Mineral.Oil })
             {
                 s.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 1, diamondPercent = kind == Mineral.Diamond ? 100 : 0, oilPercent = kind == Mineral.Oil ? 100 : 0 } };
-                var run = new MiningSession(s, Data(s, "DIAMOND"), 2); run.Start(); for (int hit = 0; hit < 9; hit++) run.Strike();
-                Check(run.Stock(kind) == 0 && !run.IsDiscovered(kind) && run.Health(new Vector2Int(2, 0)) == 3, kind + " partially damaged ore has no premature reward");
-                run.Strike(); Check(run.Stock(kind) == 1 && run.Picks[0].Remaining == 100 && run.IsDiscovered(kind) && run.Money == 0, kind + " ten hits award stock and cost ten durability");
+                var run = new MiningSession(s, Data(s, "DIAMOND"), 2); run.Start(); int hits = Mathf.CeilToInt(s.OreHealth(kind) / s.diamondPower); for (int hit = 0; hit < hits - 1; hit++) run.Strike();
+                Check(run.Stock(kind) == 0 && !run.IsDiscovered(kind) && run.Health(new Vector2Int(2, 0)) == s.OreHealth(kind) - (hits - 1) * s.diamondPower, kind + " partially damaged ore has no premature reward");
+                run.Strike(); Check(run.Stock(kind) == 1 && run.Picks[0].Remaining == 110 - hits && run.IsDiscovered(kind) && run.Money == 0, kind + " complete mining awards stock and costs one durability per hit");
                 run.Regroup(); int price = s.SellPrice(kind);
                 Check(run.Sell(kind, 1) && run.Money == price && run.Stock(kind) == 0 && run.IsDiscovered(kind), kind + " sale keeps discovery after selling out");
                 Check(ProgressData.TryParse(JsonUtility.ToJson(run.Growth()), out var restored) && new MiningSession(s, restored).IsDiscovered(kind), kind + " zero-stock discovery survives reconnect");
             }
             const string old = "{\"version\":6,\"money\":431,\"coal\":9,\"iron\":8,\"gold\":7,\"bestDepth\":45,\"tutorial\":{\"controlsStep\":4,\"menuStep\":2},\"picks\":[{\"id\":\"ALLOY\"}]}";
-            Check(ProgressData.TryParse(old, out var migrated) && migrated.version == 7 && migrated.money == 431 && migrated.bestDepth == 45 && migrated.picks[0].id == "ALLOY" && migrated.tutorial.menuStep == 2 && migrated.energyTenths == 0 && migrated.diamond == 0 && migrated.oil == 0, "version six migration preserves existing growth and tutorial");
+            Check(ProgressData.TryParse(old, out var migrated) && migrated.version == 9 && migrated.money == 431 && migrated.bestDepth == 45 && migrated.picks[0].id == "ALLOY" && migrated.tutorial.menuStep == 2 && migrated.energyTenths == 0 && migrated.diamond == 0 && migrated.oil == 0, "version six migration preserves existing growth and tutorial");
             var data = Data(s, "DIAMOND"); data.diamond = 20; data.oil = 7; data.energyTenths = 13;
             Check(ProgressData.TryParse(JsonUtility.ToJson(data), out migrated) && new MiningSession(s, migrated).Picks[0].Maximum == 110 && migrated.energyTenths == 13 && migrated.diamond == 20 && migrated.oil == 7, "new resources and diamond tool round-trip together");
             foreach (var bad in new[] { "diamond", "oil", "energyTenths" })
@@ -175,12 +175,12 @@ namespace DigDeep.Editor
                 game.HandleAction("close"); game.HandleAction("reset"); game.HandleAction("reset-next"); game.HandleAction("reset-confirm");
                 var reset = store.Load(s); Check(reset.diamond == 0 && reset.oil == 0 && reset.energyTenths == 0 && reset.picks[0].id == "WOOD" && reset.tutorial.controlsStep == 0, "two-confirmation reset clears all new resources and tutorial");
                 UnityEngine.Object.DestroyImmediate(instance); instance = null;
-                s.conversionRecipes = OreCatalog.All.Select(e => new ConversionRecipe { mineral = e.Kind, energyTenthsPerOre = e.Kind == Mineral.Oil ? 2 : 1 }).ToArray();
-                data = Data(s); data.oil = 5; instance = SpawnGame(s, data); game = instance.GetComponent<GameManager>(); game.HandleAction("upgrade"); game.HandleAction("refinery-convert"); Refresh(game);
+                s.conversionRecipes = OreCatalog.All.Select(e => new ConversionRecipe { mineral = e.Kind, energyTenthsPerOre = e.Kind == Mineral.Uranium ? 2 : 1 }).ToArray();
+                data = Data(s); data.uranium = 5; instance = SpawnGame(s, data); game = instance.GetComponent<GameManager>(); game.HandleAction("upgrade"); game.HandleAction("refinery-convert"); Refresh(game);
                 game.View.MenuWheel(new Vector2(240, 500), -1000); Click(game, 240, 527);
-                Check(game.ConversionKind == Mineral.Oil, "future conversion minerals are reachable by scrolling the generated list");
+                Check(game.ConversionKind == Mineral.Uranium, "future conversion minerals are reachable by scrolling the generated list");
                 game.HandleAction("convert-all"); game.HandleAction("convert"); Refresh(game);
-                Check(game.Session.Oil == 0 && game.Session.EnergyTenths == 10, "future selected mineral uses its own configured conversion ratio");
+                Check(game.Session.Uranium == 0 && game.Session.EnergyTenths == 10, "future selected mineral uses its own configured conversion ratio");
                 MiningFeatureChecks.Capture(game, "76-future-conversion-list-check");
                 UnityEngine.Object.DestroyImmediate(instance); instance = null;
                 s.conversionRecipes = new[] { new ConversionRecipe { mineral = Mineral.Coal, energyTenthsPerOre = 1 } };

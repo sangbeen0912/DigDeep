@@ -17,7 +17,7 @@ namespace DigDeep.Editor
             component.GetType().GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(component, null);
         }
         static GameSettings Plain()
-        { var s = ScriptableObject.CreateInstance<GameSettings>(); s.spawnLines = new SpawnLine[0]; return s; }
+        { var s = ScriptableObject.CreateInstance<GameSettings>(); s.computerPercent = 0; s.spawnLines = new SpawnLine[0]; return s; }
         static SpawnLine OreLine(Mineral kind) => new SpawnLine { name = "Test", firstRow = 1, lastRow = 35, coalPercent = kind == Mineral.Coal ? 100 : 0, ironPercent = kind == Mineral.Iron ? 100 : 0 };
         public static void Rules()
         {
@@ -93,9 +93,9 @@ namespace DigDeep.Editor
                 run = new MiningSession(s, restored, 10);
                 Check(run.Money == 47 && run.Picks[0].Maximum == 20 && run.Picks[0].Power == 1, "legacy wood rebalanced without money loss");
                 Check(!ProgressData.TryParse("{\"version\":2,\"money\":0,\"coal\":-1,\"picks\":[{\"id\":\"WOOD\"}]}", out _), "negative inventory rejected");
-                Check(!ProgressData.TryParse("{\"version\":9,\"money\":0,\"picks\":[{\"id\":\"WOOD\"}]}", out _), "unknown schema rejected");
+                Check(!ProgressData.TryParse("{\"version\":2147483647,\"money\":0,\"picks\":[{\"id\":\"WOOD\"}]}", out _), "unknown schema rejected");
                 Check(ProgressData.TryParse("{\"version\":2,\"coal\":3,\"iron\":0,\"picks\":[{\"id\":\"WOOD\"}]}", out var migrated)
-                    && migrated.version == 7 && migrated.discovered.Contains("Coal") && !migrated.discovered.Contains("Iron"), "legacy inventory confirms only owned ores");
+                    && migrated.version == 9 && migrated.discovered.Contains("Coal") && !migrated.discovered.Contains("Iron"), "legacy inventory confirms only owned ores");
                 Check(!ProgressData.TryParse("{\"version\":3,\"discovered\":[\"InvalidOre\"],\"picks\":[{\"id\":\"WOOD\"}]}", out _), "invalid confirmation record rejected");
                 SpawnRules(s);
                 Debug.Log("DIGDEEP_MINING_RULES_PASSED " + checks);

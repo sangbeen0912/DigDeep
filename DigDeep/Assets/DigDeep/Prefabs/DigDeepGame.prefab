@@ -9,9 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5625426700930978155}
-  - component: {fileID: 1346113388244730895}
+  - component: {fileID: 7514974905739606419}
   m_Layer: 0
-  m_Name: TestingTools
+  m_Name: ForgeAccess
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32,25 +32,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6681187384812444713}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1346113388244730895
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2451448902419436656}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 526a7d807a50b2048a1fbc20c2e11db4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::DigDeep.Presentation.PresentationResourcesButton
-  money: 100000
-  coal: 500
-  iron: 500
-  gold: 100
-  diamond: 200
-  oil: 50
-  energyTenths: 5000
 --- !u!1 &7586289421317910758
 GameObject:
   m_ObjectHideFlags: 0
@@ -95,7 +76,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b6658399c22bcd04d89c212331d403c3, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::DigDeep.GameManager
   settings: {fileID: 11400000, guid: c664371bc865e6d43b1b5a489ccaaac3, type: 2}
   stone: {fileID: -989012747, guid: cc5c5f08b3ee5bd45aa5549d01a40e1c, type: 3}
@@ -121,6 +102,10 @@ MonoBehaviour:
   tungsten: {fileID: 1009274302, guid: bb89e9f5126d6a44dbfb6fb57449a50a, type: 3}
   crusher: {fileID: 1846557916, guid: 781aa91b10db2904bbb6375d450cbd00, type: 3}
   dynamite: {fileID: -1467981909, guid: ab98177c7145da14aa1cb0d4b3bb2407, type: 3}
+  computerBlock: {fileID: 6836797, guid: 971cef0a43329174087d74065d850293, type: 3}
+  rubyOre: {fileID: 2028493172, guid: 45cde9948f59b1a44b2ab1cdbdaa01d8, type: 3}
+  sapphireOre: {fileID: -1014510837, guid: 6b86360b3596b7e41b2b2232c7c7dcea, type: 3}
+  uraniumOre: {fileID: 2054349972, guid: 0dcb51ec10d0e554080c8c619ea4c544, type: 3}
   font: {fileID: 12800000, guid: 995492bfe62ca8149a3bc1e6ea771ebe, type: 3}
 --- !u!1 &7158134438326121369
 GameObject:
@@ -181,3 +166,16 @@ MonoBehaviour:
   askSeconds: 0.5
   interstitialSeconds: 3
   rewardedSeconds: 5
+--- !u!114 &7514974905739606419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2451448902419436656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fb5153416b129b4f84dc90c567d81ad, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DigDeep.Forge.ForgePortal
+  skin: {fileID: 1069901709, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}

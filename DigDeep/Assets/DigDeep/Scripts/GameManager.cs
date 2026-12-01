@@ -11,7 +11,8 @@ namespace DigDeep
         public Sprite stone, grass, wood, stonePick, iron, alloy, coalOre, ironOre, goldOre;
         public Sprite shopSkin, inventorySkin, upgradeSkin, digSkin;
         public Sprite diamondPick, diamondOre, energyConverter;
-        public Sprite moneyIcon, energyIcon, superalloyPick, drill, tungsten, crusher, dynamite;
+        public Sprite moneyIcon, energyIcon, superalloyPick, drill, tungsten, crusher, dynamite, computerBlock;
+        public Sprite rubyOre, sapphireOre, uraniumOre;
         public Font font;
         public MiningSession Session { get; private set; }
         public GameView View { get; private set; }
@@ -24,7 +25,7 @@ namespace DigDeep
         bool resultCounted, rewardedShownOnResult;
         bool InterstitialDue => Session.CompletedAdRuns > 0 && Session.CompletedAdRuns % 3 == 0;
         public bool CanWatchReward => Modal == GameModal.None && Session.State == SessionState.GameOver
-            && Session.Tutorial.controlsStep == 4 && Session.HasRunMinerals
+            && Session.Tutorial.controlsStep == 4 && Session.HasBonusEligibleRunMinerals
             && Session.CompletedAdRuns > Session.RewardedAdBlockedThrough
             && Ads != null && Ads.IsRewardedReady();
         public int UpgradeIndex { get; private set; }
@@ -41,7 +42,11 @@ namespace DigDeep
         public bool IsSwinging { get; private set; }
         public Vector2Int SwingOrigin { get; private set; }
         public Vector2Int SwingCell { get; private set; }
-        public float CurrentStrikeInterval => settings.StrikeInterval(Session.Picks[Session.Selected].Name);
+        public const float StrikeImpactProgress = .52f;
+        public float CurrentStrikeInterval => IsSwinging ? swingDuration : settings.StrikeInterval(Session.Picks[Session.Selected].Name)
+            * (Session.IsDynamite ? 1 : settings.MiningTimeMultiplier(Session.Kind(Session.NextStrikeCell)));
+        public bool IsMiningDelayedBlock => IsSwinging && !Session.IsDynamite && Session.Health(SwingCell) > 0 && OreCatalog.HasMiningDelay(Session.Kind(SwingCell));
+        public float MiningDelayProgress => IsMiningDelayedBlock ? Mathf.Clamp01(SwingProgress / StrikeImpactProgress) : 0;
         public float SwingProgress => IsSwinging ? Mathf.Clamp01((Time.unscaledTime - swingStarted) / swingDuration) : 0;
         bool continuous, dropMining, impactDone;
         float swingStarted, swingDuration = .34f;
@@ -93,7 +98,7 @@ namespace DigDeep
         {
             if (!IsSwinging || Modal != GameModal.None || (Ads != null && Ads.IsShowing)) return;
             float progress = SwingProgress;
-            if (!impactDone && progress >= 0.52f)
+            if (!impactDone && progress >= StrikeImpactProgress)
             {
                 impactDone = true;
                 if (Session.IsDynamite) Session.Blast(SwingCell); else Session.Strike();
@@ -119,7 +124,7 @@ namespace DigDeep
         void BeginSwing()
         {
             SwingOrigin = Session.Position;
-            SwingCell = Session.Target ?? (Session.Position + Vector2Int.up);
+            SwingCell = Session.NextStrikeCell;
             swingDuration = CurrentStrikeInterval;
             IsSwinging = true; impactDone = false; swingStarted = Time.unscaledTime;
         }
@@ -301,7 +306,8 @@ namespace DigDeep
             SaleQuantity = Session.Stock(SaleKind) > 0 ? 1 : 0;
         }
         public Sprite PickSprite(string id) => id == "DRILL" ? drill : id == "TUNGSTEN" ? tungsten : id == "CRUSHER" ? crusher : id == "DYNAMITE" ? dynamite : id == "SUPERALLOY" ? superalloyPick : id == "DIAMOND" ? diamondPick : id == "ALLOY" ? alloy : id == "IRON" ? iron : id == "STONE" ? stonePick : wood;
-        public Sprite BlockSprite(Mineral kind, int row) => kind == Mineral.Oil ? null : kind == Mineral.Diamond ? diamondOre : kind == Mineral.Coal ? coalOre : kind == Mineral.Iron ? ironOre : kind == Mineral.Gold ? goldOre : row == 0 ? grass : stone;
+        public Sprite BlockSprite(Mineral kind, int row) => kind == Mineral.Ruby ? rubyOre : kind == Mineral.Sapphire ? sapphireOre : kind == Mineral.Uranium ? uraniumOre : kind == Mineral.Computer ? computerBlock : kind == Mineral.Oil ? null : kind == Mineral.Diamond ? diamondOre : kind == Mineral.Coal ? coalOre : kind == Mineral.Iron ? ironOre : kind == Mineral.Gold ? goldOre : row == 0 ? grass : stone;
+        public bool SaveBeforeSceneChange() => Session != null && store.Save(Session.Growth());
         public void SaveGrowth() { if (Session != null) store.Save(Session.Growth()); }
         void OnApplicationPause(bool paused) { if (paused) { CancelInput(); SaveGrowth(); } }
         void OnApplicationFocus(bool focused) { if (!focused) { CancelInput(); SaveGrowth(); } }

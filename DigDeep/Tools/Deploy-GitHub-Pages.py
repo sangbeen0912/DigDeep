@@ -100,10 +100,17 @@ def prepare(project):
             raise RuntimeError('Asset missing from generated loader configuration: ' + asset['path'])
     (publish / 'index.html').write_text(html, encoding='utf-8')
     (publish / '.nojekyll').write_text('', encoding='utf-8')
+    # AdStats treats an empty public configuration as local-only statistics.
+    # Preserve an existing deployment configuration when this build supplies none.
+    config = source / 'firebase-config.json'
+    if config.is_file():
+        shutil.copy2(config, publish / 'firebase-config.json')
+    elif not (publish / 'firebase-config.json').exists():
+        (publish / 'firebase-config.json').write_text('{}\n', encoding='utf-8')
     manifest = {'game': 'DigDeep', 'built_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'source_commit': git(project, 'rev-parse', 'HEAD'), 'assets': assets}
     (publish / 'release.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
-    print(json.dumps({'prepared': str(publish), 'files': len(assets) + 3, 'asset_bytes': sum(a['bytes'] for a in assets)}))
+    print(json.dumps({'prepared': str(publish), 'files': len(assets) + 4, 'asset_bytes': sum(a['bytes'] for a in assets)}))
     return publish, manifest
 
 def publish(project):
@@ -116,7 +123,7 @@ def publish(project):
     if pages and (pages.get('source') != expected or pages.get('build_type', 'legacy') != 'legacy'):
         raise RuntimeError('Existing Pages publishing source differs. Preserve it until the user chooses the intended source.')
     checkout, release = prepare(project)
-    git(checkout, 'add', '--all', '--', 'Build', 'index.html', '.nojekyll', 'release.json')
+    git(checkout, 'add', '--all', '--', 'Build', 'index.html', '.nojekyll', 'release.json', 'firebase-config.json')
     git(checkout, 'commit', '-m', 'Publish DigDeep WebGL ' + release['built_at'])
     commit = git(checkout, 'rev-parse', 'HEAD')
     git(checkout, 'push', 'origin', 'HEAD:refs/heads/' + BRANCH)

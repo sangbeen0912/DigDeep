@@ -18,9 +18,15 @@ MonoBehaviour:
   ironOreHealth: 15
   goldOreHealth: 15
   diamondOreHealth: 30
-  oilHealth: 30
+  oilHealth: 2
+  rubyHealth: 25
+  sapphireHealth: 25
+  uraniumHealth: 3
   goldSellPrice: 40
   oilSellPrice: 60
+  rubySellPrice: 75
+  sapphireSellPrice: 75
+  uraniumSellPrice: 100
   spawnLines:
   - name: "1\uB77C\uC778"
     firstRow: 2
@@ -30,6 +36,9 @@ MonoBehaviour:
     goldPercent: 0
     diamondPercent: 0
     oilPercent: 0
+    rubyPercent: 0
+    sapphirePercent: 0
+    uraniumPercent: 0
     guaranteeOne: 1
   - name: "2\uB77C\uC778"
     firstRow: 11
@@ -39,6 +48,9 @@ MonoBehaviour:
     goldPercent: 0
     diamondPercent: 0
     oilPercent: 0
+    rubyPercent: 0
+    sapphirePercent: 0
+    uraniumPercent: 0
     guaranteeOne: 1
   - name: "3\uB77C\uC778"
     firstRow: 26
@@ -48,6 +60,9 @@ MonoBehaviour:
     goldPercent: 0.8
     diamondPercent: 0
     oilPercent: 0
+    rubyPercent: 0
+    sapphirePercent: 0
+    uraniumPercent: 0
     guaranteeOne: 1
   - name: "4\uB77C\uC778"
     firstRow: 46
@@ -57,7 +72,24 @@ MonoBehaviour:
     goldPercent: 2
     diamondPercent: 0.5
     oilPercent: 0.1
+    rubyPercent: 0
+    sapphirePercent: 0
+    uraniumPercent: 0
     guaranteeOne: 1
+  - name: "5\uB77C\uC778"
+    firstRow: 66
+    lastRow: 90
+    coalPercent: 0
+    ironPercent: 7
+    goldPercent: 5
+    diamondPercent: 1.5
+    oilPercent: 0.5
+    rubyPercent: 2
+    sapphirePercent: 2
+    uraniumPercent: 0.01
+    guaranteeOne: 1
+  computerPercent: 0.5
+  miningDelayMultiplier: 5
   woodPower: 1
   stonePower: 1
   ironPower: 2
@@ -106,6 +138,8 @@ MonoBehaviour:
     energyTenthsPerOre: 1
   - mineral: 5
     energyTenthsPerOre: 10
+  - mineral: 9
+    energyTenthsPerOre: 100
   holdDelay: 0.28
   strikeInterval: 0.34
   ironSpeed: 1.1

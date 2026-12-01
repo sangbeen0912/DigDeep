@@ -16,6 +16,7 @@ namespace DigDeep.Editor
                 throw new Exception("Isolated verification flag required.");
 
             var settings = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameSettings>("Assets/DigDeep/GameSettings.asset"));
+            settings.computerPercent = 0;
             settings.woodDurability = 3;
             settings.coalHealth = 1;
             settings.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 3, coalPercent = 100 } };

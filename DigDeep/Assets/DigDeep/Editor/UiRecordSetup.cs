@@ -15,9 +15,6 @@ namespace DigDeep.Editor
             Import("Assets/DigDeep/Art/MenuButtons.png", new[] { "ShopButton", "InventoryButton", "UpgradeButton" }, true);
             Import("Assets/DigDeep/Art/DigButton.png", new[] { "DigButton" }, false);
             Connect();
-            // The optional presentation folder can be deleted without core compile dependencies.
-            var installer = Type.GetType("DigDeep.Presentation.Editor.PresentationSetup, Assembly-CSharp-Editor");
-            installer?.GetMethod("Install").Invoke(null, null);
             AssetDatabase.SaveAssets();
             GoldAlloyFeatureChecks.ApplyAndVerify();
             UiRecordFeatureChecks.Run();

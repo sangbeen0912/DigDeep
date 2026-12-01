@@ -8,6 +8,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/DigDeep/Scenes/DigDeep.unity
     guid: 283ab8a88c167ff40b15d2e04da90aa7
+  - enabled: 1
+    path: Assets/DigDeep/Scenes/Forge.unity
+    guid: be0c36eede00e264e9f53c2be23ae297
+  - enabled: 1
+    path: Assets/DigDeep/Scenes/HuntMap.unity
+    guid: 8b384eaa6e07adf40afa55b594a13420
+  - enabled: 1
+    path: Assets/DigDeep/Scenes/HuntBattle.unity
+    guid: 1152ac938d0326c47a9802dd50636716
+  - enabled: 1
+    path: Assets/DigDeep/Scenes/MonsterCodex.unity
+    guid: e1f57cc35da6f2f4c86b63352540537b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

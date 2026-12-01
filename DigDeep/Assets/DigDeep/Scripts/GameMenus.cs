@@ -17,7 +17,8 @@ namespace DigDeep
         Image buyTab, sellTab;
         RectTransform refinery, conversion, requirementTable, equipmentSelection;
         readonly Image[] equipmentCards = new Image[4];
-        readonly Text[] equipmentLabels = new Text[4];
+        readonly Text[] equipmentLabels = new Text[4], equipmentStates = new Text[4];
+        readonly Image[] equipmentSurfaces = new Image[4], equipmentIcons = new Image[4];
         Image upgradeTab, convertTab, conversionButton, converterImage;
         Text upgradeSpeed;
         Text energy, conversionInfo, conversionAmount, conversionGain, upgradeSummary, requirementStatus;
@@ -158,10 +159,14 @@ namespace DigDeep
                 for (int i = 0; i < GameSettings.EquipmentChoices.Length; i++)
                 {
                     string id = GameSettings.EquipmentChoices[i]; bool owned = session.HasEquipment(id);
-                    equipmentCards[i].color = owned ? new Color32(42, 48, 53, 255) : muted;
-                    equipmentLabels[i].text = PickName(id) + "\n내구도 " + game.settings.Durability(id) + " · 피해 " + game.settings.Power(id)
-                        + "\n" + (id == "DYNAMITE" ? "한 판 최대 " + game.settings.Durability(id) + "회" : "속도 " + game.settings.SpeedMultiplier(id).ToString("0.##") + "배") + "\n" + (owned ? "보유 중" : EquipmentTrait(id));
-                    equipmentLabels[i].color = owned ? new Color32(135, 145, 150, 255) : Color.white;
+                    Color accent = EquipmentAccent(id);
+                    equipmentCards[i].color = owned ? new Color32(64, 73, 79, 255) : accent;
+                    equipmentSurfaces[i].color = owned ? new Color32(30, 38, 44, 255) : new Color32(37, 50, 60, 255);
+                    equipmentIcons[i].color = owned ? new Color32(130, 140, 147, 255) : Color.white;
+                    equipmentLabels[i].text = EquipmentTrait(id);
+                    equipmentLabels[i].color = owned ? new Color32(135, 145, 150, 255) : new Color32(221, 230, 234, 255);
+                    equipmentStates[i].text = owned ? "보유 중" : "선택하기 ›";
+                    equipmentStates[i].color = owned ? new Color32(135, 145, 150, 255) : accent;
                 }
             }
             else if (modal == GameModal.UpgradeConfirm)
@@ -176,7 +181,7 @@ namespace DigDeep
             {
                 bool second = modal == GameModal.ResetConfirm;
                 title.text = second ? "정말 초기화할까요?" : "데이터 초기화";
-                body.text = second ? "삭제한 데이터는 복구할 수 없습니다.\n돈 · 광물 · 에너지 · 곡괭이와\n기록 · 튜토리얼을 모두 지웁니다.\n나무 곡괭이 하나로 시작합니다." : "돈 · 광물 · 에너지 · 소유 곡괭이와\n강화 · 최고 기록 · 튜토리얼 진행이\n모두 초기화됩니다.\n계속하시겠습니까?";
+                body.text = second ? "삭제한 데이터는 복구할 수 없습니다.\n재화 · 곡괭이 · 검 · 아이템과\n도감 · 사냥 진행 · 기록 · 튜토리얼을\n모두 지웁니다.\n나무 곡괭이와 0강 철검으로 시작합니다." : "돈 · 광물 · 에너지 · 곡괭이와\n검 · 아이템 · 도감 · 사냥 진행,\n최고 기록 · 튜토리얼이 초기화됩니다.\n계속하시겠습니까?";
                 confirmButton.gameObject.SetActive(true); confirmButton.color = new Color32(175, 61, 50, 255);
                 confirmLabel.text = second ? "데이터 초기화" : "계속";
                 confirmLabel.color = Color.white;
@@ -312,20 +317,35 @@ namespace DigDeep
             float age = Time.unscaledTime - game.LastConversionTime;
             converterImage.rectTransform.localScale = Vector3.one * (age >= 0 && age < .35f ? 1 + .05f * Mathf.Sin(age / .35f * Mathf.PI) : 1);
         }
-        string EquipmentTrait(string id) => id == "DRILL" ? "빠른 깊이 돌파" : id == "TUNGSTEN" ? "튼튼한 기본형" : id == "CRUSHER" ? "광물 추가 드롭 +" + game.settings.ExtraDrops(id) : "지정 블록 주변 9칸 폭파";
+        static string EquipmentTrait(string id) => id == "DRILL" ? "빠르게 파고드는 채굴" : id == "TUNGSTEN" ? "튼튼하고 든든한 곡괭이" : id == "CRUSHER" ? "광물을 부수면 추가 드롭" : "원거리에서 주변까지 폭파";
+        static Color EquipmentAccent(string id) => id == "DRILL" ? new Color32(237, 190, 86, 255) : id == "TUNGSTEN" ? new Color32(172, 207, 224, 255) : id == "CRUSHER" ? new Color32(238, 153, 102, 255) : new Color32(246, 118, 111, 255);
         void CreateEquipmentChoices()
         {
             equipmentSelection = Node(layer, "Equipment branch selection", new Rect(0, 0, 480, 854));
             for (int i = 0; i < GameSettings.EquipmentChoices.Length; i++)
             {
-                string id = GameSettings.EquipmentChoices[i];
+                string id = GameSettings.EquipmentChoices[i]; Color accent = EquipmentAccent(id);
                 var rect = new Rect(55 + i % 2 * 192, 302 + i / 2 * 170, 178, 162);
-                var card = equipmentCards[i] = Action(equipmentSelection, "equipment-" + i, rect, "", muted, Color.white);
+                var card = equipmentCards[i] = Action(equipmentSelection, "equipment-" + i, rect, "", accent, Color.white);
                 card.GetComponentInChildren<Text>().gameObject.SetActive(false);
-                var icon = Box(card.transform, "Equipment icon", new Rect(61, 6, 56, 56), Color.white, game.PickSprite(id)); icon.preserveAspect = true;
-                equipmentLabels[i] = Label(card.transform, "Equipment stats", new Rect(3, 67, 172, 91), "", 13, Color.white);
+                equipmentSurfaces[i] = Box(card.transform, "Card surface", new Rect(2, 2, 174, 158), muted);
+                Box(card.transform, "Top highlight", new Rect(2, 2, 174, 2), accent);
+                var well = Box(card.transform, "Icon backing", new Rect(54, 10, 70, 66), new Color32(22, 32, 41, 255));
+                var icon = equipmentIcons[i] = Box(well.transform, "Equipment icon", new Rect(0, 0, 60, 60), Color.white, game.PickSprite(id));
+                // Anchor the sprite to the actual centre, independent of its aspect ratio.
+                icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = icon.rectTransform.pivot = new Vector2(.5f, .5f);
+                icon.rectTransform.anchoredPosition = Vector2.zero; icon.preserveAspect = true;
+                Label(card.transform, "Equipment name", new Rect(8, 76, 162, 32), PickName(id), 17, Color.white);
+                equipmentLabels[i] = Label(card.transform, "Equipment description", new Rect(10, 108, 158, 32), EquipmentTrait(id), 14, Color.white);
+                Box(card.transform, "Choice divider", new Rect(12, 140, 154, 1), new Color32(72, 88, 99, 255));
+                equipmentStates[i] = Label(card.transform, "Equipment availability", new Rect(10, 142, 158, 17), "", 12, accent);
             }
-            Label(equipmentSelection, "Shared equipment cost", new Rect(45, 647, 390, 28), "공통 비용 " + game.settings.equipmentCost.ToString("N0") + "원 · 에너지 " + GameSettings.FormatEnergy(game.settings.equipmentEnergyTenths), 14, gold);
+            var costs = Box(equipmentSelection, "Shared equipment cost", new Rect(55, 641, 370, 35), new Color32(29, 40, 49, 255));
+            var money = Box(costs.transform, "Money icon", new Rect(14, 7, 21, 21), Color.white, game.moneyIcon); money.preserveAspect = true;
+            Label(costs.transform, "Equipment money cost", new Rect(40, 0, 125, 35), game.settings.equipmentCost.ToString("N0") + "원", 15, gold);
+            Box(costs.transform, "Cost divider", new Rect(184, 8, 1, 19), muted);
+            var power = Box(costs.transform, "Energy icon", new Rect(199, 7, 21, 21), Color.white, game.energyIcon); power.preserveAspect = true;
+            Label(costs.transform, "Equipment energy cost", new Rect(225, 0, 136, 35), "에너지 " + GameSettings.FormatEnergy(game.settings.equipmentEnergyTenths), 15, new Color32(101, 233, 242, 255));
         }
         void CreateRequirements()
         {

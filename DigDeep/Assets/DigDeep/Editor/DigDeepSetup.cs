@@ -53,6 +53,7 @@ namespace DigDeep.Editor
             provider.SetSpriteRects(sheet);
             provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(sheet.Select(s => new SpriteNameFileIdPair(s.name, s.spriteID)));
             provider.Apply();
+            importer.isReadable = false;
             importer.SaveAndReimport();
             var sprites = AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<Sprite>().ToArray();
             string settingsPath = "Assets/DigDeep/GameSettings.asset";
@@ -100,11 +101,12 @@ namespace DigDeep.Editor
         }
 
         [MenuItem("DigDeep/Build mobile web")]
+        static string[] WebScenes() => new[] { ScenePath }.Concat(EditorBuildSettings.scenes.Where(s => s.enabled && s.path != ScenePath).Select(s => s.path)).Distinct().ToArray();
         public static void BuildWeb()
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
                 throw new Exception("Install Web Build Support for Unity 6000.3.23f1 in Unity Hub first.");
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { ScenePath },
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = WebScenes(),
                 locationPathName = "Builds/Web", target = BuildTarget.WebGL, options = BuildOptions.None });
             if (report.summary.result != BuildResult.Succeeded) throw new Exception("Web build failed: " + report.summary.result);
         }
@@ -124,7 +126,7 @@ namespace DigDeep.Editor
                 PlayerSettings.WebGL.nameFilesAsHashes = true;
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = new[] { ScenePath },
+                    scenes = WebScenes(),
                     locationPathName = "Builds/CloudflareWeb",
                     target = BuildTarget.WebGL,
                     options = BuildOptions.None

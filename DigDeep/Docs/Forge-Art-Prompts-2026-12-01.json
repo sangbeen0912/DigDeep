@@ -1,0 +1,44 @@
+{
+  "mode": "built-in image_gen",
+  "date": "2026-12-01",
+  "jobs": [
+    {
+      "key": "ForgeBackground",
+      "transparent": false,
+      "refs": [
+        "C:/프로젝트모음/DigDeep_Project/DigDeep/DigDeep/Assets/DigDeep/Art/MenuButtons.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: FINISHED portrait 2D pixel-art BLACKSMITH WORKSHOP BACKGROUND for a mobile mining game, aspect ratio 9:16, full-bleed opaque image. The supplied image is ONLY a palette/pixel-material style reference for DigDeep: dark charcoal blue/teal, cool gray pixel metal/stone, antique gold edges. Do not draw those buttons. Primary composition: one substantial stone FORGE FURNACE exactly at horizontal center, hearth mouth at roughly 43% of image height, a broad squared stone hood at 26-35% height, orange-gold flame and glowing coals in the opening at 37-50%, dark chimney ascending through the background. Furnace body occupies about x=24%-76%, y=22%-59%. Center foreground needs readable space for a separately rendered upright sword; DO NOT include any sword in this background. A low anvil/workbench at the base of furnace around 54-60% height, rough gray stone walls and heavy dark wood beams, a few small tools on outer side walls. Bold blocky Minecraft-inspired INDIE pixel art, clearly stepped square pixels, simple large material clusters, flat front-facing game illustration with very shallow depth, crisp dark shapes and warm orange firelight. Keep upper 0-21% dark and quiet for existing resource/navigation UI. Keep bottom 63-100% mostly low-detail dark stone floor / shadowed workbench area so UI can overlay it, not extra equipment filling the lower foreground. Rich but restrained hand-pixelled game art, no photorealism, no painterly brush, no detailed micro-noise, no smooth 3D render. No people, enemies, swords, text, signs, labels, letters, UI buttons, panels, frames or watermark. A complete finished background illustration, not a UI mockup."
+    },
+    {
+      "key": "ForgeFrame",
+      "transparent": true,
+      "refs": [
+        "C:/프로젝트모음/DigDeep_Project/DigDeep/DigDeep/Assets/DigDeep/Art/MenuButtons.png"
+      ],
+      "prompt": "Use case: precise-object-edit. Asset type: one reusable UI sprite with TRANSPARENT background. The reference image contains three DigDeep menu frames. Create ONE single wide blank button/panel skin matching their style exactly: squared chunky pixel-art cool gray steel bevel border, dark teal inner rim, four small antique-gold corner caps, clean solid very dark blue-teal center. Width roughly 3.4 times height, landscape rectangle, centred and taking up most of the canvas. NO icon, text, letter, number, badge, logo or shadow cast far outside the object. Preserve the reference frame's pixel block sizes and slate/gold palette. The interior must be flat and uniform, without grain, pattern, light hotspot or gradients, so it can be stretched as a nine-slice panel and text placed on top. Border is even and strongly readable, corners squared with small pixel chamfers. Return ONLY one finished isolated frame, all surrounding pixels genuinely transparent, no checkerboard, no black background. No other frames."
+    },
+    {
+      "key": "ForgeIronSword",
+      "transparent": true,
+      "refs": [
+        "C:/프로젝트모음/DigDeep_Project/DigDeep/DigDeep/Assets/DigDeep/Art/MenuButtons.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: a finished standalone IRON SWORD game sprite, transparent background. Use the reference only for DigDeep's chunky pixel-art scale, cool gray steel and antique-gold palette; do not reproduce its buttons. One upright narrow iron longsword, centred, tip pointing upward and handle down, fully visible with generous transparent margins. Silver blade with a clear stepped sharp tip and broad simple light/dark faces, dark slate outline, small straight gold/bronze crossguard, short brown wrapped grip and dark brass pommel. Blade about 2.5 times handle length; overall sword is tall and slender, roughly height 4.5 times width including guard. Designed to read clearly displayed at around 70x180 pixels over an orange forge. Crisp big square pixels, very restrained shading, strong readable silhouette, no decorative runes, labels, glow, fire, hand, person, second sword or scenery. It should feel like a starter iron sword from the same indie pixel mining game, not a legendary weapon. Genuinely transparent background, no checkerboard or ground shadow."
+    },
+    {
+      "key": "ForgeScrolls",
+      "transparent": true,
+      "refs": [
+        "C:/프로젝트모음/DigDeep_Project/DigDeep/DigDeep/Assets/DigDeep/Art/MenuButtons.png"
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: horizontal game-icon sprite sheet, TRANSPARENT background, three isolated parchment SCROLL icons in three equal-width columns. Use the reference only for DigDeep's crisp chunky pixel art, dark outlines, parchment brown, cool teal metal and antique gold styling; do NOT include buttons. All three scrolls have exactly the same size and alignment, centered in their thirds, with generous transparent gaps so each can be sliced separately. Each icon is a small upright cream parchment with rolled top/bottom, dark brown pixel outline and one large simple coloured pictorial seal. LEFT: cyan/blue shield seal (prevents damage/destruction). CENTER: emerald green rising arrow with a small sparkle (raises success chance). RIGHT: warm gold double-spark / paired star seal (successful enhancement gains two levels). The seals are images, NOT written glyphs or numbers. Clearly different seal silhouettes, highly readable at 40x48 pixels. Large clean square pixel clusters, limited palette, simple high contrast, no micro-detail. No text, letters, digits, runes, labels, frame, ground, black background or checkerboard. ONLY the three complete separate scroll icons, same scale, genuine transparency."
+    }
+  ],
+  "outputs": [
+    "Assets/DigDeep/Art/ForgeBackground.png",
+    "Assets/DigDeep/Art/ForgeFrame.png",
+    "Assets/DigDeep/Art/ForgeIronSword.png",
+    "Assets/DigDeep/Art/ForgeScrolls.png"
+  ]
+}

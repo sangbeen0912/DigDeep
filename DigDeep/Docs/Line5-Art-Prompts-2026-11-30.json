@@ -1,0 +1,47 @@
+{
+  "mode": "built-in image_gen",
+  "date": "2026-11-30",
+  "selected": [
+    {
+      "key": "RubyOre",
+      "source": "C:/Users/USER/.codex/generated_images/01a0fba2-e26d-7db3-bdc9-7bbee901e59a/exec-771b5caa-115d-4be7-817c-8dfcbacc31ed.png",
+      "prompt": "Edit this mining ore tile. Remove the entire yellow omega symbol/rune and replace it with the ruby gemstone material. The user wants the SHAPE and jewel appearance inspired by the Red Orb in Pokemon Omega Ruby Primal Reversion, with ABSOLUTELY NO writing, rune, symbol, letter, emblem or graphic inside. Keep one round polished ruby-red orb with a luminous deep red inner core, chunky angular facets around its round outline, dark crimson outer rim and a restrained pink-white glossy highlight. Focus on a mysterious solid spherical gem, readable as a red jewel at small game-tile size. Keep the current orb size, centered framing, opaque square gray stone background, open stone margins on all edges and chunky pixel art style. Do not add any other objects. No gold ring or replacement emblem."
+    },
+    {
+      "key": "SapphireOre",
+      "source": "C:/Users/USER/.codex/generated_images/01a0fba2-e26d-7db3-bdc9-7bbee901e59a/exec-dfd7f935-4758-417c-9cee-a47258dddb27.png",
+      "prompt": "Edit this mining ore tile. Remove the entire pale cyan alpha-like symbol/rune and replace it with the sapphire gemstone material. The user wants the SHAPE and jewel appearance inspired by the Blue Orb in Pokemon Alpha Sapphire Primal Reversion, with ABSOLUTELY NO writing, rune, symbol, letter, emblem or graphic inside. Keep one round polished cobalt/royal blue orb with a luminous sapphire-blue inner core, chunky angular facets around its round outline, dark navy outer rim and a restrained icy-blue-white glossy highlight. Focus on a mysterious solid spherical gem, readable as a blue jewel at small game-tile size. Keep the current orb size, centered framing, opaque square gray stone background, open stone margins on all edges and chunky pixel art style. Do not add any other objects. No cyan ring or replacement emblem."
+    }
+  ],
+  "uranium": [
+    {
+      "key": "UraniumOre",
+      "prompt": "Use the supplied square ore block tile as the EDIT TARGET / style reference. Preserve its full square opaque gray mottled stone background, coarse Minecraft-inspired pixel scale, flat front view, hard edges and readability at 86x86. Replace the cyan diamond with URANIUM ORE: a compact irregular dark charcoal/olive mineral clump embedded off-centre, cut by a few thick bright yellow-green and lime-green mineral seams and two small blocky adjacent chips. This is unprocessed rough uranium-bearing rock, not a cut gem or a container. Its lumpy asymmetric form must differ clearly from a diamond, ruby and sapphire. Use a strong readable yellow-green accent but no glow outside the rock. The uranium-bearing patch occupies roughly 40% of the tile and generous gray stone remains on all four edges. Use large simple hard pixel clusters matching the reference, restrained palette and flat shading. No text, radioactive symbol, barrel, weapon, smooth gradients, transparent margins, frame, dirt or grass. One complete full-bleed square mining tile."
+    }
+  ],
+  "outputs": {
+    "RubyOre": "Assets/DigDeep/Art/RubyOre.png",
+    "SapphireOre": "Assets/DigDeep/Art/SapphireOre.png",
+    "UraniumOre": "Assets/DigDeep/Art/UraniumOre.png"
+  },
+  "gem_revision": {
+    "mode": "built-in image_gen",
+    "date": "2026-11-30",
+    "jobs": [
+      {
+        "key": "RubyOre",
+        "source": "C:/프로젝트모음/DigDeep_Project/DigDeep/DigDeep/Assets/DigDeep/Art/RubyOre.png",
+        "prompt": "Use case: precise-object-edit. Edit target: supplied square ruby ore tile. Replace ONLY the gemstone with a vertically elongated ANGULAR OVAL red gemstone inspired as closely as possible by the Red Orb jewel from Pokemon Omega Ruby / Primal Reversion, but omit all lettering and symbols. The user's decisive shape requirement: height about 1.5 times its width, upright, clipped/chamfered angular top and bottom, pointed bevel transitions on the left/right, a visibly faceted elongated octagonal oval, NOT a circle and NOT a diamond-shaped rhombus. Approximate gem bounds centered in the tile: width 36% of tile, height 58% of tile. Give it large crisp flat polygon faces, a broad translucent saturated blood-red central face, deep crimson bevels and bright orange-red refracted light at the center/bottom, plus one restrained pink-white reflection at the upper left. Emulate the ancient primal jewel's mysterious polished crystal appearance using a few LARGE sharp facets, not a dark circular well. Keep gray stone surrounding every edge of the gem. Preserve the exact square opaque gray pixel stone background, full bleed layout and coarse pixel-art game asset look. Hard pixel-stepped outer edges and low-detail blocky facets, readable at an 86px tile. NO Greek letters, Omega, rune, letter, symbol, text, creature, ball seam, metal setting, gold rim, added items or glow outside the gemstone."
+      },
+      {
+        "key": "SapphireOre",
+        "source": "C:/프로젝트모음/DigDeep_Project/DigDeep/DigDeep/Assets/DigDeep/Art/SapphireOre.png",
+        "prompt": "Use case: precise-object-edit. Edit target: supplied square sapphire ore tile. Refine ONLY the blue gemstone to look as close as possible to the polished ancient Blue Orb jewel from Pokemon Alpha Sapphire / Primal Reversion while completely omitting its symbols and lettering. Keep the sapphire nearly round but clearly cut into a broad eight-sided faceted silhouette, with large glassy translucent cobalt-blue faces, deep ultramarine/navy bevels, luminous cyan-blue refraction within, a bright restrained white/ice-blue reflection on the upper left. The gemstone itself must be striking and glossy with a few big angular geometric planes rather than a flat featureless sphere or dark central well. Approximate bounds centered: width 51% of tile, height 53%. It is the blue counterpart of an elongated angular red primal jewel. Preserve the exact full-bleed opaque square gray pixel stone background, open stone margins on all sides, coarse pixel scale and small-game-tile readability. Hard pixel-stepped outline, restrained palette, large simple faces. NO Greek letters, Alpha, rune, symbols, text, creature, ball seam, metal setting, added items or aura outside the gem."
+      }
+    ],
+    "outputs": [
+      "Assets/DigDeep/Art/RubyOre.png",
+      "Assets/DigDeep/Art/SapphireOre.png"
+    ]
+  }
+}

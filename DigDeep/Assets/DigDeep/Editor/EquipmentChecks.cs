@@ -25,7 +25,7 @@ namespace DigDeep.Editor
             new ProgressStore().Reset(d);
             var root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/DigDeep/Prefabs/DigDeepGame.prefab"));
             var g = root.GetComponent<GameManager>(); g.settings = s; MiningFeatureChecks.Tick(g, "Awake");
-            var helper = root.GetComponentInChildren<DigDeep.Presentation.PresentationResourcesButton>(); if (helper != null) MiningFeatureChecks.Tick(helper, "Awake");
+            var portal = root.GetComponentInChildren<DigDeep.Forge.ForgePortal>(); if (portal != null) portal.Attach();
             Refresh(g); return root;
         }
         static void Click(GameManager g, float x, float y)
@@ -37,6 +37,7 @@ namespace DigDeep.Editor
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-digdeep-revision-test") < 0) throw new Exception("Isolated verification flag required");
             EditorSceneManager.OpenScene(DigDeepSetup.ScenePath); checks = 0;
             var s = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameSettings>("Assets/DigDeep/GameSettings.asset"));
+            s.computerPercent = 0;
             try { Recipes(s); Mining(s); Blasts(s); Interface(s); }
             finally
             {
@@ -85,8 +86,8 @@ namespace DigDeep.Editor
                 if (kind == Mineral.Coal) line.coalPercent = 100; else if (kind == Mineral.Iron) line.ironPercent = 100; else if (kind == Mineral.Gold) line.goldPercent = 100; else if (kind == Mineral.Diamond) line.diamondPercent = 100; else line.oilPercent = 100;
                 s.spawnLines = new[] { line }; var run = new MiningSession(s, Data(s, "CRUSHER")); run.Start(); int hits = Mathf.CeilToInt(s.OreHealth(kind) / 20f);
                 for (int hit = 1; hit < hits; hit++) { run.Strike(); Check(run.Stock(kind) == 0, kind + " no partial-hit reward"); }
-                run.Strike(); Check(run.Stock(kind) == 2 && run.LastRewardAmount == 2 && run.Picks[0].Remaining == 20 - hits && run.IsDiscovered(kind), kind + " crusher awards two once and spends durability per strike");
-                run.Regroup(); Check(run.Stock(kind) == 2 && run.Picks[0].Remaining == 20, kind + " regroup keeps drops and restores durability");
+                run.Strike(); Check(run.Stock(kind) == (OreCatalog.HasMiningDelay(kind) ? 1 : 2) && run.LastRewardAmount == (OreCatalog.HasMiningDelay(kind) ? 1 : 2) && run.Picks[0].Remaining == 20 - hits && run.IsDiscovered(kind), kind + " crusher awards two once and spends durability per strike");
+                run.Regroup(); Check(run.Stock(kind) == (OreCatalog.HasMiningDelay(kind) ? 1 : 2) && run.Picks[0].Remaining == 20, kind + " regroup keeps drops and restores durability");
             }
             s.crusherExtraDrops = 3; s.spawnLines = new[] { new SpawnLine { firstRow = 1, lastRow = 1, coalPercent = 100 } };
             var future = new MiningSession(s, Data(s, "CRUSHER")); future.Start(); future.Strike(); Check(future.Coal == 4, "future extra-drop value is data driven"); s.crusherExtraDrops = 1;
@@ -121,8 +122,8 @@ namespace DigDeep.Editor
             try
             {
                 root = Spawn(s, Data(s, "SUPERALLOY", "SUPERALLOY", "SUPERALLOY", "SUPERALLOY")); var g = root.GetComponent<GameManager>();
-                Click(g, 100, 140); Check(g.Session.Money == 100000 && g.Session.EnergyTenths == 5000 && g.Session.Picks.All(p => p.Name == "SUPERALLOY"), "test button gives resources and no equipment");
-                Check(root.GetComponentsInChildren<Text>().Any(t => t.text == "시험용 재화 지급"), "button uses test wording");
+                g.Session.GrantResources(100000, 500, 500, 100, 200, 50, 5000); Refresh(g); Check(g.Session.Money == 100000 && g.Session.EnergyTenths == 5000 && g.Session.Picks.All(p => p.Name == "SUPERALLOY"), "isolated resource fixture funds crafting without granting equipment");
+                Check(root.GetComponentsInChildren<Text>().Any(t => t.text == "대장간"), "old testing button is replaced by forge entrance");
                 Click(g, 420, 140); Click(g, 140, 400); Check(g.Modal == GameModal.EquipmentChoice, "superalloy opens four-way branch UI");
                 foreach (var text in g.View.UiRoot.Find("Trading and confirmation/Equipment branch selection").GetComponentsInChildren<Text>()) if (text.gameObject.activeInHierarchy) Check(text.preferredHeight <= text.rectTransform.rect.height + 1, "branch text fits " + text.name);
                 MiningFeatureChecks.Capture(g, "100-equipment-four-branches");
@@ -153,7 +154,7 @@ namespace DigDeep.Editor
                 root = Spawn(s, Data(s, "CRUSHER")); g = root.GetComponent<GameManager>(); g.Play(); g.Tap(); Frame(g, .54f);
                 Check(root.GetComponentsInChildren<Text>().Any(t => t.text == "석탄 +2") && g.Session.Coal == 2, "crusher floating reward and inventory match"); MiningFeatureChecks.Capture(g, "106-crusher-extra-drop");
                 UnityEngine.Object.DestroyImmediate(root); root = null; s.spawnLines = new SpawnLine[0];
-                root = Spawn(s, Data(s)); g = root.GetComponent<GameManager>(); Click(g, 100, 140);
+                root = Spawn(s, Data(s)); g = root.GetComponent<GameManager>(); g.Session.GrantResources(100000, 500, 500, 100, 200, 50, 5000);
                 for (int i = 0; i < 3; i++) Check(g.Session.Buy(), "test resources buy slot " + i);
                 for (int i = 0; i < 4; i++) { for (int tier = 0; tier < 5; tier++) Check(g.Session.UpgradePick(i), "test resources normal upgrade " + i + "/" + tier); Check(g.Session.UpgradePick(i, GameSettings.EquipmentChoices[i]), "test resources create branch " + i); }
                 Check(g.Session.Picks.Select(p => p.Name).SequenceEqual(GameSettings.EquipmentChoices), "one test grant funds all four equipment through real transactions");

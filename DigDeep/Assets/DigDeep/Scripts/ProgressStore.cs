@@ -6,8 +6,9 @@ namespace DigDeep
     [Serializable] public sealed class PickProgress { public string id; public float power; public int maximum, upgrade; }
     [Serializable] public sealed class ProgressData
     {
-        public int version = 7, money, coal, iron, gold, diamond, oil, energyTenths, bestDepth;
+        public int version = 9, money, coal, iron, gold, diamond, oil, ruby, sapphire, uranium, energyTenths, bestDepth;
         public int completedAdRuns, rewardedAdBlockedThrough;
+        public Forge.ForgeProgress forge = new Forge.ForgeProgress();
         public TutorialProgress tutorial = new TutorialProgress();
         public List<string> discovered = new List<string>();
         public List<PickProgress> picks = new List<PickProgress>();
@@ -19,7 +20,7 @@ namespace DigDeep
             data = null;
             if (string.IsNullOrEmpty(json) || !json.Contains("\"version\"")) return false;
             try { data = JsonUtility.FromJson<ProgressData>(json); } catch { return false; }
-            if (data == null || data.version < 1 || data.version > 7 || data.money < 0 || data.coal < 0 || data.iron < 0 || data.gold < 0 || data.diamond < 0 || data.oil < 0 || data.energyTenths < 0 || data.bestDepth < 0 ||
+            if (data == null || data.version < 1 || data.version > 9 || data.money < 0 || data.coal < 0 || data.iron < 0 || data.gold < 0 || data.diamond < 0 || data.oil < 0 || data.ruby < 0 || data.sapphire < 0 || data.uranium < 0 || data.energyTenths < 0 || data.bestDepth < 0 ||
                 data.completedAdRuns < 0 || data.rewardedAdBlockedThrough < 0 ||
                 data.picks == null || data.picks.Count < 1 || data.picks.Count > GameSettings.MaximumPicks) return false;
             foreach (var p in data.picks)
@@ -36,9 +37,14 @@ namespace DigDeep
             if (data.gold > 0 && !data.discovered.Contains("Gold")) data.discovered.Add("Gold");
             if (data.diamond > 0 && !data.discovered.Contains("Diamond")) data.discovered.Add("Diamond");
             if (data.oil > 0 && !data.discovered.Contains("Oil")) data.discovered.Add("Oil");
+            if (data.ruby > 0 && !data.discovered.Contains("Ruby")) data.discovered.Add("Ruby");
+            if (data.sapphire > 0 && !data.discovered.Contains("Sapphire")) data.discovered.Add("Sapphire");
+            if (data.uranium > 0 && !data.discovered.Contains("Uranium")) data.discovered.Add("Uranium");
             if (data.tutorial == null) data.tutorial = new TutorialProgress();
             if (!data.tutorial.Valid) return false;
-            data.version = 7; return true;
+            if (data.forge == null) data.forge = new Forge.ForgeProgress();
+            if (!data.forge.Valid) return false;
+            data.version = 9; return true;
         }
     }
     public sealed class ProgressStore
