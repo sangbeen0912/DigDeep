@@ -151,7 +151,7 @@ namespace DigDeep.Editor
                 Check(game.View.ActionAt(new Vector2(350, 140)) == "inventory", "inventory beside shop");
                 Capture(game, "01-ready"); game.HandleAction("shop");
                 Check(game.ShopTab == ShopPage.Buy, "shop opens purchase tab"); Capture(game, "09-purchase");
-                var saleTab = game.View.ScreenPoint(new Vector2(335, 320)); game.Controls.Down(saleTab); game.Controls.Up(saleTab);
+                var saleTab = game.View.ScreenPoint(new Vector2(240, 320)); game.Controls.Down(saleTab); game.Controls.Up(saleTab);
                 Check(game.ShopTab == ShopPage.Sell, "sale tab uses shared pointer dispatcher");
                 Capture(game, "10-sale-list"); ScrollChecks(game);
                 CheckSaleWording(game);

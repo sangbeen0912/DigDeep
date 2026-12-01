@@ -17,6 +17,7 @@ namespace DigDeep
         Image pickImage, markerImage, readyButton, regroupButton, shopButton, inventoryButton, upgradeButton, resetButton;
         GameMenus menus;
         TutorialView tutorialView;
+        CouponView couponView;
         Text notice, boomText;
         BlastBurstGraphic boom;
         float boomTime = -10;
@@ -160,7 +161,7 @@ namespace DigDeep
             notice = Label(noticePanel.transform, "Mining notice", new Rect(6, 0, 398, 45), "", 16, Color.white, TextAnchor.MiddleCenter);
             noticePanel.gameObject.SetActive(false);
             tutorialView = gameObject.AddComponent<TutorialView>(); tutorialView.Initialize(game, root);
-            gameObject.AddComponent<CouponView>().Initialize(game, root);
+            couponView = gameObject.AddComponent<CouponView>(); couponView.Initialize(game, root);
             adOverlay = Box(root, "Ad overlay", new Rect(0, 0, Width, Height), new Color32(18, 27, 41, 255)).rectTransform;
             adTitle = Label(adOverlay, "Ad type", new Rect(20, 316, 440, 48), "", 29, gold, TextAnchor.MiddleCenter);
             adCountdown = Label(adOverlay, "Ad countdown", new Rect(20, 370, 440, 85), "", 54, Color.white, TextAnchor.MiddleCenter);
@@ -284,6 +285,7 @@ namespace DigDeep
             foreach (var optional in optionalButtons.Values)
                 if (optional.Target != null) optional.Target.gameObject.SetActive(optional.Available());
             menus.Refresh();
+            couponView.Refresh();
             tutorialView.Refresh();
             UpdateParticles();
             UpdateFeedback();
@@ -372,7 +374,7 @@ namespace DigDeep
                 boomText.color = new Color(1, .88f, .08f, alpha);
                 boom.rectTransform.localScale = Vector3.one * (.7f + .4f * Mathf.Sin(Mathf.Min(1, boomAge / .3f) * Mathf.PI * .5f));
             }
-            noticePanel.rectTransform.anchoredPosition = new Vector2(35, game.Modal == GameModal.None ? (game.Session.State == SessionState.Ready ? -310 : -190) : -748);
+            noticePanel.rectTransform.anchoredPosition = new Vector2(35, game.Modal == GameModal.None ? -190 : -748);
             noticePanel.gameObject.SetActive(Time.unscaledTime < noticeUntil);
             var noticeTint = noticeColor; noticeTint.a = Mathf.Clamp01((noticeUntil - Time.unscaledTime) * 4); notice.color = noticeTint;
             float flashAge = Time.unscaledTime - impactTime;
@@ -411,8 +413,7 @@ namespace DigDeep
             if (game.Ads != null && game.Ads.IsShowing)
                 return game.Ads.CanClose && ButtonBounds("ad-close").Contains(point) ? "ad-close" : "blocked";
             if (game.CanWatchReward && ButtonBounds("watch-reward").Contains(point)) return "watch-reward";
-            if (game.Modal == GameModal.None)
-                foreach (var optional in optionalButtons)
+            foreach (var optional in optionalButtons)
                     if (optional.Value.Target != null && optional.Value.Available() && RootBounds(optional.Value.Target).Contains(point)) return optional.Key;
             if (tutorialView.BlocksPoint(point)) return "blocked";
             var action = BaseActionAt(point);

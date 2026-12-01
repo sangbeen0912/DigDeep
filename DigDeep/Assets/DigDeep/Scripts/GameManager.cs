@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DigDeep
 {
     public enum GameModal { None, Shop, Inventory, Upgrade, UpgradeConfirm, ResetWarning, ResetConfirm, EquipmentChoice }
-    public enum ShopPage { Buy, Sell }
+    public enum ShopPage { Buy, Sell, Coupon }
     public enum RefineryPage { Upgrade, Conversion }
     public sealed class GameManager : MonoBehaviour
     {
@@ -224,6 +224,8 @@ namespace DigDeep
                 if (Session.State == SessionState.Playing) return;
                 if (action == "shop-buy") { ShopTab = ShopPage.Buy; return; }
                 if (action == "shop-sell") { ShopTab = ShopPage.Sell; EnsureSaleSelection(); return; }
+                if (action == "shop-coupon") { ShopTab = ShopPage.Coupon; return; }
+                if (ShopTab == ShopPage.Coupon) return;
                 if (ShopTab == ShopPage.Buy) { if (action == "buy") Session.Buy(); return; }
                 var entry = OreCatalog.FromAction(action);
                 if (entry != null && Session.IsDiscovered(entry.Kind)) { SaleKind = entry.Kind; SaleQuantity = Session.Stock(SaleKind) > 0 ? 1 : 0; }
@@ -309,7 +311,7 @@ namespace DigDeep
         public Sprite BlockSprite(Mineral kind, int row) => kind == Mineral.Ruby ? rubyOre : kind == Mineral.Sapphire ? sapphireOre : kind == Mineral.Uranium ? uraniumOre : kind == Mineral.Computer ? computerBlock : kind == Mineral.Oil ? null : kind == Mineral.Diamond ? diamondOre : kind == Mineral.Coal ? coalOre : kind == Mineral.Iron ? ironOre : kind == Mineral.Gold ? goldOre : row == 0 ? grass : stone;
         public CouponResult RedeemCoupon(string code)
         {
-            if (Modal != GameModal.None || (Ads != null && Ads.IsShowing)) return CouponResult.Unavailable;
+            if (Modal != GameModal.Shop || ShopTab != ShopPage.Coupon || (Ads != null && Ads.IsShowing)) return CouponResult.Unavailable;
             return Session.RedeemCoupon(code, store.Save);
         }
         public bool SaveBeforeSceneChange() => Session != null && store.Save(Session.Growth());

@@ -14,7 +14,7 @@ namespace DigDeep
         RectTransform shop, purchase, sale, saleFooter, inventory, upgrades, confirmation;
         Image[] pickCards = new Image[4], pickIcons = new Image[4];
         Text[] pickLabels = new Text[4];
-        Image buyTab, sellTab;
+        Image buyTab, sellTab, couponTab;
         RectTransform refinery, conversion, requirementTable, equipmentSelection;
         readonly Image[] equipmentCards = new Image[4];
         readonly Text[] equipmentLabels = new Text[4], equipmentStates = new Text[4];
@@ -48,8 +48,9 @@ namespace DigDeep
             title = Label(layer, "Title", new Rect(45, 218, 390, 42), "", 27, gold);
             wallet = Label(layer, "Wallet", new Rect(45, 260, 390, 26), "", 15, Color.white);
             shop = Node(layer, "Shop content", new Rect(0, 0, 480, 854));
-            buyTab = Action(shop, "shop-buy", new Rect(55, 298, 178, 44), "구매", muted, Color.white);
-            sellTab = Action(shop, "shop-sell", new Rect(247, 298, 178, 44), "판매", muted, Color.white);
+            buyTab = Action(shop, "shop-buy", new Rect(55, 298, 116, 44), "구매", muted, Color.white);
+            sellTab = Action(shop, "shop-sell", new Rect(182, 298, 116, 44), "판매", muted, Color.white);
+            couponTab = Action(shop, "shop-coupon", new Rect(309, 298, 116, 44), "쿠폰", muted, Color.white);
             purchase = Node(shop, "Purchase page", new Rect(0, 0, 480, 854));
             GameView.TiltPickIcon(Box(purchase, "Wood pickaxe", new Rect(201, 365, 78, 78), Color.white, game.wood));
             buyButton = Action(purchase, "buy", new Rect(55, 470, 370, 55), "", gold, dark);
@@ -117,8 +118,9 @@ namespace DigDeep
             {
                 title.text = "상점";
                 bool selling = game.ShopTab == ShopPage.Sell;
-                purchase.gameObject.SetActive(!selling); sale.gameObject.SetActive(selling);
-                buyTab.color = !selling ? new Color32(68, 108, 112, 255) : muted;
+                purchase.gameObject.SetActive(game.ShopTab == ShopPage.Buy); sale.gameObject.SetActive(selling);
+                couponTab.color = game.ShopTab == ShopPage.Coupon ? new Color32(68, 108, 112, 255) : muted;
+                buyTab.color = game.ShopTab == ShopPage.Buy ? new Color32(68, 108, 112, 255) : muted;
                 sellTab.color = selling ? new Color32(68, 108, 112, 255) : muted;
                 buyLabel.text = session.PurchasePrice < 0 ? "보유 곡괭이 4개 · 구매 완료" : "나무 곡괭이 구매  " + session.PurchasePrice.ToString("N0") + "원";
                 buyButton.color = session.CanBuy ? gold : muted;
@@ -195,6 +197,8 @@ namespace DigDeep
             {
                 if (actions["shop-buy"].Contains(point)) return "shop-buy";
                 if (actions["shop-sell"].Contains(point)) return "shop-sell";
+                if (actions["shop-coupon"].Contains(point)) return "shop-coupon";
+                if (game.ShopTab == ShopPage.Coupon) return "blocked";
                 if (game.ShopTab == ShopPage.Buy) return actions["buy"].Contains(point) && s.CanBuy ? "buy" : "blocked";
                 UpdateList(saleList, true);
                 if (saleList.Area.Contains(point))
