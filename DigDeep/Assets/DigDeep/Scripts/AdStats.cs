@@ -10,6 +10,9 @@ namespace DigDeep
     {
         const string CountsKey = "DigDeep.AdStats.v1";
         Counts counts;
+        public string UserId { get; private set; }
+        public string IdToken { get; private set; }
+        public string DatabaseUrl { get; private set; }
 
         [Serializable] sealed class Counts { public int interstitial, rewarded; }
         [Serializable] sealed class FirebaseConfig { public string apiKey, databaseURL; }
@@ -56,6 +59,7 @@ namespace DigDeep
             if (config == null || string.IsNullOrEmpty(config.apiKey)
                 || !Uri.TryCreate(config.databaseURL, UriKind.Absolute, out var database) || database.Scheme != "https"
                 || (!database.Host.EndsWith(".firebaseio.com", StringComparison.Ordinal) && !database.Host.EndsWith(".firebasedatabase.app", StringComparison.Ordinal))) yield break;
+            DatabaseUrl = database.GetLeftPart(UriPartial.Authority);
 
             string guestKey = "DigDeep.FirebaseGuest.v1." + database.Host;
             var guest = Parse<Guest>(PlayerPrefs.GetString(guestKey, ""));
@@ -63,6 +67,7 @@ namespace DigDeep
             string lastSynced = null;
             while (true)
             {
+                if (UserId != null && IdToken == null) idToken = null;
                 if (string.IsNullOrEmpty(idToken))
                 {
                     string key = Uri.EscapeDataString(config.apiKey);
@@ -109,6 +114,8 @@ namespace DigDeep
                         continue;
                     }
                     PlayerPrefs.SetString(guestKey, JsonUtility.ToJson(guest));
+                    UserId = guest.localId;
+                    IdToken = idToken;
                     PlayerPrefs.Save();
                     lastSynced = null;
                 }
@@ -128,13 +135,15 @@ namespace DigDeep
                     }
                     else
                     {
-                        if (request.responseCode == 401) idToken = null;
+                        if (request.responseCode == 401) { idToken = null; IdToken = null; }
                         Debug.LogWarning($"Firebase adstats sync failed (HTTP {request.responseCode}).");
                     }
                 }
                 yield return new WaitForSecondsRealtime(failed ? 10 : 1);
             }
         }
+
+        public void RefreshLogin() { IdToken = null; }
 
         static T Parse<T>(string json) where T : class
         {

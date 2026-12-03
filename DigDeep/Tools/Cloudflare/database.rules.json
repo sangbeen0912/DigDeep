@@ -1,5 +1,50 @@
 {
   "rules": {
+    "clocks": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isNumber() && newData.val() === now"
+      }
+    },
+    "wallets": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['noInterstitial','rewardPass','packages','skipsUsed','rewardDay']) && (data.child('noInterstitial').val() !== true || newData.child('noInterstitial').val() === true) && (data.child('rewardPass').val() !== true || newData.child('rewardPass').val() === true)",
+        "noInterstitial": { ".validate": "newData.isBoolean()" },
+        "rewardPass": { ".validate": "newData.isBoolean()" },
+        "packages": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000 && (!data.exists() || newData.val() >= data.val())" },
+        "rewardDay": { ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === data.val() || newData.val() === (now + 32400000 - ((now + 32400000) % 86400000)) / 86400000)" },
+        "skipsUsed": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0 && (newData.val() === 0 || newData.parent().child('rewardPass').val() === true)" },
+        "skipIds": { "$index": { ".validate": "newData.isString() && newData.val().length === 32" } },
+        "receipts": {
+          "$index": {
+            ".validate": "newData.hasChildren(['id','product','readyAt','completed']) && (!data.exists() || (newData.child('id').val() === data.child('id').val() && newData.child('product').val() === data.child('product').val() && (data.child('completed').val() !== true || newData.child('completed').val() === true)))",
+            "id": { ".validate": "newData.isString() && newData.val().length === 32" },
+            "product": { ".validate": "newData.val() === 'resource_pack' || newData.val() === 'no_interstitial' || newData.val() === 'reward_pass'" },
+            "readyAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "completed": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "purchases": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$transaction": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || newData.child('id').val() === data.child('id').val())",
+          ".validate": "newData.hasChildren(['id','product','readyAt','completed']) && newData.child('id').val() === $transaction",
+          "id": { ".validate": "newData.isString() && newData.val().length === 32" },
+          "product": { ".validate": "newData.val() === 'resource_pack' || newData.val() === 'no_interstitial' || newData.val() === 'reward_pass'" },
+          "readyAt": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "completed": { ".validate": "newData.isBoolean() && (data.val() !== true || newData.val() === true)" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "adstats": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

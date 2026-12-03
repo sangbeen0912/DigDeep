@@ -21,13 +21,17 @@ namespace DigDeep
         public GameModal Modal { get; private set; }
         public int MenuRevision { get; private set; }
         public DummyAds Ads { get; private set; }
+        public TestPurchases Purchases { get; private set; }
         AdStats adStats;
         bool resultCounted, rewardedShownOnResult;
         bool InterstitialDue => Session.CompletedAdRuns > 0 && Session.CompletedAdRuns % 3 == 0;
         public bool CanWatchReward => Modal == GameModal.None && Session.State == SessionState.GameOver
             && Session.Tutorial.controlsStep == 4 && Session.HasBonusEligibleRunMinerals
             && Session.CompletedAdRuns > Session.RewardedAdBlockedThrough
-            && Ads != null && Ads.IsRewardedReady();
+            && ((Purchases != null && Purchases.SkipsRemaining > 0) || (Ads != null && Ads.IsRewardedReady()));
+        public bool UsesRewardSkip => Purchases != null && Purchases.SkipsRemaining > 0;
+        public string RewardButtonLabel => UsesRewardSkip ? "광고 없이 광물 1.5배 · " + Purchases.SkipsRemaining + "/5" : "광고 보고 획득 광물 1.5배";
+        public string PurchaseUserId => adStats?.UserId;
         public int UpgradeIndex { get; private set; }
         public string UpgradeTarget { get; private set; }
         public ShopPage ShopTab { get; private set; } = ShopPage.Buy;
@@ -57,6 +61,8 @@ namespace DigDeep
             Session = new MiningSession(settings, store.Load(settings));
             Tutorial = new TutorialFlow(this);
             Ads = GetComponentInChildren<DummyAds>(true);
+            Purchases = gameObject.AddComponent<TestPurchases>();
+            Purchases.Changed += RestorePurchaseBenefits;
             Session.GrowthChanged += SaveGrowth;
             Session.Impact += Tutorial.OnImpact; Session.Changed += Tutorial.StateChanged; Session.Changed += OnSessionChanged;
             View = gameObject.AddComponent<GameView>();
@@ -68,12 +74,20 @@ namespace DigDeep
         void Start()
         {
             adStats = gameObject.AddComponent<AdStats>();
+            Purchases.Initialize(adStats);
             if (Ads != null) Ads.Displayed += CountAdImpression;
         }
 
         void OnDestroy()
         {
             if (Ads != null) Ads.Displayed -= CountAdImpression;
+            if (Purchases != null) Purchases.Changed -= RestorePurchaseBenefits;
+        }
+
+        void RestorePurchaseBenefits()
+        {
+            if (Purchases.Ready && adStats != null && Session.State == SessionState.Ready)
+                Session.RestorePurchasedPackages(adStats.UserId, Purchases.Wallet.packages, store.Save);
         }
 
         void CountAdImpression(bool rewarded)
@@ -96,7 +110,7 @@ namespace DigDeep
 
         void Update()
         {
-            if (!IsSwinging || Modal != GameModal.None || (Ads != null && Ads.IsShowing)) return;
+            if (!IsSwinging || Modal != GameModal.None || (Ads != null && Ads.IsShowing) || Purchases.BlocksInput) return;
             float progress = SwingProgress;
             if (!impactDone && progress >= StrikeImpactProgress)
             {
@@ -158,13 +172,12 @@ namespace DigDeep
         {
             if (Modal != GameModal.None || Session.State != SessionState.Playing || !Tutorial.AllowsAction("regroup") || (Ads != null && Ads.IsShowing)) return;
             CancelInput();
-            Session.CountCompletedAdRun();
-            ReturnToReadyWithAd(true);
+            Session.EndRun();
         }
 
         void ReturnToReadyWithAd(bool allowInterstitial)
         {
-            if (allowInterstitial && InterstitialDue && Ads != null && Ads.ShowInterstitial(ReturnToReady)) return;
+            if (allowInterstitial && !Purchases.NoInterstitial && InterstitialDue && Ads != null && Ads.ShowInterstitial(ReturnToReady)) return;
             ReturnToReady();
         }
 
@@ -172,6 +185,7 @@ namespace DigDeep
         {
             if (Session.State == SessionState.GameOver) Session.Restart(); else Session.Regroup();
             View.ResetRunVisuals();
+            RestorePurchaseBenefits();
             SaveGrowth();
         }
 
@@ -179,6 +193,17 @@ namespace DigDeep
         {
             if (!CanWatchReward) return;
             CancelInput();
+            if (UsesRewardSkip)
+            {
+                Purchases.UseRewardSkip(ok =>
+                {
+                    if (!ok) { View.ShowNotice("보상 사용을 확인하지 못했어요. 잠시 후 다시 시도해 주세요."); return; }
+                    rewardedShownOnResult = true;
+                    Session.StartRewardedAdCooldown();
+                    if (Session.GrantRunMineralBonus()) ReturnToReady();
+                });
+                return;
+            }
             if (!Ads.ShowRewarded(OnRewardClosed)) return;
             rewardedShownOnResult = true;
             Session.StartRewardedAdCooldown();
@@ -194,6 +219,12 @@ namespace DigDeep
 
         public void HandleAction(string action)
         {
+            if (Purchases.BlocksInput)
+            {
+                View.PurchaseUi.HandleAction(action);
+                return;
+            }
+            if (action != null && action.StartsWith("purchase-")) { View.PurchaseUi.HandleAction(action); return; }
             if (Ads != null && Ads.IsShowing)
             {
                 if (action == "ad-close") Ads.Close();
@@ -211,6 +242,8 @@ namespace DigDeep
             {
                 CancelInput();
                 var initial = ProgressData.Initial(settings);
+                initial.purchaseAccountId = adStats?.UserId ?? Session.Growth().purchaseAccountId;
+                initial.purchasedPackages = Purchases.Ready ? Purchases.Wallet.packages : Session.Growth().purchasedPackages;
                 if (!store.Reset(initial)) return;
                 Session.GrowthChanged -= SaveGrowth; Session.Impact -= View.OnImpact; Session.RecordBroken -= View.OnRecordBroken; Session.Exploded -= View.OnExplosion; Session.Impact -= Tutorial.OnImpact; Session.Changed -= Tutorial.StateChanged; Session.Changed -= OnSessionChanged;
                 Session = new MiningSession(settings, initial);

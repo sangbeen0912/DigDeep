@@ -50,7 +50,7 @@ namespace DigDeep
             shop = Node(layer, "Shop content", new Rect(0, 0, 480, 854));
             buyTab = Action(shop, "shop-buy", new Rect(55, 298, 116, 44), "구매", muted, Color.white);
             sellTab = Action(shop, "shop-sell", new Rect(182, 298, 116, 44), "판매", muted, Color.white);
-            couponTab = Action(shop, "shop-coupon", new Rect(309, 298, 116, 44), "쿠폰", muted, Color.white);
+            couponTab = Action(shop, "shop-coupon", new Rect(309, 298, 116, 44), "패키지", muted, Color.white);
             purchase = Node(shop, "Purchase page", new Rect(0, 0, 480, 854));
             GameView.TiltPickIcon(Box(purchase, "Wood pickaxe", new Rect(201, 365, 78, 78), Color.white, game.wood));
             buyButton = Action(purchase, "buy", new Rect(55, 470, 370, 55), "", gold, dark);

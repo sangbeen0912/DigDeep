@@ -9,6 +9,8 @@ namespace DigDeep
         public int version = 9, money, coal, iron, gold, diamond, oil, ruby, sapphire, uranium, energyTenths, bestDepth;
         public int completedAdRuns, rewardedAdBlockedThrough;
         public bool moredigRedeemed;
+        public string purchaseAccountId = "";
+        public int purchasedPackages;
         public Forge.ForgeProgress forge = new Forge.ForgeProgress();
         public TutorialProgress tutorial = new TutorialProgress();
         public List<string> discovered = new List<string>();
@@ -22,7 +24,7 @@ namespace DigDeep
             if (string.IsNullOrEmpty(json) || !json.Contains("\"version\"")) return false;
             try { data = JsonUtility.FromJson<ProgressData>(json); } catch { return false; }
             if (data == null || data.version < 1 || data.version > 9 || data.money < 0 || data.coal < 0 || data.iron < 0 || data.gold < 0 || data.diamond < 0 || data.oil < 0 || data.ruby < 0 || data.sapphire < 0 || data.uranium < 0 || data.energyTenths < 0 || data.bestDepth < 0 ||
-                data.completedAdRuns < 0 || data.rewardedAdBlockedThrough < 0 ||
+                data.completedAdRuns < 0 || data.rewardedAdBlockedThrough < 0 || data.purchasedPackages < 0 ||
                 data.picks == null || data.picks.Count < 1 || data.picks.Count > GameSettings.MaximumPicks) return false;
             foreach (var p in data.picks)
                 if (p == null || !GameSettings.KnownPick(p.id) || p.upgrade < 0) return false;

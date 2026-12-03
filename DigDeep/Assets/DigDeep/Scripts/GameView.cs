@@ -17,7 +17,7 @@ namespace DigDeep
         Image pickImage, markerImage, readyButton, regroupButton, shopButton, inventoryButton, upgradeButton, resetButton;
         GameMenus menus;
         TutorialView tutorialView;
-        CouponView couponView;
+        public PurchaseView PurchaseUi { get; private set; }
         Text notice, boomText;
         BlastBurstGraphic boom;
         float boomTime = -10;
@@ -161,7 +161,7 @@ namespace DigDeep
             notice = Label(noticePanel.transform, "Mining notice", new Rect(6, 0, 398, 45), "", 16, Color.white, TextAnchor.MiddleCenter);
             noticePanel.gameObject.SetActive(false);
             tutorialView = gameObject.AddComponent<TutorialView>(); tutorialView.Initialize(game, root);
-            couponView = gameObject.AddComponent<CouponView>(); couponView.Initialize(game, root);
+            PurchaseUi = gameObject.AddComponent<PurchaseView>(); PurchaseUi.Initialize(game, root);
             adOverlay = Box(root, "Ad overlay", new Rect(0, 0, Width, Height), new Color32(18, 27, 41, 255)).rectTransform;
             adTitle = Label(adOverlay, "Ad type", new Rect(20, 316, 440, 48), "", 29, gold, TextAnchor.MiddleCenter);
             adCountdown = Label(adOverlay, "Ad countdown", new Rect(20, 370, 440, 85), "", 54, Color.white, TextAnchor.MiddleCenter);
@@ -187,6 +187,8 @@ namespace DigDeep
         void LateUpdate()
         {
             Layout();
+            PurchaseUi.Refresh();
+            if (game.Purchases.BlocksInput) return;
             if (RefreshAd()) return;
             var session = game.Session;
             float desired = Mathf.Max(0, Surface + (session.Position.y + .5f) * Pitch - 530);
@@ -271,6 +273,7 @@ namespace DigDeep
             bool ready = session.State == SessionState.Ready;
             overlay.gameObject.SetActive(session.State == SessionState.GameOver);
             rewardAdButton.gameObject.SetActive(game.CanWatchReward);
+            rewardAdButton.GetComponentInChildren<Text>().text = game.RewardButtonLabel;
             readyButton.gameObject.SetActive(ready); readyHint.gameObject.SetActive(ready && game.Tutorial.Prompt != TutorialPrompt.Dig);
             regroupButton.gameObject.SetActive(playing);
             shopButton.gameObject.SetActive(!playing); upgradeButton.gameObject.SetActive(!playing); inventoryButton.gameObject.SetActive(!playing);
@@ -285,7 +288,7 @@ namespace DigDeep
             foreach (var optional in optionalButtons.Values)
                 if (optional.Target != null) optional.Target.gameObject.SetActive(optional.Available());
             menus.Refresh();
-            couponView.Refresh();
+            PurchaseUi.Refresh();
             tutorialView.Refresh();
             UpdateParticles();
             UpdateFeedback();
@@ -410,6 +413,8 @@ namespace DigDeep
         public Rect CellBounds(Vector2Int cell) => new Rect(Left + cell.x * Pitch, Surface + cell.y * Pitch - scroll, Pitch, Pitch);
         public string ActionAt(Vector2 point)
         {
+            var purchaseAction = PurchaseUi.ActionAt(point);
+            if (purchaseAction != null) return purchaseAction;
             if (game.Ads != null && game.Ads.IsShowing)
                 return game.Ads.CanClose && ButtonBounds("ad-close").Contains(point) ? "ad-close" : "blocked";
             if (game.CanWatchReward && ButtonBounds("watch-reward").Contains(point)) return "watch-reward";

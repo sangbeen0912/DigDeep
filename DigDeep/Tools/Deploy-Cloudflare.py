@@ -6,7 +6,7 @@ user profile, never in this repository or in the browser's game files.
 import argparse, datetime, hashlib, json, os, pathlib, re, shutil, subprocess, sys
 
 PROJECT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = '4.170.0'
+VERSION = '4.168.0'
 
 def pnpm():
     configured = os.environ.get('DIGDEEP_PNPM')
@@ -17,8 +17,15 @@ def pnpm():
 
 def wrangler(args, cwd):
     env = dict(os.environ, WRANGLER_SEND_METRICS='false', CI='true', NO_COLOR='1')
-    # pnpm is a trusted, fixed executable. Arguments are separate, not shell text.
-    result = subprocess.run([pnpm(),'dlx','wrangler@'+VERSION,*args],cwd=cwd,env=env,text=True,encoding='utf-8',errors='replace',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    # Reuse our installed official CLI when its version matches the pinned version.
+    local = PROJECT/'Builds/CloudTools/node_modules/wrangler'
+    node = shutil.which('node')
+    package = local/'package.json'
+    if node and package.is_file() and json.loads(package.read_text(encoding='utf-8')).get('version') == VERSION:
+        command = [node, str(local/'bin/wrangler.js')]
+    else:
+        command = [pnpm(), 'dlx', 'wrangler@'+VERSION]
+    result = subprocess.run([*command,*args],cwd=cwd,env=env,text=True,encoding='utf-8',errors='replace',stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=540)
     output = re.sub(r'\x1b\[[0-9;]*m','',result.stdout)
     if result.returncode: raise RuntimeError('Cloudflare deployment failed. Existing live version remains available.\n'+output[-6500:])
     return output
@@ -31,13 +38,17 @@ def deploy(build):
     html = index.read_text(encoding='utf-8')
     html = re.sub(r'(Build/[^\x27\x22?\s]+)(?:\?release=[0-9]+)?', lambda m: m.group(1)+'?release='+cache_version, html)
     index.write_text(html,encoding='utf-8')
-    optional_stats = build/'firebase-config.json'
-    if not optional_stats.exists(): optional_stats.write_text('{}'+chr(10),encoding='utf-8')
+    firebase_config = build/'firebase-config.json'
+    configured = PROJECT/'Tools/Cloudflare/firebase-config.json'
+    if configured.is_file(): shutil.copyfile(configured, firebase_config)
+    if not firebase_config.is_file(): raise RuntimeError('Firebase public configuration is required for trial purchases. No deployment was performed.')
+    firebase = json.loads(firebase_config.read_text(encoding='utf-8-sig'))
+    if not firebase.get('apiKey') or not firebase.get('databaseURL'): raise RuntimeError('Firebase configuration is incomplete. No deployment was performed.')
     files = sorted(p for p in build.rglob('*') if p.is_file() and p.name not in {'release.json','_headers','wrangler.generated.json'})
     for p in files:
         if p.stat().st_size > 25*1024*1024: raise RuntimeError('Cloudflare asset exceeds 25 MiB. Build with Gzip + Decompression Fallback: '+p.name)
     release={'game':'DigDeep','built_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'repository':'https://github.com/sangbeen0912/DigDeep',
-             'content':'moredig-one-per-save-coupon-2026-12-02','assets':[{'path':str(p.relative_to(build)).replace('\\','/'),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
+             'content':'trial-purchases-five-plot-reward-regroup-results-2026-12-03','assets':[{'path':str(p.relative_to(build)).replace('\\','/'),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
     (build/'release.json').write_text(json.dumps(release,ensure_ascii=False,indent=2),encoding='utf-8')
     (build/'_headers').write_text('/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/release.json\n  Cache-Control: no-store\n/Build/*\n  Cache-Control: no-cache\n',encoding='utf-8')
     config={'name':'digdeep-game','account_id':'d1855e6cf036d2a12f1c4be8972b5e2f','compatibility_date':'2026-12-01','workers_dev':True,

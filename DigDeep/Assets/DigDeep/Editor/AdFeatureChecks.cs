@@ -26,6 +26,7 @@ namespace DigDeep.Editor
                 VerifyReward(settings, true);
                 VerifyReward(settings, false);
                 VerifyNoFill(settings);
+                VerifyOwnership(settings);
             }
             finally
             {
@@ -54,6 +55,7 @@ namespace DigDeep.Editor
             var game = root.GetComponent<GameManager>();
             game.settings = settings;
             MiningFeatureChecks.Tick(game, "Awake");
+            typeof(TestPurchases).GetProperty("Ready").SetValue(game.Purchases, true);
             game.Ads.networks = new[] { new DummyAdNetwork { name = "Verification", eCPM = 5, fillRate = 1 } };
             Prime(game.Ads, false);
             Prime(game.Ads, true);
@@ -84,9 +86,12 @@ namespace DigDeep.Editor
                 Check(game.Session.CompletedAdRuns == 1 && !game.Ads.IsShowing, "first run goes straight to ready");
                 game.Play();
                 game.Regroup();
-                Check(game.Session.CompletedAdRuns == 2 && game.Session.State == SessionState.Ready, "regroup counts exactly once");
+                Check(game.Session.CompletedAdRuns == 2 && game.Session.State == SessionState.GameOver, "regroup ends one run and retains its result");
+                game.Restart();
                 game.Play();
                 game.Regroup();
+                Check(!game.Ads.IsShowing && game.Session.State == SessionState.GameOver, "regroup offers reward before the next transition");
+                game.Restart();
                 Check(game.Ads.IsShowing && !game.Ads.IsRewarded && game.Session.CompletedAdRuns == 3, "third run shows the interstitial on regroup");
                 Check(Time.timeScale == 0 && AudioListener.pause, "ad pauses gameplay and sound");
                 Check(game.View.ActionAt(new Vector2(300, 140)) == "blocked", "game input is blocked behind ad");
@@ -108,7 +113,7 @@ namespace DigDeep.Editor
                 MineRun(game);
                 Check(game.CanWatchReward && game.Session.Coal == 3, "result offers the prepared rewarded ad");
                 game.HandleAction("watch-reward");
-                Check(game.Ads.IsRewarded && game.Session.RewardedAdBlockedThrough == 11, "reward starts an eight-run cooldown");
+                Check(game.Ads.IsRewarded && game.Session.RewardedAdBlockedThrough == 8, "reward starts a five-run cooldown");
                 if (complete) EndCountdown(game.Ads);
                 game.HandleAction("ad-close");
                 Check(game.Session.Coal == (complete ? 5 : 3), "only a completed ad adds the rounded mineral bonus");
@@ -121,15 +126,15 @@ namespace DigDeep.Editor
                 Check(!game.Session.GrantRunMineralBonus(), "a callback cannot pay again after the transition");
 
                 var saved = new ProgressStore().Load(settings);
-                Check(saved.completedAdRuns == 3 && saved.rewardedAdBlockedThrough == 11 && saved.coal == (complete ? 5 : 3), "progress, reward and cooldown survive saving");
+                Check(saved.completedAdRuns == 3 && saved.rewardedAdBlockedThrough == 8 && saved.coal == (complete ? 5 : 3), "progress, reward and cooldown survive saving");
                 game.Ads.noFill = true;
-                for (int i = 0; i < 7; i++) { game.Play(); game.Regroup(); }
+                for (int i = 0; i < 4; i++) { game.Play(); game.Regroup(); game.Restart(); }
                 MineRun(game);
                 PrimeAfterNoFill(game.Ads);
-                Check(!game.CanWatchReward, "eleventh run is the eighth blocked run");
+                Check(!game.CanWatchReward, "eighth run is the fifth blocked run");
                 game.Restart();
                 MineRun(game);
-                Check(game.CanWatchReward, "twelfth run can offer a reward again");
+                Check(game.CanWatchReward, "ninth run can offer a reward again");
             }
             finally { UnityEngine.Object.DestroyImmediate(game.gameObject); }
         }
@@ -154,6 +159,24 @@ namespace DigDeep.Editor
             Prime(ads, true);
             // Check the next offered reward without starting a separate interstitial in the test.
             typeof(DummyAds).GetField("interstitial", Private).SetValue(ads, null);
+        }
+
+        static void VerifyOwnership(GameSettings settings)
+        {
+            var game = Spawn(settings, 2);
+            try
+            {
+                game.Purchases.Wallet.noInterstitial = true;
+                MineRun(game);
+                Check(game.CanWatchReward, "interstitial removal preserves rewarded ads");
+                game.Restart();
+                Check(!game.Ads.IsShowing && game.Ads.Impressions == 0 && game.Session.State == SessionState.Ready, "owned interstitial removal suppresses a due ad");
+                game.Purchases.Wallet.rewardPass = true;
+                game.Ads.noFill = true;
+                MineRun(game);
+                Check(game.CanWatchReward && game.UsesRewardSkip, "paid reward pass is available even without an ad fill");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(game.gameObject); }
         }
 
         static void EndCountdown(DummyAds ads) => typeof(DummyAds).GetField("closesAt", Private).SetValue(ads, 0f);

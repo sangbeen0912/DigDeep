@@ -24,6 +24,8 @@ namespace DigDeep
         public int Selected { get; private set; }
         public int Money { get; private set; }
         public bool MoredigRedeemed { get; private set; }
+        string purchaseAccountId;
+        int purchasedPackages;
         public int Coal { get; private set; }
         public int Iron { get; private set; }
         public int Gold { get; private set; }
@@ -75,6 +77,8 @@ namespace DigDeep
             forgeProgress = (progress.forge ?? new Forge.ForgeProgress()).Copy();
             this.settings = settings; Money = Math.Max(0, progress.money);
             MoredigRedeemed = progress.moredigRedeemed;
+            purchaseAccountId = progress.purchaseAccountId ?? "";
+            purchasedPackages = progress.purchasedPackages;
             BestDepth = Math.Max(0, progress.bestDepth);
             CompletedAdRuns = progress.completedAdRuns;
             RewardedAdBlockedThrough = progress.rewardedAdBlockedThrough;
@@ -99,6 +103,8 @@ namespace DigDeep
         {
             var data = new ProgressData { forge = forgeProgress.Copy(), money = Money, coal = Coal, iron = Iron, gold = Gold, diamond = Diamond, oil = Oil, ruby = Ruby, sapphire = Sapphire, uranium = Uranium, energyTenths = EnergyTenths, bestDepth = BestDepth, tutorial = Tutorial.Copy() };
             data.moredigRedeemed = MoredigRedeemed;
+            data.purchaseAccountId = purchaseAccountId;
+            data.purchasedPackages = purchasedPackages;
             data.completedAdRuns = CompletedAdRuns;
             data.rewardedAdBlockedThrough = RewardedAdBlockedThrough;
             foreach (var entry in OreCatalog.All) if (discovered.Contains(entry.Kind)) data.discovered.Add(entry.Id);
@@ -154,6 +160,14 @@ namespace DigDeep
         public void Start() { if (State != SessionState.Ready) return; State = SessionState.Playing; Changed?.Invoke(); }
         public void Restart() { if (State == SessionState.GameOver) PrepareNewRun(); }
         public void Regroup() { if (State == SessionState.Playing) PrepareNewRun(); }
+        public void EndRun()
+        {
+            if (State != SessionState.Playing) return;
+            foreach (var pick in Picks) pick.Remaining = 0;
+            Target = null;
+            State = SessionState.GameOver;
+            Changed?.Invoke();
+        }
         void PrepareNewRun()
         {
             health.Clear(); ores = new OreSpawnManager(settings, UnityEngine.Random.Range(1, int.MaxValue));
@@ -286,7 +300,7 @@ namespace DigDeep
 
         public void StartRewardedAdCooldown()
         {
-            RewardedAdBlockedThrough = AddCapped(CompletedAdRuns, 8);
+            RewardedAdBlockedThrough = AddCapped(CompletedAdRuns, 5);
             GrowthChanged?.Invoke();
         }
 
@@ -303,6 +317,38 @@ namespace DigDeep
         }
 
         static int HalfRoundedUp(int count) => count / 2 + count % 2;
+
+        public bool RestorePurchasedPackages(string accountId, int total, Func<ProgressData, bool> persist)
+        {
+            if (State != SessionState.Ready || string.IsNullOrEmpty(accountId) || total < 0) return false;
+            int credited = purchaseAccountId == accountId ? purchasedPackages : 0;
+            if (total <= credited) return true;
+            long amount = total - credited;
+            var next = Growth();
+            if (next.money + 100000L * amount > int.MaxValue || next.coal + 500L * amount > int.MaxValue
+                || next.iron + 500L * amount > int.MaxValue || next.gold + 100L * amount > int.MaxValue
+                || next.diamond + 200L * amount > int.MaxValue || next.oil + 50L * amount > int.MaxValue
+                || next.energyTenths + 5000L * amount > int.MaxValue) return false;
+            next.money += (int)(100000 * amount);
+            next.coal += (int)(500 * amount);
+            next.iron += (int)(500 * amount);
+            next.gold += (int)(100 * amount);
+            next.diamond += (int)(200 * amount);
+            next.oil += (int)(50 * amount);
+            next.energyTenths += (int)(5000 * amount);
+            next.purchaseAccountId = accountId;
+            next.purchasedPackages = total;
+            foreach (var id in new[] { "Coal", "Iron", "Gold", "Diamond", "Oil" })
+                if (!next.discovered.Contains(id)) next.discovered.Add(id);
+            if (persist == null || !persist(next)) return false;
+            Money = next.money; Coal = next.coal; Iron = next.iron; Gold = next.gold;
+            Diamond = next.diamond; Oil = next.oil; EnergyTenths = next.energyTenths;
+            purchaseAccountId = accountId; purchasedPackages = total;
+            foreach (var id in next.discovered) discovered.Add(OreCatalog.FromId(id).Kind);
+            MoneyChanged?.Invoke(Money);
+            Changed?.Invoke();
+            return true;
+        }
 
         public bool GrantResources(int money, int coal, int iron, int gold, int diamond = 0, int oil = 0, int energyTenths = 0)
         {

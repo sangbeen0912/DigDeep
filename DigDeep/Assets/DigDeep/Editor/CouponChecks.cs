@@ -56,28 +56,8 @@ namespace DigDeep.Editor
                 Check(store.Reset(ProgressData.Initial(settings)), "full data reset");
                 var reset = new MiningSession(settings, store.Load(settings));
                 Check(!reset.MoredigRedeemed && reset.RedeemCoupon("moredig", store.Save) == CouponResult.Success, "new save can redeem again");
-                GameObject root = null;
-                try
-                {
-                    new ProgressStore().Reset(initial);
-                    root = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/DigDeep/Prefabs/DigDeepGame.prefab"));
-                    var game = root.GetComponent<GameManager>(); MiningFeatureChecks.Tick(game, "Awake");
-                    MiningFeatureChecks.Tick(game.View, "LateUpdate");
-                    var coupon = root.GetComponentInChildren<CouponView>();
-                    Check(!coupon.Available && !game.View.UiRoot.Find("Coupon entry").gameObject.activeSelf, "coupon hidden on ready screen");
-                    Check(game.RedeemCoupon("moredig") == CouponResult.Unavailable, "manager rejects ready-screen redemption");
-                    game.HandleAction("shop"); MiningFeatureChecks.Tick(game.View, "LateUpdate");
-                    Check(game.View.ActionAt(new Vector2(367, 320)) == "shop-coupon", "shop coupon tab hitbox");
-                    var point = game.View.ScreenPoint(new Vector2(367, 320)); game.Controls.Down(point); game.Controls.Up(point); MiningFeatureChecks.Tick(game.View, "LateUpdate");
-                    Check(game.ShopTab == ShopPage.Coupon && coupon.Available, "shared pointer opens coupon tab");
-                    Check(game.View.ActionAt(new Vector2(240, 455)) == "coupon-input" && game.View.ActionAt(new Vector2(240, 530)) == "coupon-redeem", "coupon input and redeem hitboxes in shop");
-                    coupon.Input.text = "moredig"; point = game.View.ScreenPoint(new Vector2(240, 530)); game.Controls.Down(point); game.Controls.Up(point); MiningFeatureChecks.Tick(game.View, "LateUpdate");
-                    Check(game.Session.MoredigRedeemed && game.Session.Money == 100007, "shop coupon pays once through pointer");
-
-                    game.HandleAction("shop-sell"); MiningFeatureChecks.Tick(game.View, "LateUpdate"); Check(!coupon.Available && !coupon.Input.gameObject.activeInHierarchy, "coupon hidden on sale tab");
-                    game.HandleAction("close"); MiningFeatureChecks.Tick(game.View, "LateUpdate"); Check(!coupon.Available, "coupon hidden when shop closes");
-                }
-                finally { if (root != null) UnityEngine.Object.DestroyImmediate(root); }
+                // The legacy coupon backend remains compatible; its UI is now covered by PurchaseChecks.
+                PurchaseChecks.Run();
                 Debug.Log("DIGDEEP_COUPON_CHECKS_PASSED " + count);
                 ForgeFrameworkChecks.Run(); ForgePrototypeChecks.Run(); RuleChecks.Run(); EquipmentChecks.Run(); ComputerBlockChecks.Run(); Line5FeatureChecks.Run(); AdFeatureChecks.Run();
                 Debug.Log("DIGDEEP_COUPON_AND_REGRESSION_PASSED");
