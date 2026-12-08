@@ -74,7 +74,7 @@ namespace DigDeep.Editor
             var store = new ProgressStore(); Check(store.StorageKey.EndsWith(".Verification"), "normal growth untouched"); store.Reset(data);
             FirebaseHttp.TestTransport = Transport; auth = FirebaseSession.Ensure(); cloud = CloudProgress.Instance;
             yield return auth.Login(); Check(auth.SignedIn && signups == 1, "one explicit anonymous signup"); string uid = auth.UserId;
-            yield return cloud.Load(settings); Check(cloud.Ready && server.payload == JsonUtility.ToJson(data), "full local growth migrates once");
+            yield return cloud.Load(settings); Check(cloud.Ready && server.payload == JsonUtility.ToJson(store.Load(settings)), "full local growth migrates once");
             Check(server.revision == 1 && writes == 1 && score == 41, "initial CAS and score saved");
             for (int i = 0; i < 10; i++) { data.money++; store.Save(data); }
             yield return Until(() => !cloud.Pending && writes >= 2); Check(writes == 2 && CloudData().money == 1244, "rapid changes coalesce without losing latest growth");
@@ -90,9 +90,10 @@ namespace DigDeep.Editor
             cloud.Disconnect(); yield return auth.Login(); yield return cloud.Load(settings); Check(cloud.HasConflict && !cloud.Ready, "pending conflict is detected after reload");
             var title = FindFirstObjectByType<TitleScreen>(); title.SampleIntro(2); title.ShowConflict(cloud.LocalChoice, cloud.RemoteChoice, _ => { }); Canvas.ForceUpdateCanvases();
             Check(Array.TrueForAll(title.Root.GetComponentsInChildren<Text>(), t => string.IsNullOrEmpty(t.text) || t.preferredHeight <= t.rectTransform.rect.height + 2), "conflict choice text fits");
-            yield return cloud.Resolve(false); Check(cloud.Ready && store.Load(settings).money == 42 && PlayerPrefs.GetString("DigDeep.CloudConflict.backup.v1.Verification").Contains("555"), "server choice restores growth and backs up unsent local record");
+            ReplaceServer(43); yield return cloud.Resolve(false); Check(cloud.Ready && store.Load(settings).money == 43 && PlayerPrefs.GetString("DigDeep.CloudConflict.backup.v1.Verification").Contains("555"), "server choice restores growth and backs up unsent local record");
             data = store.Load(settings); data.money = 777; store.Save(data); ReplaceServer(88); yield return Until(() => cloud.HasConflict);
-            cloud.Disconnect(); yield return auth.Login(); yield return cloud.Load(settings); yield return cloud.Resolve(true);
+            cloud.Disconnect(); yield return auth.Login(); yield return cloud.Load(settings); ReplaceServer(99); yield return cloud.Resolve(true);
+            Check(cloud.HasConflict && cloud.RemoteChoice.money == 99, "choice-time race refreshes the remote record and ETag"); yield return cloud.Resolve(true);
             Check(cloud.Ready && CloudData().money == 777 && !cloud.Pending, "explicit local choice uses a fresh revision");
             store.Reset(ProgressData.Initial(settings)); yield return Until(() => !cloud.Pending && score == 0);
             Check(CloudData().money == 0 && CloudData().bestDepth == 0 && score == 0, "intentional reset syncs growth and score");

@@ -30,17 +30,17 @@ namespace DigDeep
         FirebaseSession auth;
         CloudSaveMeta meta;
         CloudSaveRecord remote;
-        string metaKey, etag, latest;
+        string metaKey, etag, latest, storageKey;
         bool applying, scorePending;
         int generation, lastScore = -1;
-        float nextAttempt;
+        float nextAttempt, dirtySince, retryAfter;
         Coroutine pump;
         string Path => "players/" + auth.UserId + "/progress";
         public ProgressData LocalChoice { get { ProgressData.TryParse(latest, out var d); return d; } }
         public ProgressData RemoteChoice { get { ProgressData.TryParse(remote?.payload, out var d); return d; } }
         void Awake()
         {
-            Instance = this; auth = GetComponent<FirebaseSession>(); ProgressStore.Saved += Changed;
+            Instance = this; auth = GetComponent<FirebaseSession>(); storageKey = new ProgressStore().StorageKey; ProgressStore.Saved += Changed;
             pump = StartCoroutine(Pump());
         }
         void OnDestroy() { ProgressStore.Saved -= Changed; if (Instance == this) Instance = null; }
@@ -51,14 +51,16 @@ namespace DigDeep
         }
         void Changed(string source, ProgressData data, bool reset)
         {
-            if (source != new ProgressStore().StorageKey || applying || !Ready || !auth.SignedIn) return;
+            if (source != storageKey || applying || !Ready || !auth.SignedIn) return;
             string json = JsonUtility.ToJson(data); if (json == latest) return;
+            float now = Time.realtimeSinceStartup;
+            if (!meta.pending) dirtySince = now;
             latest = json; generation++; meta.pending = true; SaveMeta();
-            nextAttempt = Time.realtimeSinceStartup + (reset ? 0 : .9f);
+            nextAttempt = Mathf.Max(retryAfter, reset ? now : Mathf.Min(dirtySince + 2, now + .9f));
         }
         public IEnumerator Load(GameSettings settings)
         {
-            Ready = HasConflict = false; Error = ""; lastScore = -1; scorePending = true;
+            Ready = HasConflict = false; Error = ""; lastScore = -1; scorePending = true; retryAfter = 0; dirtySince = Time.realtimeSinceStartup;
             metaKey = "DigDeep.CloudProgress.v1." + new Uri(auth.DatabaseUrl).Host + FirebaseSession.LocalSuffix;
             try { meta = JsonUtility.FromJson<CloudSaveMeta>(PlayerPrefs.GetString(metaKey, "")); } catch { meta = null; }
             meta ??= new CloudSaveMeta();
@@ -102,6 +104,10 @@ namespace DigDeep
             if (useLocal) { meta.pending = true; SaveMeta(); yield return WriteOnce(); if (Pending) yield break; }
             else
             {
+                var fresh = new FirebaseReply(); yield return auth.Request(Path, "GET", null, fresh, true);
+                var current = fresh.Ok ? CloudSaveRecord.Parse(fresh.Body) : null;
+                if (current == null || string.IsNullOrEmpty(fresh.Etag)) { Error = "최신 서버 기록을 확인하지 못했어요. 다시 접속해 주세요."; yield break; }
+                remote = current; etag = fresh.Etag; meta.revision = current.revision;
                 try { PlayerPrefs.SetString("DigDeep.CloudConflict.backup.v1" + FirebaseSession.LocalSuffix, latest); PlayerPrefs.Save(); }
                 catch { Error = "이 기기 기록의 백업을 보존하지 못했어요."; yield break; }
                 if (!Import(remote.payload)) yield break; SaveMeta();
@@ -136,7 +142,8 @@ namespace DigDeep
                 var accepted = current.Ok ? CloudSaveRecord.Parse(current.Body) : null;
                 if (accepted != null && accepted.operation == record.operation && accepted.payload == snapshot)
                 { reply.Ok = true; reply.Etag = current.Etag; }
-                else if (reply.Code == 412) { HasConflict = true; Error = "다른 창에서 기록이 변경됐어요. 타이틀에서 다시 접속해 주세요."; }
+                else if (reply.Code == 412 && accepted != null && !string.IsNullOrEmpty(current.Etag))
+                { remote = accepted; etag = current.Etag; HasConflict = true; Error = "다른 창에서 기록이 변경됐어요. 타이틀에서 다시 접속해 주세요."; }
             }
             if (reply.Ok)
             {
@@ -150,9 +157,9 @@ namespace DigDeep
                     else etag = fresh.Etag;
                 }
                 scorePending |= lastScore != record.bestDepth; SaveMeta(); if (!HasConflict) Error = "";
-                nextAttempt = Time.realtimeSinceStartup + .9f;
+                dirtySince = Time.realtimeSinceStartup; retryAfter = 0; nextAttempt = dirtySince + .9f;
             }
-            else { if (!HasConflict) Error = "서버 전송을 기다리고 있어요. 이 기기 기록은 보존됩니다."; nextAttempt = Time.realtimeSinceStartup + 5; }
+            else { if (!HasConflict) Error = "서버 전송을 기다리고 있어요. 이 기기 기록은 보존됩니다."; retryAfter = Time.realtimeSinceStartup + 5; nextAttempt = retryAfter; }
             Saving = false;
         }
         [Serializable] sealed class Score { public string name; public int score; }

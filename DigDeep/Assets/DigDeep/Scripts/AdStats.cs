@@ -40,6 +40,6 @@ namespace DigDeep
                 yield return new WaitForSecondsRealtime(3);
             }
         }
-        public void RefreshLogin() { if (FirebaseSession.Instance != null) StartCoroutine(FirebaseSession.Instance.RefreshAccess()); }
+        public void RefreshLogin() { if (FirebaseSession.Instance != null) FirebaseSession.Instance.StartCoroutine(FirebaseSession.Instance.RefreshAccess()); }
     }
 }
