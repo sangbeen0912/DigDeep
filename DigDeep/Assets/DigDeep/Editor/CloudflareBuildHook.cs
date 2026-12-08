@@ -30,6 +30,11 @@ namespace DigDeep.Editor
             if(report.summary.platform!=BuildTarget.WebGL)return;
             RestoreSettings();
             if(report.summary.result!=BuildResult.Succeeded&&report.summary.totalErrors>0)return;
+            if(Environment.GetEnvironmentVariable("DIGDEEP_BUILD_ONLY")=="1")
+            {
+                UnityEngine.Debug.Log("DIGDEEP_WEB_BUILD_ONLY: automatic deployment explicitly disabled for this build.");
+                return;
+            }
             string project=Directory.GetParent(Application.dataPath).FullName;
             string output=Path.GetFullPath(report.summary.outputPath);
             string python=Environment.GetEnvironmentVariable("DIGDEEP_PYTHON");

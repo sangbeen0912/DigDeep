@@ -31,9 +31,8 @@ namespace DigDeep.Forge
         Text totemStatus;
         readonly Text[] chanceValues=new Text[4];
         Text walletMoney,walletEnergy,level,status,enhanceCaption,confirmTitle,confirmHint,confirmYes,enemyHp,resultTitle,detailTitle,detailReward,detailClaim;
-        Image hpFill,detailImage,resultReturn,confirmIcon,swordGlow;
-        RectTransform swordVisual;
-        float enhancementStarted;bool enhancementAnimating;Color enhancementTint;
+        Image hpFill,detailImage,resultReturn,confirmIcon;
+        ForgeEnhancementFx enhancementFx;
         readonly Text[] slotCaptions=new Text[2];
         readonly Image[] slotIcons=new Image[2];
         string selectedItem,selectedMonster,pressedAction;
@@ -87,13 +86,6 @@ namespace DigDeep.Forge
                     resultReturn.gameObject.SetActive(true);attackVisualFinished=true;stylesDirty=true;
                 }
             }
-            if(enhancementAnimating)
-            {
-                float t=Mathf.Clamp01((Time.unscaledTime-enhancementStarted)/.7f),pulse=Mathf.Sin(t*Mathf.PI);
-                if(swordVisual!=null){swordVisual.localScale=Vector3.one*(1+pulse*.07f);swordVisual.localRotation=Quaternion.Euler(0,0,Mathf.Sin(t*Mathf.PI*4)*pulse*2);}
-                if(swordGlow!=null){var tint=enhancementTint;tint.a=pulse*.7f;swordGlow.color=tint;}
-                if(t>=1)enhancementAnimating=false;
-            }
             if(!stylesDirty)return;stylesDirty=false;
             foreach(var a in actions)
             {
@@ -123,15 +115,12 @@ namespace DigDeep.Forge
                 chanceValues[i]=Label(chanceCard.transform,"Chance value "+i,new Rect(4,26,96,34),"",22,chanceColors[i],TextAnchor.MiddleCenter);chanceValues[i].fontStyle=FontStyle.Bold;
             }
             totemStatus=Label(Root,"Permanent totems",new Rect(20,163,440,22),"",13,gold,TextAnchor.MiddleCenter);
+            Graphic sword;
             if(ironSword!=null)
             {
-                swordGlow=Picture(Root,"Enhancement glow",new Rect(186,312,108,230),ironSword,Color.clear);
-                var sword=Box(Root,"Iron sword",new Rect(191,317,98,220),Color.white,ironSword);swordVisual=sword.rectTransform;
-                // Preserve-aspect fitting uses the pivot to align the visible sprite within its box.
-                sword.rectTransform.pivot=new Vector2(.5f,.5f);sword.rectTransform.anchoredPosition=new Vector2(240,-427);
-                sword.preserveAspect=true;
+                sword=Picture(Root,"Iron sword",new Rect(191,317,98,220),ironSword,Color.white);
             }
-            else Glyph(Root,"Iron sword",new Rect(161,312,158,230),ForgeGlyphKind.Sword);
+            else sword=Glyph(Root,"Iron sword",new Rect(161,312,158,230),ForgeGlyphKind.Sword);
             Frame(Root,"Sword nameplate",new Rect(140,540,200,36));
             level=Label(Root,"Sword level",new Rect(90,540,300,36),"철검 +0",22,Color.white,TextAnchor.MiddleCenter);
             for(int i=0;i<2;i++)
@@ -143,6 +132,8 @@ namespace DigDeep.Forge
             Button(Root,"items",new Rect(20,625,120,56),"아이템");Button(Root,"hunt",new Rect(340,625,120,56),"사냥하기");
             status=Label(Root,"Enhancement status",new Rect(45,685,390,45),"",16,new Color32(163,181,188,255),TextAnchor.MiddleCenter);
             enhanceCaption=Button(Root,"enhance",new Rect(115,738,250,66),"강화하기",()=>Session.CanEnhance&&!Busy).GetComponentInChildren<Text>();
+            enhancementFx=Node(Root,"Enhancement effects",new Rect(0,0,480,854)).gameObject.AddComponent<ForgeEnhancementFx>();
+            enhancementFx.Initialize(sword,font);
         }
         void BuildMap()
         {
@@ -316,7 +307,9 @@ namespace DigDeep.Forge
             if(id=="claim"){Session.Claim(selectedMonster);Refresh();return;}
             if(id=="enhance"&&Session.Enhance(out var result))
             {
-                enhancementStarted=Time.unscaledTime;enhancementAnimating=true;enhancementTint=result.outcome==EnhancementOutcome.Success?gold:result.outcome==EnhancementOutcome.Destroy?new Color32(240,74,58,255):result.outcome==EnhancementOutcome.Damage?new Color32(239,144,69,255):new Color32(128,184,206,255);busyUntil=enhancementStarted+.7f;Refresh();status.text=result.protectedResult?"스크롤이 검을 지켰어요. 강화 유지!":result.outcome==EnhancementOutcome.Success?"강화 성공!":result.outcome==EnhancementOutcome.Damage?"손상 · 강화 단계가 1 내려갔어요.":result.outcome==EnhancementOutcome.Destroy?"파괴 · 0강 철검으로 다시 시작해요.":"강화 단계 유지";return;
+                busyUntil=Time.unscaledTime+ForgeEnhancementFx.Duration;Refresh();
+                enhancementFx.Play(result);
+                status.text=result.protectedResult?"스크롤이 검을 지켰어요. 강화 유지!":result.outcome==EnhancementOutcome.Success?"강화 성공!":result.outcome==EnhancementOutcome.Damage?"손상 · 강화 단계가 1 내려갔어요.":result.outcome==EnhancementOutcome.Destroy?"파괴 · 0강 철검으로 다시 시작해요.":"강화 실패 · 단계 유지";return;
             }
             if(id=="attack"&&attackResult==null&&Session.Attack(out var hit))
             {attackResult=hit;attackVisualFinished=false;lastDisplayedHealth=-1;maximumHealth=hit.monster.health.ToString("0.##");attackStarted=Time.unscaledTime;busyUntil=attackStarted+1.1f;resultTitle.text="";return;}
