@@ -146,7 +146,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7318276022815254bb3e562e6edd3fc7, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::DigDeep.Forge.ForgeScreen
   page: 3
   miningSettings: {fileID: 11400000, guid: c664371bc865e6d43b1b5a489ccaaac3, type: 2}
@@ -158,10 +158,10 @@ MonoBehaviour:
   mapBackground: {fileID: 0}
   battleBackground: {fileID: 0}
   ironSword: {fileID: 0}
-  frameSkin: {fileID: 1717887500, guid: 98aa3f474f160be4baed1970467eb207, type: 3}
-  primarySkin: {fileID: -1167554472, guid: d28e0fdaf3d9f5949b83704e0df0025f, type: 3}
-  shopSkin: {fileID: -1967246598, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}
-  inventorySkin: {fileID: 1914455680, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}
+  frameSkin: {fileID: 0}
+  primarySkin: {fileID: 0}
+  shopSkin: {fileID: 0}
+  inventorySkin: {fileID: 0}
 --- !u!4 &1645935935
 Transform:
   m_ObjectHideFlags: 0
@@ -206,7 +206,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2

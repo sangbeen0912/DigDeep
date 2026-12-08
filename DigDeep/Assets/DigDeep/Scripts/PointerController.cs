@@ -52,6 +52,7 @@ namespace DigDeep
             menuScrolling = false;
             menuScrollCandidate = game.View.BeginMenuScroll(origin);
             action = game.View.ActionAt(origin);
+            game.View.SetPressed(action);
             bombGesture = action == null && game.Session.IsDynamite;
             pickCandidate = !bombGesture && action == null && game.Session.CanMine && game.View.PickContains(origin);
             if (action == null && !game.Tutorial.AllowsFieldStart(pickCandidate)) { action = "blocked"; pickCandidate = false; }
@@ -91,6 +92,7 @@ namespace DigDeep
 
         public void Up(Vector2 screen)
         {
+            game.View.SetPressed(null);
             if (!active) return;
             last = game.View.Local(screen);
             if (!canceled && !menuScrolling)
@@ -110,6 +112,6 @@ namespace DigDeep
         }
 
         public void Cancel()
-        { active = false; touch = null; action = null; dragging = held = menuScrolling = menuScrollCandidate = false; game.StopMining(); game.View.EndDrag(); }
+        { game.View.SetPressed(null); active = false; touch = null; action = null; dragging = held = menuScrolling = menuScrollCandidate = false; game.StopMining(); game.View.EndDrag(); }
     }
 }

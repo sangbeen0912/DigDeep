@@ -31,6 +31,8 @@ namespace DigDeep
         readonly Reward[] rewards = new Reward[10];
         int nextReward;
         Text readyHint;
+        Image readyBrand;
+        JournalImage pressedSurface;
         Text money, status, depth, title, detail, mainLabel;
         Image[] cards = new Image[4], bars = new Image[4];
         Image[] icons = new Image[4];
@@ -49,7 +51,7 @@ namespace DigDeep
         Vector2 dragPoint;
         float scroll, impactTime = -10;
         Vector2Int impactCell;
-        Color dark = new Color32(19, 27, 34, 255), gold = new Color32(239, 189, 88, 255);
+        Color dark = JournalUi.Steel, gold = JournalUi.Amber;
         sealed class Tile { public RectTransform Rect; public Image Image; public Image[] Cracks; public Image Health; }
         sealed class Chip { public RectTransform Rect; public Image Image; public Vector2 Velocity, Start; public Color Tint; public float Born; }
 
@@ -123,19 +125,19 @@ namespace DigDeep
             {
                 Rect rect = new Rect(20 + i * 54, 15, 49, 77);
                 cards[i] = Box(root, "Pickaxe slot " + i, rect, dark);
-                Box(cards[i].transform, "Slot inset", new Rect(3, 3, 43, 71), new Color32(35, 45, 52, 255));
+                // Paper slots keep the tool silhouette unobscured.
                 icons[i] = Box(cards[i].transform, "Pickaxe", new Rect(5, 5, 39, 39), Color.white, i == 0 ? game.wood : game.iron);
                 TiltPickIcon(icons[i]);
                 Box(cards[i].transform, "Durability track", new Rect(5, 46, 39, 5), new Color32(8, 16, 21, 255));
-                bars[i] = Box(cards[i].transform, "Durability fill", new Rect(5, 46, 39, 5), new Color32(125, 210, 171, 255));
-                durability[i] = Label(cards[i].transform, "Durability", new Rect(0, 55, 49, 15), "", 10, Color.white, TextAnchor.MiddleCenter);
+                bars[i] = Box(cards[i].transform, "Durability fill", new Rect(5, 46, 39, 5), JournalUi.Teal);
+                durability[i] = Label(cards[i].transform, "Durability", new Rect(0, 55, 49, 17), "", 11, JournalUi.Ink, TextAnchor.MiddleCenter);
                 actions["pick" + i] = rect;
             }
             Label(root, "Wallet caption", new Rect(295, 22, 160, 17), "보유 금액", 12, new Color32(151, 167, 175, 255), TextAnchor.MiddleRight);
             money = Label(root, "Wallet", new Rect(255, 42, 200, 32), "0 G", 25, gold, TextAnchor.MiddleRight);
-            depth = Label(root, "Depth", new Rect(285, 80, 169, 31), "", 10, new Color32(151, 167, 175, 255), TextAnchor.MiddleRight);
+            depth = Label(root, "Depth", new Rect(260, 78, 195, 34), "", 12, new Color32(151, 167, 175, 255), TextAnchor.MiddleRight);
             Box(root, "Footer", new Rect(0, Height - 42, Width, 42), dark);
-            status = Label(root, "Instructions", new Rect(15, Height - 39, 325, 34), "", 10, new Color32(180, 203, 210, 255), TextAnchor.MiddleLeft);
+            status = Label(root, "Instructions", new Rect(15, Height - 39, 325, 34), "", 12, new Color32(180, 203, 210, 255), TextAnchor.MiddleLeft);
             regroupButton = Button(root, "재정비", new Rect(20, 118, 208, 50), new Color32(47, 69, 76, 255), Color.white);
             shopButton = SkinnedButton("shop", "상점", GameUILayout.Shop, game.shopSkin);
             inventoryButton = SkinnedButton("inventory", "인벤", GameUILayout.Inventory, game.inventorySkin);
@@ -143,13 +145,18 @@ namespace DigDeep
             resetButton = Button(root, "데이터 초기화", new Rect(354, 814, 112, 34), new Color32(62, 39, 42, 255), new Color32(241, 163, 151, 255), 11);
             readyButton = SkinnedButton("play", "Dig!!", GameUILayout.Dig, game.digSkin, true);
             buttons["regroup"] = regroupButton; buttons["reset"] = resetButton;
+            Label(root, "Journal mark", new Rect(20, 96, 185, 18), "광부의 기록", 13, new Color32(201, 189, 159, 255), TextAnchor.MiddleLeft);
+            JournalUi.Icon(root, "coin", new Rect(260, 48, 20, 20), gold);
+            readyBrand = JournalUi.Surface(RectNode(root, "Ready brand", new Rect(106, 425, 268, 76)), JournalKind.Steel, Color.white);
+            Label(readyBrand.transform, "Brand title", new Rect(10, 3, 248, 45), "DIGDEEP", 36, gold, TextAnchor.MiddleCenter);
+            Label(readyBrand.transform, "Brand note", new Rect(10, 48, 248, 20), "더 깊이, 더 단단하게", 14, JournalUi.Light, TextAnchor.MiddleCenter);
             readyHint = Label(root, "Start hint", new Rect(70, 607, 340, 25), "Dig!!를 눌러 채굴 시작", 14, Color.white, TextAnchor.MiddleCenter);
             overlay = RectNode(root, "Session panel", new Rect(40, 345, 400, 280));
             Box(overlay, "Panel shadow", new Rect(5, 7, 400, 280), new Color(0, 0, 0, .35f));
             Box(overlay, "Panel", new Rect(0, 0, 400, 280), new Color32(20, 34, 41, 249));
             Box(overlay, "Accent", new Rect(0, 0, 400, 3), gold);
             title = Label(overlay, "Title", new Rect(20, 24, 360, 47), "DIG DEEP", 34, gold, TextAnchor.MiddleCenter);
-            detail = Label(overlay, "Description", new Rect(25, 75, 350, 82), "", 22, Color.white, TextAnchor.MiddleCenter);
+            detail = Label(overlay, "Description", new Rect(25, 75, 350, 82), "", 32, JournalUi.Ink, TextAnchor.MiddleCenter);
             var button = Box(overlay, "Play or restart", new Rect(45, 159, 310, 57), gold);
             buttons["restart"] = button;
             mainLabel = Label(button.transform, "Label", new Rect(0, 0, 310, 57), "다시 준비", 24, dark, TextAnchor.MiddleCenter);
@@ -264,8 +271,8 @@ namespace DigDeep
                 cards[i].color = i == session.Selected ? gold : new Color32(59, 73, 81, 255);
                 bars[i].rectTransform.sizeDelta = new Vector2(39f * pick.Remaining / pick.Maximum, 5);
                 if (shownRemaining[i] != pick.Remaining || shownMaximum[i] != pick.Maximum)
-                { durability[i].text = pick.Remaining == 0 ? "소진" : pick.Remaining + " / " + pick.Maximum; shownRemaining[i] = pick.Remaining; shownMaximum[i] = pick.Maximum; }
-                durability[i].color = pick.Remaining == 0 ? new Color32(224, 124, 109, 255) : Color.white;
+                { durability[i].text = pick.Remaining == 0 ? "소진" : pick.Remaining + "/" + pick.Maximum; shownRemaining[i] = pick.Remaining; shownMaximum[i] = pick.Maximum; }
+                durability[i].color = pick.Remaining == 0 ? JournalUi.Danger : JournalUi.Ink;
             }
             if (shownMoney != session.Money) { shownMoney = session.Money; money.text = shownMoney.ToString("N0") + "원"; }
             if (shownDepth != session.Deepest || shownBest != session.BestDepth) { shownDepth = session.Deepest; shownBest = session.BestDepth; depth.text = "이번 판 " + shownDepth + "M\n최고 기록 " + shownBest + "M"; }
@@ -274,6 +281,7 @@ namespace DigDeep
             overlay.gameObject.SetActive(session.State == SessionState.GameOver);
             rewardAdButton.gameObject.SetActive(game.CanWatchReward);
             rewardAdButton.GetComponentInChildren<Text>().text = game.RewardButtonLabel;
+            readyBrand.gameObject.SetActive(ready && game.Modal == GameModal.None);
             readyButton.gameObject.SetActive(ready); readyHint.gameObject.SetActive(ready && game.Tutorial.Prompt != TutorialPrompt.Dig);
             regroupButton.gameObject.SetActive(playing);
             shopButton.gameObject.SetActive(!playing); upgradeButton.gameObject.SetActive(!playing); inventoryButton.gameObject.SetActive(!playing);
@@ -510,35 +518,46 @@ namespace DigDeep
         }
         static Image Box(Transform parent, string name, Rect rect, Color color, Sprite sprite = null)
         {
-            var image = RectNode(parent, name, rect).gameObject.AddComponent<Image>();
-            image.color = color; image.sprite = sprite; image.raycastTarget = false; return image;
+            var node = RectNode(parent, name, rect);
+            if (sprite == null)
+            {
+                if (name == "HUD" || name == "Footer" || name == "Mining notice panel" || name == "Ad overlay") return JournalUi.Surface(node, JournalKind.Steel, color);
+                if (name.StartsWith("Pickaxe slot")) return JournalUi.Surface(node, JournalKind.Slot, color);
+                if (name == "Panel" && parent.name == "Session panel") return JournalUi.Surface(node, JournalKind.Book, color);
+                if (name == "Play or restart") return JournalUi.Surface(node, JournalKind.Primary, color);
+            }
+            return JournalUi.Picture(node, color, sprite);
         }
         Image SkinnedButton(string id, string caption, Rect rect, Sprite sprite, bool primary = false)
         {
-            var button = Box(root, caption, rect, sprite != null ? Color.white : primary ? gold : new Color32(47, 69, 76, 255), sprite);
-            if (sprite != null)
-            {
-                button.type = Image.Type.Sliced;
-                // Unity also scales sprite PPU when limiting texture resolution.
-                // Keep the fixed borders and icons at their intended on-screen size.
-                button.pixelsPerUnitMultiplier = sprite.rect.height / rect.height * 100f / sprite.pixelsPerUnit;
-            }
-            float inset = sprite != null ? (primary ? 54 : 37) : 0;
-            var text = Label(button.transform, "Label", new Rect(inset, 0, rect.width - inset - (sprite != null ? 5 : 0), rect.height), caption, primary ? 30 : 16, primary ? dark : Color.white, TextAnchor.MiddleCenter);
-            text.fontStyle = FontStyle.Bold;
-            if (primary && sprite != null) TiltPickIcon(Box(button.transform, "Dig pickaxe", new Rect(14, 12, 40, 40), Color.white, game.wood));
+            var button = JournalUi.Surface(RectNode(root, caption, rect), primary ? JournalKind.Primary : JournalKind.Button, primary ? gold : Color.white);
+            if (primary) JournalUi.Icon(button.transform, "pick", new Rect(17, 15, 32, 32), JournalUi.Ink);
+            else JournalUi.Icon(button.transform, id, new Rect((rect.width - 20) * .5f, 6, 20, 20), JournalUi.Light);
+            var text = Label(button.transform, "Label", primary ? new Rect(55, 0, rect.width - 65, rect.height - 3) : new Rect(3, 26, rect.width - 6, 22), caption, primary ? 31 : 17, primary ? JournalUi.Ink : JournalUi.Light, TextAnchor.MiddleCenter);
+            text.font = JournalUi.Heading(font); text.fontStyle = FontStyle.Normal;
             buttons[id] = button; return button;
+        }
+        public void SetPressed(string action)
+        {
+            if (pressedSurface != null) pressedSurface.Pressed = false;
+            Image target = null;
+            if (action != null && !buttons.TryGetValue(action, out target))
+            {
+                target = menus.ActionSurface(action);
+                if (target == null && optionalButtons.TryGetValue(action, out var optional) && optional.Target != null) target = optional.Target.GetComponent<Image>();
+            }
+            pressedSurface = target as JournalImage; if (pressedSurface != null) pressedSurface.Pressed = true;
         }
         Image Button(Transform parent, string caption, Rect rect, Color color, Color textColor, int size = 16)
         {
-            var button = Box(parent, caption, rect, color);
-            Label(button.transform, "Label", new Rect(0, 0, rect.width, rect.height), caption, size, textColor, TextAnchor.MiddleCenter);
+            var button = JournalUi.Surface(RectNode(parent, caption, rect), caption.Contains("초기화") ? JournalKind.Primary : JournalKind.Button, caption.Contains("초기화") ? JournalUi.Danger : Color.white);
+            var label = Label(button.transform, "Label", new Rect(6, 0, rect.width - 12, rect.height - 3), caption, size, JournalUi.Light, TextAnchor.MiddleCenter); label.font = JournalUi.Heading(font);
             return button;
         }
         Text Label(Transform parent, string name, Rect rect, string value, int size, Color color, TextAnchor alignment)
         {
             var text = RectNode(parent, name, rect).gameObject.AddComponent<Text>();
-            text.font = font; text.fontSize = size; text.color = color; text.text = value; text.alignment = alignment;
+            text.font = size >= 22 ? JournalUi.Heading(font) : font; text.fontSize = size; text.color = parent == overlay ? JournalUi.PaperText(color) : color; text.text = value; text.alignment = alignment;
             text.fontStyle = size >= 16 ? FontStyle.Bold : FontStyle.Normal;
             text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Overflow;
             text.raycastTarget = false; return text;

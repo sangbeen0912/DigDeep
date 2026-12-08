@@ -187,7 +187,7 @@ namespace DigDeep.Editor
                 g.HandleAction("close");g.HandleAction("upgrade");g.HandleAction("refinery-convert");Refresh(g);
                 var list=g.View.UiRoot.Find("Trading and confirmation/Refinery content/Mineral conversion/Convertible mineral list/Scrollable content");
                 Check(list.Find("Uranium")!=null && list.Find("Ruby")==null && list.Find("Sapphire")==null,"conversion list is data driven and excludes nonconvertible gems");
-                var label=list.Find("Uranium/Ore information").GetComponent<Text>();Check(label.text.Contains("10.0"),"uranium energy value readable");
+                var label=list.Find("Uranium/Ore detail").GetComponent<Text>();Check(label.text.Contains("10.0"),"uranium energy value readable");
                 g.View.MenuWheel(new Vector2(240,500),-1000); Refresh(g);
                 var point=g.View.ScreenPoint(new Vector2(240,527));g.Controls.Down(point);g.Controls.Up(point);Refresh(g);
                 Check(g.ConversionKind==Mineral.Uranium,"production uranium row reachable through shared scrolling input");

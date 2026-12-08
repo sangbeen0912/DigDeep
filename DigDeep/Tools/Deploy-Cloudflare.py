@@ -48,7 +48,7 @@ def deploy(build):
     for p in files:
         if p.stat().st_size > 25*1024*1024: raise RuntimeError('Cloudflare asset exceeds 25 MiB. Build with Gzip + Decompression Fallback: '+p.name)
     release={'game':'DigDeep','built_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'repository':'https://github.com/sangbeen0912/DigDeep',
-             'content':'sword-enhancement-effects-2026-12-08','assets':[{'path':str(p.relative_to(build)).replace('\\','/'),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
+             'content':'journal-ui-overhaul-2026-12-08','assets':[{'path':str(p.relative_to(build)).replace('\\','/'),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in files]}
     (build/'release.json').write_text(json.dumps(release,ensure_ascii=False,indent=2),encoding='utf-8')
     (build/'_headers').write_text('/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/release.json\n  Cache-Control: no-store\n/Build/*\n  Cache-Control: no-cache\n',encoding='utf-8')
     config={'name':'digdeep-game','account_id':'d1855e6cf036d2a12f1c4be8972b5e2f','compatibility_date':'2026-12-01','workers_dev':True,

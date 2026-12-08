@@ -9,7 +9,7 @@ namespace DigDeep
     {
         GameManager game; RectTransform layer;
         int displayedRevision = -1; GameModal displayedModal; MiningSession displayedSession;
-        Text title, body, wallet, buyLabel, saleInfo, quantity, confirmLabel;
+        Text title, body, wallet, buyLabel, saleInfo, quantity, confirmLabel, ownership;
         Image buyButton, saleButton, confirmButton;
         RectTransform shop, purchase, sale, saleFooter, inventory, upgrades, confirmation;
         Image[] pickCards = new Image[4], pickIcons = new Image[4];
@@ -25,18 +25,21 @@ namespace DigDeep
         sealed class RequirementRow { public Image Background, Icon; public Text Name, Needed, Owned; }
         readonly RequirementRow[] requirementRows = new RequirementRow[4];
         Text saleEmpty, inventoryEmpty;
-        sealed class OreRow { public OreEntry Entry; public Image Card; public Text Label; }
+        sealed class OreRow { public OreEntry Entry; public Image Card; public Text Label, Amount, Meta; }
         sealed class OreList
         {
             public Rect Area; public RectTransform Content; public OreRow[] Rows;
             public readonly List<OreRow> Visible = new List<OreRow>();
             public float Offset, RowHeight, Maximum;
+            public int Columns = 1;
         }
         OreList saleList, inventoryList, conversionList, scrolling;
         Mineral shownConversion = Mineral.Stone;
         float scrollOrigin;
         readonly Dictionary<string, Rect> actions = new Dictionary<string, Rect>();
-        Color dark = new Color32(20, 30, 38, 255), gold = new Color32(239, 189, 88, 255), muted = new Color32(48, 62, 72, 255);
+        Color dark = JournalUi.Ink, gold = JournalUi.Amber, muted = JournalUi.PaperShade;
+        readonly Dictionary<string, Image> surfaces = new Dictionary<string, Image>();
+        public Image ActionSurface(string id) => id != null && surfaces.TryGetValue(id, out var image) ? image : null;
         Font font;
         public void Initialize(GameManager owner, RectTransform parent)
         {
@@ -44,24 +47,25 @@ namespace DigDeep
             layer = Node(parent, "Trading and confirmation", new Rect(0, 0, 480, 854));
             Box(layer, "Backdrop", new Rect(0, 0, 480, 854), new Color(0, 0, 0, .78f));
             Box(layer, "Panel", new Rect(25, 202, 430, 530), dark);
-            Box(layer, "Accent", new Rect(25, 202, 430, 3), gold);
-            title = Label(layer, "Title", new Rect(45, 218, 390, 42), "", 27, gold);
-            wallet = Label(layer, "Wallet", new Rect(45, 260, 390, 26), "", 15, Color.white);
+            Label(layer, "Journal chapter", new Rect(65, 207, 350, 16), "광부의 장부", 12, JournalUi.MutedInk);
+            title = Label(layer, "Title", new Rect(65, 225, 350, 35), "", 27, gold);
+            wallet = Label(layer, "Wallet", new Rect(65, 265, 350, 25), "", 15, Color.white);
             shop = Node(layer, "Shop content", new Rect(0, 0, 480, 854));
             buyTab = Action(shop, "shop-buy", new Rect(55, 298, 116, 44), "구매", muted, Color.white);
             sellTab = Action(shop, "shop-sell", new Rect(182, 298, 116, 44), "판매", muted, Color.white);
             couponTab = Action(shop, "shop-coupon", new Rect(309, 298, 116, 44), "패키지", muted, Color.white);
             purchase = Node(shop, "Purchase page", new Rect(0, 0, 480, 854));
-            GameView.TiltPickIcon(Box(purchase, "Wood pickaxe", new Rect(201, 365, 78, 78), Color.white, game.wood));
+            Label(purchase, "Purchase item title", new Rect(55, 344, 370, 30), "나무 곡괭이", 20, dark);
+            GameView.TiltPickIcon(Box(purchase, "Wood pickaxe", new Rect(187, 376, 106, 90), Color.white, game.wood));
             buyButton = Action(purchase, "buy", new Rect(55, 470, 370, 55), "", gold, dark);
             buyLabel = buyButton.GetComponentInChildren<Text>();
-            Label(purchase, "Ownership", new Rect(55, 544, 370, 52), "추가 구매는 나무 곡괭이\n최대 4개까지 보유할 수 있어요", 15, Color.white);
+            ownership = Label(purchase, "Ownership", new Rect(55, 544, 370, 52), "추가 구매는 나무 곡괭이\n최대 4개까지 보유할 수 있어요", 15, Color.white);
             sale = Node(shop, "Sale page", new Rect(0, 0, 480, 854));
-            saleList = CreateList(sale, "Discovered ore sale list", new Rect(55, 356, 370, 176), 88);
+            saleList = CreateList(sale, "Discovered ore sale list", new Rect(55, 356, 370, 176), 76);
             saleEmpty = Label(sale, "No discovered ores", new Rect(55, 392, 370, 92), "아직 확인한 광물이 없어요.\n광물을 채굴하면 판매 목록에 나타나요.", 16, Color.white);
             saleFooter = Node(sale, "Fixed sale controls", new Rect(0, 0, 480, 854));
             saleInfo = Label(saleFooter, "Sale description", new Rect(55, 540, 370, 38), "", 13, Color.white);
-            Action(saleFooter, "sale-less", new Rect(55, 583, 64, 40), "−", muted, Color.white, 24);
+            Action(saleFooter, "sale-less", new Rect(55, 583, 64, 40), "-", muted, Color.white, 24);
             quantity = Label(saleFooter, "Sale amount", new Rect(128, 583, 130, 40), "", 21, Color.white);
             Action(saleFooter, "sale-more", new Rect(265, 583, 64, 40), "+", muted, Color.white, 24);
             Action(saleFooter, "sale-all", new Rect(340, 583, 85, 40), "전부", muted, Color.white);
@@ -72,9 +76,8 @@ namespace DigDeep
             var energyIcon = Box(energyCard.transform, "Energy icon", new Rect(14, 14, 30, 30), game.energyIcon != null ? Color.white : new Color32(63, 216, 231, 255), game.energyIcon); energyIcon.preserveAspect = true;
             var energyName = Label(energyCard.transform, "Energy name", new Rect(54, 0, 90, 58), "에너지", 18, Color.white); energyName.alignment = TextAnchor.MiddleLeft;
             energy = Label(energyCard.transform, "Energy amount", new Rect(147, 0, 205, 58), "", 24, new Color32(101, 233, 242, 255)); energy.alignment = TextAnchor.MiddleRight;
-            inventoryList = CreateList(inventory, "Discovered inventory list", new Rect(55, 368, 370, 207), 112);
+            inventoryList = CreateList(inventory, "Discovered inventory list", new Rect(55, 368, 370, 296), 148, columns: 2);
             inventoryEmpty = Label(inventory, "Empty inventory", new Rect(55, 389, 370, 80), "아직 확인한 광물이 없어요.\n채굴한 광물이 여기에 보관됩니다.", 16, Color.white);
-            Label(inventory, "Sale hint", new Rect(45, 594, 390, 34), "광물은 상점에서 판매할 수 있어요", 15, gold);
             refinery = Node(layer, "Refinery content", new Rect(0, 0, 480, 854));
             upgradeTab = Action(refinery, "refinery-upgrade", new Rect(55, 298, 178, 36), "강화", muted, Color.white);
             convertTab = Action(refinery, "refinery-convert", new Rect(247, 298, 178, 36), "변환", muted, Color.white);
@@ -95,7 +98,7 @@ namespace DigDeep
             CreateRequirements(); CreateEquipmentChoices();
             confirmButton = Action(confirmation, "confirm", new Rect(55, 565, 370, 55), "", gold, dark);
             confirmLabel = confirmButton.GetComponentInChildren<Text>();
-            Action(layer, "close", new Rect(55, 686, 370, 34), "뒤로가기", muted, Color.white);
+            Action(layer, "close", new Rect(55, 682, 370, 44), "뒤로가기", muted, Color.white);
             layer.gameObject.SetActive(false);
         }
         public void Refresh()
@@ -122,9 +125,10 @@ namespace DigDeep
                 couponTab.color = game.ShopTab == ShopPage.Coupon ? new Color32(68, 108, 112, 255) : muted;
                 buyTab.color = game.ShopTab == ShopPage.Buy ? new Color32(68, 108, 112, 255) : muted;
                 sellTab.color = selling ? new Color32(68, 108, 112, 255) : muted;
+                ownership.text = "<size=19>보유 곡괭이 " + session.Picks.Length + " / 4</size>\n추가 구매는 나무 곡괭이 · 최대 4개";
                 buyLabel.text = session.PurchasePrice < 0 ? "보유 곡괭이 4개 · 구매 완료" : "나무 곡괭이 구매  " + session.PurchasePrice.ToString("N0") + "원";
-                buyButton.color = session.CanBuy ? gold : muted;
-                buyLabel.color = session.CanBuy ? dark : new Color32(173, 185, 191, 255);
+                buyButton.color = session.CanBuy ? gold : JournalUi.DisabledMask;
+                buyLabel.color = session.CanBuy ? dark : JournalUi.MutedInk;
                 UpdateList(saleList, true); saleEmpty.gameObject.SetActive(saleList.Visible.Count == 0);
                 var selected = OreCatalog.Find(game.SaleKind);
                 saleFooter.gameObject.SetActive(selected != null && session.IsDiscovered(game.SaleKind));
@@ -133,8 +137,8 @@ namespace DigDeep
                 long total = (long)game.SaleQuantity * game.settings.SellPrice(game.SaleKind);
                 saleButton.GetComponentInChildren<Text>().text = "판매  ·  " + total.ToString("N0") + "원";
                 bool canSell = session.CanSell(game.SaleKind, game.SaleQuantity);
-                saleButton.color = canSell ? gold : muted;
-                saleButton.GetComponentInChildren<Text>().color = canSell ? dark : new Color32(173, 185, 191, 255);
+                saleButton.color = canSell ? gold : JournalUi.DisabledMask;
+                saleButton.GetComponentInChildren<Text>().color = canSell ? dark : JournalUi.MutedInk;
             }
             else if (modal == GameModal.Inventory)
             {
@@ -176,8 +180,8 @@ namespace DigDeep
                 title.text = "강화 확인"; int i = game.UpgradeIndex;
                 int cost = session.UpgradeCost(i, game.UpgradeTarget); RefreshRequirements(i);
                 confirmButton.gameObject.SetActive(cost >= 0);
-                confirmButton.color = session.CanUpgrade(i, game.UpgradeTarget) ? gold : muted; confirmLabel.text = "강화";
-                confirmLabel.color = session.CanUpgrade(i, game.UpgradeTarget) ? dark : new Color32(173, 185, 191, 255);
+                confirmButton.color = session.CanUpgrade(i, game.UpgradeTarget) ? gold : JournalUi.DisabledMask; confirmLabel.text = "강화";
+                confirmLabel.color = session.CanUpgrade(i, game.UpgradeTarget) ? dark : JournalUi.MutedInk;
             }
             else
             {
@@ -242,19 +246,26 @@ namespace DigDeep
             }
             return "blocked";
         }
-        OreList CreateList(Transform parent, string name, Rect area, float height, OreEntry[] entries = null)
+        OreList CreateList(Transform parent, string name, Rect area, float height, OreEntry[] entries = null, int columns = 1)
         {
             entries = entries ?? OreCatalog.All;
             var viewport = Node(parent, name, area); viewport.gameObject.AddComponent<RectMask2D>();
-            var list = new OreList { Area = area, RowHeight = height,
+            var list = new OreList { Area = area, RowHeight = height, Columns = columns,
                 Content = Node(viewport, "Scrollable content", new Rect(0, 0, area.width, 0)), Rows = new OreRow[entries.Length] };
+            float width = (area.width - 12 * (columns - 1)) / columns;
             for (int i = 0; i < list.Rows.Length; i++)
             {
                 var entry = entries[i];
-                var card = Box(list.Content, entry.Id, new Rect(0, 0, area.width, height - 6), muted);
-                Box(card.transform, "Icon", new Rect(12, 10, height - 26, height - 26), entry.Kind == Mineral.Oil ? Color.black : Color.white, game.BlockSprite(entry.Kind, -1));
-                list.Rows[i] = new OreRow { Entry = entry, Card = card,
-                    Label = Label(card.transform, "Ore information", new Rect(height, 6, area.width - height - 12, height - 18), "", 15, Color.white) };
+                var card = Box(list.Content, entry.Id, new Rect(0, 0, width, height - 6), muted);
+                float iconSize = columns == 2 ? 64 : Mathf.Min(52, height - 20);
+                var image = Box(card.transform, "Icon", columns == 2 ? new Rect((width - 64) / 2, 35, 64, 64) : new Rect(10, 8, iconSize, iconSize), entry.Kind == Mineral.Oil ? Color.black : Color.white, game.BlockSprite(entry.Kind, -1)); image.preserveAspect = true;
+                float textLeft = iconSize + 24;
+                var label = Label(card.transform, "Ore information", columns == 2 ? new Rect(8, 6, width - 16, 26) : new Rect(textLeft, 5, width - textLeft - 102, 26), "", columns == 2 ? 18 : 17, dark);
+                if (columns == 1) label.alignment = TextAnchor.MiddleLeft;
+                var amount = Label(card.transform, "Ore amount", columns == 2 ? new Rect(8, 105, width - 16, 28) : new Rect(width - 100, 5, 90, 29), "", 21, dark); amount.font = JournalUi.Heading(font);
+                if (columns == 1) amount.alignment = TextAnchor.MiddleRight;
+                var meta = Label(card.transform, "Ore detail", new Rect(textLeft, height - 32, width - textLeft - 10, 23), "", 14, JournalUi.MutedInk); meta.alignment = TextAnchor.MiddleLeft; meta.gameObject.SetActive(columns == 1);
+                list.Rows[i] = new OreRow { Entry = entry, Card = card, Label = label, Amount = amount, Meta = meta };
             }
             return list;
         }
@@ -266,13 +277,16 @@ namespace DigDeep
                 bool converting = list == conversionList;
                 bool known = converting || game.Session.IsDiscovered(row.Entry.Kind); row.Card.gameObject.SetActive(known);
                 if (!known) continue;
-                row.Card.rectTransform.anchoredPosition = new Vector2(0, -list.Visible.Count * list.RowHeight);
-                row.Card.color = selectable && row.Entry.Kind == (converting ? game.ConversionKind : game.SaleKind) ? new Color32(68, 108, 112, 255) : muted;
-                row.Label.text = row.Entry.Name + "  " + game.Session.Stock(row.Entry.Kind).ToString("N0") + "개\n"
-                    + (converting ? "1개 → 에너지 " + GameSettings.FormatEnergy(game.settings.ConversionRate(row.Entry.Kind)) : "개당 " + game.settings.SellPrice(row.Entry.Kind) + "원" + (!selectable && row.Entry.UpgradeMaterial ? " · 강화 재료" : ""));
+                int index = list.Visible.Count;
+                row.Card.rectTransform.anchoredPosition = new Vector2(index % list.Columns * ((list.Area.width + 12) / list.Columns), -(index / list.Columns) * list.RowHeight);
+                row.Card.color = selectable && row.Entry.Kind == (converting ? game.ConversionKind : game.SaleKind) ? JournalUi.Selected : muted;
+                row.Label.text = row.Entry.Name;
+                row.Amount.text = game.Session.Stock(row.Entry.Kind).ToString("N0") + "개";
+                row.Amount.fontSize = row.Amount.text.Length > 9 ? 16 : 21;
+                row.Meta.text = converting ? "1개 → 에너지 " + GameSettings.FormatEnergy(game.settings.ConversionRate(row.Entry.Kind)) : "개당 " + game.settings.SellPrice(row.Entry.Kind) + "원";
                 list.Visible.Add(row);
             }
-            list.Content.sizeDelta = new Vector2(list.Area.width, list.Visible.Count * list.RowHeight);
+            list.Content.sizeDelta = new Vector2(list.Area.width, Mathf.CeilToInt(list.Visible.Count / (float)list.Columns) * list.RowHeight);
             list.Maximum = Mathf.Max(0, list.Content.sizeDelta.y - list.Area.height);
             list.Offset = Mathf.Clamp(list.Offset, 0, list.Maximum); list.Content.anchoredPosition = new Vector2(0, list.Offset);
         }
@@ -284,7 +298,7 @@ namespace DigDeep
             Label(conversion, "Choose conversion mineral", new Rect(55, 431, 370, 18), "변환할 광물을 선택하세요", 12, Color.white);
             conversionList = CreateList(conversion, "Convertible mineral list", new Rect(55, 450, 370, 104), 64,
                 OreCatalog.All.Where(e => game.settings.ConversionRate(e.Kind) > 0).ToArray());
-            Action(conversion, "convert-less", new Rect(55, 565, 64, 36), "−", muted, Color.white, 24);
+            Action(conversion, "convert-less", new Rect(55, 565, 64, 36), "-", muted, Color.white, 24);
             conversionAmount = Label(conversion, "Conversion quantity", new Rect(128, 565, 130, 36), "", 21, Color.white);
             Action(conversion, "convert-more", new Rect(265, 565, 64, 36), "+", muted, Color.white, 24);
             Action(conversion, "convert-all", new Rect(340, 565, 85, 36), "전부", muted, Color.white);
@@ -316,8 +330,8 @@ namespace DigDeep
             var entry = OreCatalog.Find(game.ConversionKind);
             conversionGain.text = entry == null || rate <= 0 ? "변환 가능한 광물이 없어요." : entry.Name + " " + game.ConversionQuantity.ToString("N0") + "개 → 에너지 " + GameSettings.FormatEnergy((int)System.Math.Min(int.MaxValue, gain));
             bool enabled = game.Session.CanConvert(game.ConversionKind, game.ConversionQuantity);
-            conversionButton.color = enabled ? gold : muted;
-            conversionButton.GetComponentInChildren<Text>().color = enabled ? dark : new Color32(173, 185, 191, 255);
+            conversionButton.color = enabled ? gold : JournalUi.DisabledMask;
+            conversionButton.GetComponentInChildren<Text>().color = enabled ? dark : JournalUi.MutedInk;
             float age = Time.unscaledTime - game.LastConversionTime;
             converterImage.rectTransform.localScale = Vector3.one * (age >= 0 && age < .35f ? 1 + .05f * Mathf.Sin(age / .35f * Mathf.PI) : 1);
         }
@@ -332,7 +346,7 @@ namespace DigDeep
                 var rect = new Rect(55 + i % 2 * 192, 302 + i / 2 * 170, 178, 162);
                 var card = equipmentCards[i] = Action(equipmentSelection, "equipment-" + i, rect, "", accent, Color.white);
                 card.GetComponentInChildren<Text>().gameObject.SetActive(false);
-                equipmentSurfaces[i] = Box(card.transform, "Card surface", new Rect(2, 2, 174, 158), muted);
+                equipmentSurfaces[i] = Box(card.transform, "Card surface", new Rect(2, 2, 174, 158), muted); equipmentSurfaces[i].enabled = false;
                 Box(card.transform, "Top highlight", new Rect(2, 2, 174, 2), accent);
                 var well = Box(card.transform, "Icon backing", new Rect(54, 10, 70, 66), new Color32(22, 32, 41, 255));
                 var icon = equipmentIcons[i] = Box(well.transform, "Equipment icon", new Rect(0, 0, 60, 60), Color.white, game.PickSprite(id));
@@ -395,7 +409,7 @@ namespace DigDeep
                 row.Needed.text = (energyValue ? GameSettings.FormatEnergy(needed) : needed.ToString("N0")) + suffix;
                 row.Owned.text = (energyValue ? GameSettings.FormatEnergy(owned) : owned.ToString("N0")) + suffix;
                 row.Owned.fontSize = row.Owned.text.Length > 9 ? 12 : 18;
-                row.Owned.color = owned >= needed ? new Color32(163, 235, 187, 255) : new Color32(255, 156, 143, 255);
+                row.Owned.color = owned >= needed ? JournalUi.Success : JournalUi.Danger;
             }
             Row("돈", s.UpgradeCost(index, game.UpgradeTarget), s.Money, game.moneyIcon, game.moneyIcon != null ? Color.white : gold, moneyValue: true);
             Row("석탄", s.UpgradeCoal(index, game.UpgradeTarget), s.Coal, game.coalOre, Color.white);
@@ -405,7 +419,7 @@ namespace DigDeep
             Row("에너지", s.UpgradeEnergy(index, game.UpgradeTarget), s.EnergyTenths, game.energyIcon, game.energyIcon != null ? Color.white : new Color32(63, 216, 231, 255), energyValue: true);
             bool can = s.CanUpgrade(index, game.UpgradeTarget);
             requirementStatus.text = can ? "강화할 수 있어요." : "붉게 표시된 재료가 부족해요.";
-            requirementStatus.color = can ? new Color32(163, 235, 187, 255) : new Color32(255, 156, 143, 255);
+            requirementStatus.color = can ? JournalUi.Success : JournalUi.Danger;
         }
         OreList ListAt(Vector2 point)
         {
@@ -423,12 +437,23 @@ namespace DigDeep
         { if (Mathf.Approximately(distance, 0)) return; var list = ListAt(point); if (list == null) return; UpdateList(list, list == saleList); list.Offset = Mathf.Clamp(list.Offset - distance, 0, list.Maximum); list.Content.anchoredPosition = new Vector2(0, list.Offset); }
         public static string PickName(string id) => id == "DRILL" ? "드릴" : id == "TUNGSTEN" ? "텅스텐 곡괭이" : id == "CRUSHER" ? "분쇄기" : id == "DYNAMITE" ? "다이너마이트" : id == "SUPERALLOY" ? "초합금 곡괭이" : id == "DIAMOND" ? "다이아 곡괭이" : id == "ALLOY" ? "합금 곡괭이" : id == "IRON" ? "철 곡괭이" : id == "STONE" ? "돌 곡괭이" : "나무 곡괭이";
         Image Action(Transform parent, string id, Rect rect, string caption, Color color, Color textColor, int size = 17)
-        { actions[id] = rect; var image = Box(parent, id, rect, color); Label(image.transform, "Label", new Rect(0, 0, rect.width, rect.height), caption, size, textColor); return image; }
+        {
+            actions[id] = rect;
+            var kind = id.StartsWith("shop-") || id.StartsWith("refinery-") ? JournalKind.Tab : id.StartsWith("upgrade-pick") || id.StartsWith("equipment-") ? JournalKind.Slot : color == gold ? JournalKind.Primary : JournalKind.PaperButton;
+            var image = JournalUi.Surface(Node(parent, id, rect), kind, color); surfaces[id] = image;
+            var label = Label(image.transform, "Label", new Rect(6, 0, rect.width - 12, rect.height - 3), caption, size, textColor);
+            label.font = JournalUi.Heading(font); return image;
+        }
         static RectTransform Node(Transform parent, string name, Rect rect)
         { var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); r.anchorMin = r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0, 1); r.anchoredPosition = new Vector2(rect.x, -rect.y); r.sizeDelta = rect.size; return r; }
         static Image Box(Transform parent, string name, Rect rect, Color color, Sprite sprite = null)
-        { var image = Node(parent, name, rect).gameObject.AddComponent<Image>(); image.color = color; image.sprite = sprite; image.raycastTarget = false; return image; }
+        {
+            var node = Node(parent, name, rect);
+            if (sprite == null && ((rect.width > 130 && rect.height >= 30 && color.a > .5f && name != "Backdrop") || name == "Icon backing"))
+                return JournalUi.Surface(node, name == "Panel" ? JournalKind.Book : JournalKind.Slot, color);
+            return JournalUi.Picture(node, color, sprite);
+        }
         Text Label(Transform parent, string name, Rect rect, string value, int size, Color color)
-        { var text = Node(parent, name, rect).gameObject.AddComponent<Text>(); text.font = font; text.fontSize = size; text.fontStyle = size >= 17 ? FontStyle.Bold : FontStyle.Normal; text.text = value; text.color = color; text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; return text; }
+        { var text = Node(parent, name, rect).gameObject.AddComponent<Text>(); text.font = size >= 22 || name.Contains("Title") || name.Contains("amount") ? JournalUi.Heading(font) : font; text.fontSize = size; text.fontStyle = text.font == font ? FontStyle.Bold : FontStyle.Normal; text.text = value; text.color = JournalUi.PaperText(color); text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false; return text; }
     }
 }

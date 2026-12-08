@@ -19,7 +19,7 @@ namespace DigDeep.Editor
             screen.ironSword=screen.page==ForgePage.Forge?Load("ForgeIronSword"):null;
             screen.mapBackground=screen.page==ForgePage.Map?Load("HuntWorldMap"):null;
             screen.battleBackground=screen.page==ForgePage.Battle?Load("HuntMeadow"):null;
-            screen.frameSkin=Load("ForgeFrame");screen.primarySkin=game.digSkin;screen.shopSkin=game.shopSkin;screen.inventorySkin=game.inventorySkin;
+            screen.frameSkin=screen.primarySkin=screen.shopSkin=screen.inventorySkin=null;
         }
         [MenuItem("DigDeep/Apply forge background and UI (no build)")]
         public static void ApplyAndVerify()
@@ -28,7 +28,7 @@ namespace DigDeep.Editor
             AssetDatabase.Refresh();
             RefiningContentSetup.Import("ForgeBackground",false,0,1024);
             RefiningContentSetup.Import("ForgeIronSword",true,0,256);
-            ImportSlices("ForgeFrame",new[]{"ForgeFrame"},true);
+
             ImportSlices("ForgeScrolls",new[]{"ProtectionScroll","ChanceScroll","DoubleScroll"},false);
             var config=AssetDatabase.LoadAssetAtPath<ForgeSettings>("Assets/DigDeep/Forge/ForgeSettings.asset");
             config.Item("protection").icon=Scroll("ProtectionScroll");config.Item("chance").icon=Scroll("ChanceScroll");config.Item("double").icon=Scroll("DoubleScroll");EditorUtility.SetDirty(config);
@@ -42,7 +42,7 @@ namespace DigDeep.Editor
             foreach(string name in ForgeNavigation.AdventureScenes)
             {
                 var scene=EditorSceneManager.OpenScene(ForgeNavigation.ScenePath(name));var screen=UnityEngine.Object.FindFirstObjectByType<ForgeScreen>();Assign(screen);
-                if(screen.frameSkin==null||screen.primarySkin==null||screen.shopSkin==null||screen.inventorySkin==null)throw new Exception("Incomplete UI skin references.");
+                if(Resources.Load<Font>("DigDeep/JournalTitle")==null)throw new Exception("Journal UI font missing.");
                 if(screen.page==ForgePage.Forge&&(screen.forgeBackground==null||screen.ironSword==null))throw new Exception("Incomplete forge art.");
                 EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
             }

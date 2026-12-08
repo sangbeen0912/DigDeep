@@ -158,7 +158,7 @@ namespace DigDeep.Editor
                 Check(table.GetComponentsInChildren<Text>().Any(t => t.text == "필요") && table.GetComponentsInChildren<Text>().Any(t => t.text == "보유"), "requirement table separates needed and owned amounts");
                 MiningFeatureChecks.Capture(game, "71-diamond-energy-shortage");
                 Click(game, 240, 702); Click(game, 335, 316); Check(game.RefineryTab == RefineryPage.Conversion, "conversion tab is selectable");
-                var conversionRowText = game.View.UiRoot.Find("Trading and confirmation/Refinery content/Mineral conversion/Convertible mineral list/Scrollable content/Coal/Ore information").GetComponent<Text>();
+                var conversionRowText = game.View.UiRoot.Find("Trading and confirmation/Refinery content/Mineral conversion/Convertible mineral list/Scrollable content/Coal/Ore detail").GetComponent<Text>();
                 Check(conversionRowText.preferredHeight <= conversionRowText.rectTransform.rect.height && conversionRowText.text.Contains("0.1"), "mineral name, stock and conversion ratio fit without clipping");
                 MiningFeatureChecks.Capture(game, "72-converter-ready"); Click(game, 240, 657);
                 Check(game.Session.Coal == 99 && game.Session.EnergyTenths == 50 && store.Load(s).energyTenths == 50 && store.Load(s).coal == 99, "one shared-input conversion persists consumed coal and awarded energy together");

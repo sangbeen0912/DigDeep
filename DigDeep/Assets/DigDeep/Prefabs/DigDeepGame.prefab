@@ -88,10 +88,10 @@ MonoBehaviour:
   coalOre: {fileID: -2044532295, guid: 9b7b26b5335d37749b23b48fdc7fe01a, type: 3}
   ironOre: {fileID: -583251808, guid: 9b7b26b5335d37749b23b48fdc7fe01a, type: 3}
   goldOre: {fileID: -71368949, guid: 9b7b26b5335d37749b23b48fdc7fe01a, type: 3}
-  shopSkin: {fileID: -1967246598, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}
-  inventorySkin: {fileID: 1914455680, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}
-  upgradeSkin: {fileID: 1069901709, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}
-  digSkin: {fileID: -1167554472, guid: d28e0fdaf3d9f5949b83704e0df0025f, type: 3}
+  shopSkin: {fileID: 0}
+  inventorySkin: {fileID: 0}
+  upgradeSkin: {fileID: 0}
+  digSkin: {fileID: 0}
   diamondPick: {fileID: -1154699700, guid: 5029c43ed0027cf48ad9bc5270ac13c9, type: 3}
   diamondOre: {fileID: 1350501120, guid: 4a05ce9a3171d8848b1493a68b62bca1, type: 3}
   energyConverter: {fileID: -140845772, guid: e64ee7f6883cfe440a8652a943a93ea1, type: 3}
@@ -178,4 +178,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1fb5153416b129b4f84dc90c567d81ad, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::DigDeep.Forge.ForgePortal
-  skin: {fileID: 1069901709, guid: a267351aa4f5cfb46b7a7ccba61e5e49, type: 3}
+  skin: {fileID: 0}

@@ -30,6 +30,8 @@ namespace DigDeep.Forge
         RectTransform itemsPanel,shopPanel,confirmPanel,codexPanel;
         Text totemStatus;
         readonly Text[] chanceValues=new Text[4];
+        Text costMoney,costEnergy;
+        Image battleOutcomePlate;
         Text walletMoney,walletEnergy,level,status,enhanceCaption,confirmTitle,confirmHint,confirmYes,enemyHp,resultTitle,detailTitle,detailReward,detailClaim;
         Image hpFill,detailImage,resultReturn,confirmIcon;
         ForgeEnhancementFx enhancementFx;
@@ -44,7 +46,7 @@ namespace DigDeep.Forge
         int previousWidth,previousHeight;
         string maximumHealth;
         readonly Vector3[] corners=new Vector3[4];
-        readonly Color dark=new Color32(18,29,37,255),panel=new Color32(31,46,56,255),muted=new Color32(48,65,76,255),gold=new Color32(239,189,88,255);
+        readonly Color dark=JournalUi.Ink,panel=JournalUi.Paper,muted=JournalUi.PaperShade,gold=JournalUi.Ochre;
         public void Awake()
         {
             if(Root!=null)return;
@@ -90,13 +92,12 @@ namespace DigDeep.Forge
             foreach(var a in actions)
             {
                 if(a.Image==null||!a.Image.gameObject.activeInHierarchy||a.Invisible)continue;bool ready=a.Enabled();
-                a.Image.color=a.Image.sprite!=null?(ready?Color.white:new Color32(141,151,156,255)):(ready?muted:new Color32(30,40,48,255));
-                if(ready&&a.Id==pressedAction)a.Image.color*=new Color(.78f,.78f,.78f,1);
-                if(a.Caption!=null)a.Caption.color=a.Primary?new Color32(35,29,19,255):(ready?Color.white:new Color32(194,203,206,255));
+                if(a.Image is JournalImage surface){surface.Disabled=!ready;surface.Pressed=ready&&a.Id==pressedAction;}
+                if(a.Caption!=null)a.Caption.color=a.Primary?JournalUi.Ink:ready?(a.Image is JournalImage j&&(j.Kind==JournalKind.PaperButton||j.Kind==JournalKind.Slot)?JournalUi.Ink:JournalUi.Light):JournalUi.MutedInk;
             }
         }
         void Header(string title)
-        {Button(Root,"back",new Rect(20,20,154,50),"돌아가기",()=>!Busy);Label(Root,"Page title",new Rect(180,20,280,50),title,25,gold,TextAnchor.MiddleRight);}
+        {Frame(Root,"Page heading",new Rect(12,12,456,72));Button(Root,"back",new Rect(20,20,154,50),"돌아가기",()=>!Busy);Label(Root,"Page title",new Rect(180,20,280,50),title,25,gold,TextAnchor.MiddleRight);}
         void BuildForge()
         {
             Frame(Root,"Wallet",new Rect(20,18,270,82));
@@ -105,9 +106,10 @@ namespace DigDeep.Forge
             walletEnergy=Label(Root,"Energy",new Rect(70,61,207,30),"",21,new Color32(63,216,226,255));
             Button(Root,"back",new Rect(20,110,176,50),"채굴로 돌아가기");Button(Root,"codex",new Rect(330,20,130,54),"도감");
             Button(Root,"shop",new Rect(330,94,130,50),"상점");
+            Frame(Root,"Workshop title",new Rect(140,181,200,46));
             Label(Root,"Forge title",new Rect(140,181,200,46),"대장간",30,gold,TextAnchor.MiddleCenter);
             string[] chanceTitles={"성공","유지","손상","파괴"};
-            Color[] chanceColors={new Color32(110,226,167,255),new Color32(218,231,237,255),new Color32(246,179,104,255),new Color32(247,128,128,255)};
+            Color[] chanceColors={JournalUi.Success,JournalUi.MutedInk,JournalUi.Ochre,JournalUi.Danger};
             for(int i=0;i<4;i++)
             {
                 float x=20+i*112;var chanceCard=Frame(Root,"Chance card "+i,new Rect(x,239,104,66));
@@ -130,14 +132,20 @@ namespace DigDeep.Forge
                 slotCaptions[i]=Label(socket.transform,"Selected item",new Rect(14,1,127,40),"빈 슬롯",16,gold,TextAnchor.MiddleCenter);
             }
             Button(Root,"items",new Rect(20,625,120,56),"아이템");Button(Root,"hunt",new Rect(340,625,120,56),"사냥하기");
-            status=Label(Root,"Enhancement status",new Rect(45,685,390,45),"",16,new Color32(163,181,188,255),TextAnchor.MiddleCenter);
+            Frame(Root,"Enhancement materials",new Rect(65,685,350,45));
+            Picture(Root,"Enhance money icon",new Rect(78,696,24,24),moneyIcon,Color.white);
+            Picture(Root,"Enhance energy icon",new Rect(253,696,24,24),energyIcon,Color.white);
+            costMoney=Label(Root,"Enhance money amount",new Rect(110,691,136,32),"",21,JournalUi.Ink);
+            costEnergy=Label(Root,"Enhance energy amount",new Rect(285,691,118,32),"",21,JournalUi.Teal);
+            status=Label(Root,"Enhancement status",new Rect(24,811,432,27),"",14,JournalUi.Light,TextAnchor.MiddleCenter);
             enhanceCaption=Button(Root,"enhance",new Rect(115,738,250,66),"강화하기",()=>Session.CanEnhance&&!Busy).GetComponentInChildren<Text>();
             enhancementFx=Node(Root,"Enhancement effects",new Rect(0,0,480,854)).gameObject.AddComponent<ForgeEnhancementFx>();
-            enhancementFx.Initialize(sword,font);
+            enhancementFx.Initialize(sword,JournalUi.Heading(font));
         }
         void BuildMap()
         {
             Header("사냥 지도");
+            Frame(Root,"Map hint paper",new Rect(28,88,424,48));
             Label(Root,"Map hint",new Rect(28,85,424,54),"길을 따라 새로운 구역으로",21,Color.white,TextAnchor.MiddleCenter);
             var route=Node(Root,"World route",new Rect(0,0,480,854)).gameObject.AddComponent<ForgeMapGraphic>();route.raycastTarget=false;
             var stages=settings.stages??Array.Empty<HuntStageDefinition>();
@@ -164,12 +172,15 @@ namespace DigDeep.Forge
         void BuildBattle()
         {
             Header("조우");var enemy=Session.CurrentMonster;bool boss=enemy!=null&&settings.Stage(Session.Progress.selectedStage)?.boss==enemy.id;
+            Frame(Root,"Enemy nameplate",new Rect(30,135,420,54));
             Label(Root,"Enemy name",new Rect(30,137,420,50),enemy!=null?enemy.RarityTitle+" · "+enemy.title:"탐험 완료",28,Color.white,TextAnchor.MiddleCenter);
             Box(Root,"Health background",new Rect(55,205,370,20),new Color32(9,17,23,255));
             hpFill=Box(Root,"Health fill",new Rect(57,207,enemy!=null?366:0,16),new Color32(152,62,67,255));
+            Frame(Root,"Health caption",new Rect(140,235,200,38));
             enemyHp=Label(Root,"Enemy health",new Rect(60,237,360,35),enemy!=null?"체력 "+enemy.health.ToString("0.##"):"체력 —",18,Color.white,TextAnchor.MiddleCenter);
             var enemyImage=Picture(Root,"Enemy image",new Rect(110,310,260,240),enemy?.image,Color.white);enemyImage.enabled=enemy?.image!=null;
             var enemyGlyph=Glyph(Root,"Unknown enemy",new Rect(150,330,180,180),ForgeGlyphKind.Unknown);enemyGlyph.gameObject.SetActive(enemy?.image==null);
+            battleOutcomePlate=Frame(Root,"Battle outcome",new Rect(40,565,400,112));battleOutcomePlate.gameObject.SetActive(enemy==null);
             resultTitle=Label(Root,"Attack result",new Rect(40,565,400,100),enemy==null?"이 구역의 탐험을 완료했어요.\n도감에서 최초 보상을 확인하세요.":"",22,gold,TextAnchor.MiddleCenter);
             Button(Root,"attack",new Rect(110,720,260,64),"공격하기",()=>Session.CanAttack&&!Busy&&attackResult==null);
             resultReturn=Button(Root,"result-return",new Rect(110,720,260,64),"대장간으로 돌아가기",()=>attackResult!=null&&!Busy);resultReturn.gameObject.SetActive(false);
@@ -255,7 +266,8 @@ namespace DigDeep.Forge
                 slotCaptions[i].rectTransform.sizeDelta=new Vector2(item?.icon!=null?104:127,40);
             }
             if(totemStatus!=null)totemStatus.text=Session.TotemMultiplier>1?"들판의 토템 · 성공률 ×1.05 상시 적용":"";
-            if(status!=null)status.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최고 강화에 도달했어요.":!Session.EnhancementConfigured?"강화 수치를 준비 중이에요.":"강화 비용  "+Session.EnhancementMoney.ToString("N0")+"원 · 에너지 "+GameSettings.FormatEnergy(Session.EnhancementEnergy);
+            if(costMoney!=null){costMoney.text=Session.EnhancementMoney<0?"완료":Session.EnhancementMoney.ToString("N0")+"원";costEnergy.text=Session.EnhancementEnergy<0?"—":GameSettings.FormatEnergy(Session.EnhancementEnergy);}
+            if(status!=null)status.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최고 강화에 도달했어요.":!Session.EnhancementConfigured?"강화 수치를 준비 중이에요.":Session.CanEnhance?"준비가 되면 강화하기를 눌러주세요.":"강화에 필요한 재화를 확인하세요.";
             foreach(var row in itemRows)row.Caption.text="보유 "+Session.Stock(row.Item.id)+"개"+(Session.IsArmed(row.Item.id)?" · 선택됨":"");
             foreach(var row in shopRows)row.Caption.text=row.Item.moneyPrice<0?"판매 준비 중":row.Item.moneyPrice.ToString("N0")+"원 · 보유 "+Session.Stock(row.Item.id);
             if(confirmPanel!=null&&confirmPanel.gameObject.activeSelf)
@@ -312,7 +324,7 @@ namespace DigDeep.Forge
                 status.text=result.protectedResult?"스크롤이 검을 지켰어요. 강화 유지!":result.outcome==EnhancementOutcome.Success?"강화 성공!":result.outcome==EnhancementOutcome.Damage?"손상 · 강화 단계가 1 내려갔어요.":result.outcome==EnhancementOutcome.Destroy?"파괴 · 0강 철검으로 다시 시작해요.":"강화 실패 · 단계 유지";return;
             }
             if(id=="attack"&&attackResult==null&&Session.Attack(out var hit))
-            {attackResult=hit;attackVisualFinished=false;lastDisplayedHealth=-1;maximumHealth=hit.monster.health.ToString("0.##");attackStarted=Time.unscaledTime;busyUntil=attackStarted+1.1f;resultTitle.text="";return;}
+            {attackResult=hit;battleOutcomePlate.gameObject.SetActive(true);attackVisualFinished=false;lastDisplayedHealth=-1;maximumHealth=hit.monster.health.ToString("0.##");attackStarted=Time.unscaledTime;busyUntil=attackStarted+1.1f;resultTitle.text="";return;}
         }
         RectTransform Panel(string name,string title)
         {
@@ -359,7 +371,11 @@ namespace DigDeep.Forge
         RectTransform Node(Transform parent,string name,Rect r)
         {var t=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();t.SetParent(parent,false);t.anchorMin=t.anchorMax=t.pivot=new Vector2(0,1);t.anchoredPosition=new Vector2(r.x,-r.y);t.sizeDelta=r.size;return t;}
         Image Box(Transform parent,string name,Rect r,Color color,Sprite sprite=null)
-        {var image=Node(parent,name,r).gameObject.AddComponent<Image>();image.color=color;image.sprite=sprite;image.raycastTarget=false;return image;}
+        {
+            var node=Node(parent,name,r);
+            if(sprite==null&&name=="Background"&&page==ForgePage.Codex)return JournalUi.Surface(node,JournalKind.Book,Color.white);
+            return JournalUi.Picture(node,color,sprite);
+        }
         Image Picture(Transform parent,string name,Rect r,Sprite sprite,Color tint)
         {
             var image=Box(parent,name,r,tint,sprite);image.rectTransform.pivot=new Vector2(.5f,.5f);
@@ -367,17 +383,36 @@ namespace DigDeep.Forge
         }
         ForgeGlyph Glyph(Transform parent,string name,Rect r,ForgeGlyphKind kind)
         {var image=Node(parent,name,r).gameObject.AddComponent<ForgeGlyph>();image.kind=kind;image.raycastTarget=false;return image;}
+        bool PaperContext(Transform parent,string name)
+        {
+            if(page==ForgePage.Codex)return true;
+            if(name=="Money"||name=="Energy"||name=="Sword level"||name=="Page title"||name.StartsWith("Map ")||name=="Enemy name"||name=="Enemy health"||name=="Attack result"||name.StartsWith("Enhance money")||name.StartsWith("Enhance energy"))return true;
+            for(var t=parent;t!=null&&t!=Root;t=t.parent)
+                if(t.name=="Items panel"||t.name=="Shop panel"||t.name=="Item confirmation"||t.name=="Codex detail"||t.GetComponent<JournalImage>() is JournalImage j&&(j.Kind==JournalKind.Sheet||j.Kind==JournalKind.Slot||j.Kind==JournalKind.Book||j.Kind==JournalKind.PaperButton))return true;
+            return false;
+        }
         Text Label(Transform parent,string name,Rect r,string text,int size,Color color,TextAnchor align=TextAnchor.MiddleLeft)
-        {var label=Node(parent,name,r).gameObject.AddComponent<Text>();label.font=font;label.fontSize=size;label.fontStyle=FontStyle.Bold;label.text=text;label.color=color;label.alignment=align;label.raycastTarget=false;label.horizontalOverflow=HorizontalWrapMode.Wrap;label.verticalOverflow=VerticalWrapMode.Truncate;return label;}
+        {
+            var label=Node(parent,name,r).gameObject.AddComponent<Text>();
+            label.font=size>=21||name.Contains("title")||name=="Label"?JournalUi.Heading(font):font;
+            label.fontSize=size;label.fontStyle=label.font==font?FontStyle.Bold:FontStyle.Normal;label.text=text;
+            label.color=PaperContext(parent,name)?JournalUi.PaperText(color):color;label.alignment=align;label.raycastTarget=false;
+            label.horizontalOverflow=HorizontalWrapMode.Wrap;label.verticalOverflow=VerticalWrapMode.Truncate;return label;
+        }
         Image Frame(Transform parent,string name,Rect r)
-        {var image=Box(parent,name,r,frameSkin!=null?Color.white:panel);ForgeUiStyle.Slice(image,frameSkin);return image;}
+        {return JournalUi.Surface(Node(parent,name,r),name=="Workshop title"?JournalKind.Steel:name=="Panel"||name=="Confirmation card"||name=="Map legend"?JournalKind.Book:name.StartsWith("Item socket")?JournalKind.Slot:JournalKind.Sheet,Color.white);}
         Image Button(Transform parent,string action,Rect r,string text,Func<bool> enabled=null)
         {
-            bool primary=action=="enhance"||action=="attack"||action=="claim"||action=="confirm-item";
-            var skin=primary?primarySkin:action=="shop"?shopSkin:action=="items"?inventorySkin:frameSkin;
-            var image=Box(parent,action,r,skin!=null?Color.white:muted);ForgeUiStyle.Slice(image,skin,skin==frameSkin?56:r.height);
-            bool icon=skin!=null&&(skin==shopSkin||skin==inventorySkin);float inset=icon?r.height*.74f:10;
-            var caption=Label(image.transform,"Label",new Rect(inset,0,r.width-inset-8,r.height),text,primary&&r.width>200?27:r.width<150?18:20,primary?dark:Color.white,TextAnchor.MiddleCenter);
+            bool primary=action=="enhance"||action=="attack"||action=="claim"||action=="confirm-item"||action=="result-return";
+            bool card=action.StartsWith("item:")||action.StartsWith("buy:")||action.StartsWith("monster:");
+            bool modal=parent!=Root;
+            var kind=primary?JournalKind.Primary:card?JournalKind.Slot:modal?JournalKind.PaperButton:JournalKind.Button;
+            var image=JournalUi.Surface(Node(parent,action,r),kind,Color.white);
+            bool icon=!card&&!primary&&r.width>=110&&(action=="back"||action=="shop"||action=="items"||action=="hunt"||action=="codex");
+            float inset=icon?40:8;
+            if(icon)JournalUi.Icon(image.transform,action,new Rect(10,(r.height-23)*.5f-1,23,23),JournalUi.Light);
+            var caption=Label(image.transform,"Label",new Rect(inset,0,r.width-inset-8,r.height-3),text,primary&&r.width>200?28:r.width<150?18:19,primary||card||modal?JournalUi.Ink:JournalUi.Light,TextAnchor.MiddleCenter);
+            caption.font=JournalUi.Heading(font);
             actions.Add(new ActionTarget{Id=action,Image=image,Caption=caption,Primary=primary,Enabled=enabled??(()=>true)});return image;
         }
     }

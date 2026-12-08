@@ -142,3 +142,8 @@
 - 기존 성장/대장간/쿠폰 사용 기록을 보존한다. 영구 상품과 일일 사용 횟수는 Firebase 익명 계정에 저장하고, 패키지 지급 누적 수를 로컬 성장에 함께 저장해 중복 지급을 막는다. 데이터 초기화로 구매 이력이나 당일 무료 횟수를 초기화하지 않는다.
 - 강의의 DummyIAP 모듈이 첨부되지 않아 TestPurchases로 구현했다. 실결제 SDK나 서버 영수증 검증은 아니다. 상세와 검증은 Docs/Trial-Purchases-2026-12-03.md를 참고한다.
 - Tools/Cloudflare/firebase-config.json의 공개 클라이언트 설정을 빌드에 복사하며 누락/빈 값이면 배포를 중단한다. 토큰과 개인 인증 프로필은 저장소에 포함하지 않는다.
+
+## 전체 UI 개편 (2026-12-08)
+- 최신 UI는 Docs/UI-Overhaul-2026-12-08.md를 따른다. JournalUi/JournalImage/JournalIcon과 Resources/DigDeep/JournalTitle.ttf를 공유하고, 밝은 정보 패널에는 Ink 계열 글자를 사용한다. 사용하지 않는 구형 UI PNG 3종은 재설치하지 않는다.
+- 인벤은 2열 광물 카드, 판매는 이름·수량·단가 분리와 고정 거래 버튼이다. 메뉴 뒤로가기 터치 영역은 (55,682,370,44)이고 튜토리얼의 메뉴 닫기 강조와 함께 바꾼다.
+- 새 화면은 기존 몸통 글꼴 Noto Sans KR Bold와 제목 NeoDunggeunmoPro를 사용한다. JournalUiChecks의 글자 높이 초과 검사를 통과해야 한다.

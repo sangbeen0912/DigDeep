@@ -138,7 +138,7 @@ namespace DigDeep.Editor
                 Check(g.View.ActionAt(new Vector2(240, 590)) == "blocked" && !root.GetComponentsInChildren<Text>().Any(t => t.name == "Label" && t.text == "강화" && t.transform.parent.name == "confirm"), "branch selection does not expose the previous confirmation action");
                 MiningFeatureChecks.Capture(g, "92-superalloy-branches"); Click(g, 240, 702); Click(g, 335, 316); Click(g, 240, 530);
                 Check(g.ConversionKind == Mineral.Oil, "oil can be selected through shared touch input");
-                var oilLabel = g.View.UiRoot.Find("Trading and confirmation/Refinery content/Mineral conversion/Convertible mineral list/Scrollable content/Oil/Ore information").GetComponent<Text>();
+                var oilLabel = g.View.UiRoot.Find("Trading and confirmation/Refinery content/Mineral conversion/Convertible mineral list/Scrollable content/Oil/Ore detail").GetComponent<Text>();
                 Check(oilLabel.text.Contains("1.0") && oilLabel.preferredHeight <= oilLabel.rectTransform.rect.height, "oil one-energy ratio is readable");
                 var oilCard = (RectTransform)oilLabel.transform.parent; var content = (RectTransform)oilCard.parent;
                 float rowTop = -oilCard.anchoredPosition.y - content.anchoredPosition.y;
