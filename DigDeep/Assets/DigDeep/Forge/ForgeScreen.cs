@@ -274,7 +274,7 @@ namespace DigDeep.Forge
             }
             if(totemPlate!=null)totemPlate.gameObject.SetActive(Session.TotemMultiplier>1);
             if(totemStatus!=null)totemStatus.text=Session.TotemMultiplier>1?
-                string.Join(" · ",(settings.totems??Array.Empty<ForgeTotemDefinition>()).Where(t=>t!=null&&Session.OwnsTotem(t.id)).Select(t=>t.title))+" · 성공률 ×"+Session.TotemMultiplier.ToString("0.####") : "";
+                "토템: "+string.Join("·",(settings.totems??Array.Empty<ForgeTotemDefinition>()).Where(t=>t!=null&&Session.OwnsTotem(t.id)).Select(t=>t.title.Replace("의 토템","")))+" / 성공률 ×"+Session.TotemMultiplier.ToString("0.####") : "";
             if(costMoney!=null){costMoney.text=Session.EnhancementMoney<0?"완료":Session.EnhancementMoney.ToString("N0")+"원";costEnergy.text=Session.EnhancementEnergy<0?"—":GameSettings.FormatEnergy(Session.EnhancementEnergy);}
             if(status!=null)status.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최고 강화에 도달했어요.":!Session.EnhancementConfigured?"강화 수치를 준비 중이에요.":Session.CanEnhance?"준비가 되면 강화하기를 눌러주세요.":"강화에 필요한 재화를 확인하세요.";
             foreach(var row in itemRows)row.Caption.text="보유 "+Session.Stock(row.Item.id)+"개"+(Session.IsArmed(row.Item.id)?" · 선택됨":"");

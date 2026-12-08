@@ -26,6 +26,10 @@ MonoBehaviour:
     title: "\uBC14\uB2E4\uC758 \uD1A0\uD15C"
     icon: {fileID: -1654273752, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
     successBonus: 0.05
+  - id: volcano-totem
+    title: "\uD654\uC0B0\uC758 \uD1A0\uD15C"
+    icon: {fileID: 38947386, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    successBonus: 0.05
   enhancementRules:
   - level: 0
     normal:
@@ -324,6 +328,22 @@ MonoBehaviour:
     - sea-snake
     - sea-turtle
     - sea-shark
+  - id: volcano
+    title: "\uD654\uC0B0"
+    requiredBoss: sea-leviathan
+    boss: volcano-behemoth
+    battleBackground: {fileID: -1619407103, guid: 5cb059824a835674cae2ad6929195037, type: 3}
+    monsters:
+    - volcano-slime
+    - volcano-beetle
+    - volcano-salamander
+    - volcano-bat
+    - volcano-rockling
+    - volcano-hedgehog
+    - volcano-scorpion
+    - volcano-vulture
+    - volcano-turtle
+    - volcano-boar
   monsters:
   - id: field-leaf
     title: "\uD480\uC78E \uC2AC\uB77C\uC784"
@@ -586,6 +606,138 @@ MonoBehaviour:
     firstReward:
       configured: 1
       totemId: sea-totem
+      money: 0
+      energyTenths: 0
+      items: []
+  - id: volcano-slime
+    title: "\uC6A9\uC554 \uC2AC\uB77C\uC784"
+    image: {fileID: -1584723009, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 16
+    rarity: 0
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 0
+      items: []
+  - id: volcano-beetle
+    title: "\uBD88\uC528 \uB531\uC815\uBC8C\uB808"
+    image: {fileID: 241756041, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 16
+    rarity: 0
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 0
+      items: []
+  - id: volcano-salamander
+    title: "\uD654\uC0B0 \uB3C4\uB871\uB1FD"
+    image: {fileID: 464003211, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 16
+    rarity: 0
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 0
+      items: []
+  - id: volcano-bat
+    title: "\uADF8\uC744\uC74C \uBC15\uC950"
+    image: {fileID: 191408910, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 16
+    rarity: 0
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 0
+      items: []
+  - id: volcano-rockling
+    title: "\uD604\uBB34\uC554 \uAF2C\uB9C8"
+    image: {fileID: -1286593133, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 16
+    rarity: 0
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 0
+      items: []
+  - id: volcano-hedgehog
+    title: "\uD751\uC694 \uACE0\uC2B4\uB3C4\uCE58"
+    image: {fileID: 1853718868, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 19
+    rarity: 1
+    minimumSwordLevel: 6
+    firstReward:
+      configured: 1
+      totemId:
+      money: 525
+      energyTenths: 44
+      items: []
+  - id: volcano-scorpion
+    title: "\uBD88\uAF43 \uC804\uAC08"
+    image: {fileID: 977174448, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 25
+    rarity: 1
+    minimumSwordLevel: 7
+    firstReward:
+      configured: 1
+      totemId:
+      money: 795
+      energyTenths: 64
+      items: []
+  - id: volcano-vulture
+    title: "\uC7BF\uBE5B \uB3C5\uC218\uB9AC"
+    image: {fileID: 1999123725, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 25
+    rarity: 1
+    minimumSwordLevel: 7
+    firstReward:
+      configured: 1
+      totemId:
+      money: 795
+      energyTenths: 64
+      items: []
+  - id: volcano-turtle
+    title: "\uC6A9\uC554 \uAC70\uBD81"
+    image: {fileID: -330151463, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 32
+    rarity: 2
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 94
+      items: []
+  - id: volcano-boar
+    title: "\uB9C8\uADF8\uB9C8 \uBA67\uB3FC\uC9C0"
+    image: {fileID: 807142249, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 35
+    rarity: 2
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 94
+      items: []
+  - id: volcano-behemoth
+    title: "\uBCA0\uD5E4\uBAA8\uC2A4"
+    image: {fileID: -1924236517, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
+    health: 53
+    rarity: 3
+    minimumSwordLevel: 9
+    firstReward:
+      configured: 1
+      totemId: volcano-totem
       money: 0
       energyTenths: 0
       items: []

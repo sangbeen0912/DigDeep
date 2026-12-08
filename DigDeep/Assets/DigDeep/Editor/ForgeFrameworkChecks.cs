@@ -44,7 +44,7 @@ namespace DigDeep.Editor
         static void Unconfigured(ForgeSettings s,GameSettings mining)
         {
             Check(s.enhancementMoney==10&&s.enhancementEnergyTenths==1&&s.maximumSwordLevel==20&&s.enhancementRules.Length==20&&s.swordDamageByLevel.Length==21,"authorized prototype costs, twenty levels and sword damage are configured");
-            Check(s.monsters.Length==22&&s.stages.Length==2&&s.stages[0].id=="field"&&s.stages[0].monsters.Length==10&&!string.IsNullOrEmpty(s.stages[0].boss),"field and sea registered with ten field monsters and a boss");
+            Check(s.monsters.Length==33&&s.stages.Length==3&&s.stages[0].id=="field"&&s.stages[0].monsters.Length==10&&!string.IsNullOrEmpty(s.stages[0].boss),"field and sea registered with ten field monsters and a boss");
             Check(s.items.Length==3&&s.items.All(i=>i.moneyPrice>0),"three scrolls have prototype shop prices");
             var missing=ScriptableObject.CreateInstance<ForgeSettings>();missing.monsters=s.monsters;
             var run=new ForgeSession(missing,Data(mining),_=>true,1);string before=JsonUtility.ToJson(run.Data);

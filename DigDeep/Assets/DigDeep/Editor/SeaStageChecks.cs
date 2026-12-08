@@ -24,7 +24,7 @@ namespace DigDeep.Editor
         {
             if(!Environment.GetCommandLineArgs().Contains("-digdeep-revision-test"))throw new Exception("Isolated verification flag required.");
             count=0;settings=AssetDatabase.LoadAssetAtPath<ForgeSettings>("Assets/DigDeep/Forge/ForgeSettings.asset");mine=AssetDatabase.LoadAssetAtPath<GameSettings>("Assets/DigDeep/GameSettings.asset");
-            var sea=settings.Stage("sea");Check(settings.stages.Length==2&&settings.monsters.Length==22&&sea.requiredBoss=="field-guardian"&&sea.boss=="sea-leviathan"&&sea.monsters.Length==10,"sea registered after field with boss gate");
+            var sea=settings.Stage("sea");Check(settings.stages.Length>=2&&settings.monsters.Count(m=>m.id.StartsWith("sea-"))==11&&sea.requiredBoss=="field-guardian"&&sea.boss=="sea-leviathan"&&sea.monsters.Length==10,"sea registered after field with boss gate");
             var run=new ForgeSession(settings,Data(false),_=>true,37);
             Check(!run.StageUnlocked("sea")&&!run.ChooseStage("sea")&&run.Progress.stages.Count==0,"new save cannot select locked sea");
             var icons=new System.Collections.Generic.HashSet<Sprite>();
@@ -81,7 +81,7 @@ namespace DigDeep.Editor
             screen=Open(ForgeNavigation.Battle,d);Check(screen.Root.Find("Background").GetComponent<Image>().sprite==settings.Stage("sea").battleBackground,"battle selects sea-specific background");Capture(screen,"03-leviathan");
             foreach(var id in settings.Stage("sea").monsters){d.forge.stages[1].currentEnemy=id;d.forge.stages[1].defeated.Clear();screen=Open(ForgeNavigation.Battle,d);Check(screen.Session.CurrentMonster?.id==id,"preview uses real target "+id);Capture(screen,"enemy-"+id);}
             d=Data();d.forge.discovered=settings.monsters.Select(m=>m.id).ToList();d.forge.claimedRewards.Add("field-guardian");d.forge.claimedRewards.Add("sea-leviathan");
-            screen=Open(ForgeNavigation.Forge,d);Check(screen.Root.Find("Permanent totems").GetComponent<Text>().text.Contains("바다의 토템"),"forge status shows both totems");Capture(screen,"04-totems");
+            screen=Open(ForgeNavigation.Forge,d);Check(screen.Root.Find("Permanent totems").GetComponent<Text>().text.Contains("바다"),"forge status shows both totems");Capture(screen,"04-totems");
             screen=Open(ForgeNavigation.Codex,d);screen.Wheel(new Vector2(240,500),-10000);Capture(screen,"05-codex-bottom");screen.Handle("monster:sea-leviathan");Capture(screen,"06-totem-detail");
             screen=Open(ForgeNavigation.Battle,Data());Check(screen.Root.Find("Background").GetComponent<Image>().sprite==screen.battleBackground,"legacy field background preserved");
         }

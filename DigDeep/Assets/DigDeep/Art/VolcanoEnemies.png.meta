@@ -1,0 +1,523 @@
+fileFormatVersion: 2
+guid: dd33e53c303a5d94ba4c846ef8d990b2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5454248921532712525
+    second: VolcanoEnemies_0
+  - first:
+      213: -2101432843344883243
+    second: VolcanoEnemies_1
+  - first:
+      213: -523739626743806006
+    second: VolcanoEnemies_2
+  - first:
+      213: 6167819760339342525
+    second: VolcanoEnemies_3
+  - first:
+      213: 4821388760346262591
+    second: VolcanoEnemies_4
+  - first:
+      213: -1968466919794188770
+    second: VolcanoEnemies_5
+  - first:
+      213: 2458515692830904847
+    second: VolcanoEnemies_6
+  - first:
+      213: -2924395690173261446
+    second: VolcanoEnemies_7
+  - first:
+      213: 3413488811196700996
+    second: VolcanoEnemies_8
+  - first:
+      213: 4645302797391874708
+    second: VolcanoEnemies_9
+  - first:
+      213: 8073383956069272085
+    second: VolcanoEnemies_10
+  - first:
+      213: -1750207408967059817
+    second: VolcanoEnemies_11
+  - first:
+      213: -6002060171362219531
+    second: VolcanoEnemies_12
+  - first:
+      213: 7678283744855466223
+    second: VolcanoEnemies_13
+  - first:
+      213: 8857195154554083172
+    second: VolcanoEnemies_14
+  - first:
+      213: -2969561338588814000
+    second: VolcanoEnemies_15
+  - first:
+      213: -4258083192000024531
+    second: VolcanoEnemies_16
+  - first:
+      213: -2275643567492330550
+    second: VolcanoEnemies_17
+  - first:
+      213: -4776254272106702833
+    second: VolcanoEnemies_18
+  - first:
+      213: -4226305253221772946
+    second: VolcanoEnemies_19
+  - first:
+      213: -1195653033771968481
+    second: VolcanoEnemies_20
+  - first:
+      213: 8302964087322768457
+    second: VolcanoEnemies_21
+  - first:
+      213: -4763491040075734830
+    second: VolcanoEnemies_22
+  - first:
+      213: -4209210148508105986
+    second: VolcanoEnemies_23
+  - first:
+      213: 5480950188896374833
+    second: VolcanoEnemies_24
+  - first:
+      213: 92352448490615158
+    second: VolcanoEnemies_25
+  - first:
+      213: -2147257272965652227
+    second: VolcanoEnemies_26
+  - first:
+      213: -4932017667935944529
+    second: VolcanoEnemies_27
+  - first:
+      213: -1946967065050780918
+    second: VolcanoEnemies_28
+  - first:
+      213: 7533804276811477750
+    second: VolcanoEnemies_29
+  - first:
+      213: -7873188368085125626
+    second: VolcanoEnemies_30
+  - first:
+      213: -1835600651841288746
+    second: VolcanoEnemies_31
+  - first:
+      213: -1274193629953344666
+    second: VolcanoEnemies_32
+  - first:
+      213: 6521508847499269576
+    second: VolcanoEnemies_33
+  - first:
+      213: -7151641126343642534
+    second: VolcanoEnemies_34
+  - first:
+      213: -3909737461619440319
+    second: VolcanoEnemies_35
+  - first:
+      213: -4413657903895266511
+    second: VolcanoEnemies_36
+  - first:
+      213: -6166395435843082704
+    second: VolcanoEnemies_37
+  - first:
+      213: 7520176212433500652
+    second: VolcanoEnemies_38
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LavaSlime
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 784
+        width: 259
+        height: 220
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2db61a8f5ffe67e49a944bbad0949b77
+      internalID: -1584723009
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EmberBeetle
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 791
+        width: 265
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d2203f3bdb839543b3afd4ae6dcac28
+      internalID: 241756041
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VolcanicSalamander
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 787
+        width: 313
+        height: 188
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a659773e640eccc4486d28a0b92e8412
+      internalID: 464003211
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SootBat
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 817
+        width: 325
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef60fc27f4f5f8c409e58659f451ab3b
+      internalID: 191408910
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BasaltRockling
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 427
+        width: 276
+        height: 221
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a79d5832aa9af24e85a9fa13a4d73a5
+      internalID: -1286593133
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ObsidianHedgehog
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 427
+        width: 291
+        height: 240
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae1fb747be27b514386f7a52aaf309b8
+      internalID: 1853718868
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameScorpion
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 416
+        width: 302
+        height: 265
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1f48a0917a59f2499c2d7abad3c47ee
+      internalID: 977174448
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: AshVulture
+      rect:
+        serializedVersion: 2
+        x: 1119
+        y: 416
+        width: 295
+        height: 279
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83675ba0936f6804d99e08cfdb5970b1
+      internalID: 1999123725
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LavaTortoise
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 63
+        width: 314
+        height: 246
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db4ac3c52039fe04c8962643e6333482
+      internalID: -330151463
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MagmaBoar
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 65
+        width: 305
+        height: 251
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d265073abced1414abd528cf9460851a
+      internalID: 807142249
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Behemoth
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 49
+        width: 403
+        height: 301
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6490c3b50de17242bbd2f99a1337631
+      internalID: -1924236517
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VolcanoTotem
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 63
+        width: 227
+        height: 243
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee8cc292bb8915345bbd01376faa17f8
+      internalID: 38947386
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 20594d605f7ea7a4ab7fdcb9894ace02
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      AshVulture: 1999123725
+      BasaltRockling: -1286593133
+      Behemoth: -1924236517
+      EmberBeetle: 241756041
+      FlameScorpion: 977174448
+      LavaSlime: -1584723009
+      LavaTortoise: -330151463
+      MagmaBoar: 807142249
+      ObsidianHedgehog: 1853718868
+      SootBat: 191408910
+      VolcanicSalamander: 464003211
+      VolcanoTotem: 38947386
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:
