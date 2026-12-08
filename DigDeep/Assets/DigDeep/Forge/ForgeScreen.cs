@@ -50,6 +50,9 @@ namespace DigDeep.Forge
         public void Awake()
         {
             if(Root!=null)return;
+#if !UNITY_EDITOR
+            if(CloudProgress.Instance==null||!CloudProgress.Instance.Ready){UnityEngine.SceneManagement.SceneManager.LoadScene("Title");enabled=false;return;}
+#endif
             if(miningSettings==null||settings==null){Debug.LogError("Forge scene settings are missing.");enabled=false;return;}
             Session=new ForgeSession(settings,store.Load(miningSettings),store.Save);
             if(font==null)font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

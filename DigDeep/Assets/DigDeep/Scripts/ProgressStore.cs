@@ -52,9 +52,12 @@ namespace DigDeep
     }
     public sealed class ProgressStore
     {
+        public static event Action<string, ProgressData, bool> Saved;
         readonly string key, backup, legacy;
         bool writable = true;
         public string Warning { get; private set; } = "";
+        public string StorageKey => key;
+        public bool Exists => PlayerPrefs.HasKey(key);
         public ProgressStore(string suffix = "")
         {
 #if UNITY_EDITOR
@@ -80,15 +83,15 @@ namespace DigDeep
                 string previous = PlayerPrefs.GetString(key, "");
                 if (previous == json) return true;
                 if (ProgressData.TryParse(previous, out _)) PlayerPrefs.SetString(backup, previous);
-                PlayerPrefs.SetString(key, json); PlayerPrefs.Save(); Warning = ""; return true;
+                PlayerPrefs.SetString(key, json); PlayerPrefs.Save(); Warning = ""; Saved?.Invoke(key, data, false); return true;
             } catch (Exception ex) { Warning = "자동 저장에 실패했습니다. 저장 공간을 확인해 주세요."; Debug.LogWarning(ex.Message); return false; }
         }
-        public bool Reset(ProgressData initial)
+        public bool Reset(ProgressData initial, bool notify = true)
         {
             writable = true;
             try {
                 string json = JsonUtility.ToJson(initial); PlayerPrefs.SetString(key, json); PlayerPrefs.SetString(backup, json);
-                PlayerPrefs.DeleteKey(legacy); PlayerPrefs.Save(); Warning = ""; return true;
+                PlayerPrefs.DeleteKey(legacy); PlayerPrefs.Save(); Warning = ""; if (notify) Saved?.Invoke(key, initial, true); return true;
             } catch (Exception ex) { Warning = "초기화 저장에 실패했습니다. 다시 시도해 주세요."; Debug.LogWarning(ex.Message); return false; }
         }
     }

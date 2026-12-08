@@ -73,7 +73,11 @@ namespace DigDeep
 
         void Start()
         {
+            #if !UNITY_EDITOR
+            if (CloudProgress.Instance == null || !CloudProgress.Instance.Ready) { UnityEngine.SceneManagement.SceneManager.LoadScene("Title"); return; }
+#endif
             adStats = gameObject.AddComponent<AdStats>();
+            gameObject.AddComponent<AccountHud>().Initialize(this);
             Purchases.Initialize(adStats);
             if (Ads != null) Ads.Displayed += CountAdImpression;
         }
