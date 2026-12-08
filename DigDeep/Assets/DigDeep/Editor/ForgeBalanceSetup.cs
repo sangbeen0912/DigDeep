@@ -36,7 +36,7 @@ namespace DigDeep.Editor
                 Enemy(s,"field-stag","큰뿔 숫사슴","FieldStag",15,MonsterRarity.Epic),
                 Enemy(s,"field-guardian","들판의 수호골렘","MeadowGuardian",16,MonsterRarity.Boss)};
             s.stages=new[]{new HuntStageDefinition{id="field",title="들판",monsters=s.monsters.Where(m=>m.rarity!=MonsterRarity.Boss).Select(m=>m.id).ToArray(),boss="field-guardian"}};
-            EditorUtility.SetDirty(s);AssetDatabase.SaveAssets();ForgeFrameworkChecks.Run();ForgePrototypeChecks.Run();RuleChecks.Run();EquipmentChecks.Run();ComputerBlockChecks.Run();Line5FeatureChecks.Run();AdFeatureChecks.Run();
+            SeaStageSetup.Apply(s);EditorUtility.SetDirty(s);AssetDatabase.SaveAssets();ForgeFrameworkChecks.Run();ForgePrototypeChecks.Run();RuleChecks.Run();EquipmentChecks.Run();ComputerBlockChecks.Run();Line5FeatureChecks.Run();AdFeatureChecks.Run();
             Debug.Log("DIGDEEP_FORGE_BALANCE_ALL_CHECKS_PASSED");
         }
         public static EnhancementRates Rates(int i,bool boosted)

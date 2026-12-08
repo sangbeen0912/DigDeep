@@ -1,0 +1,694 @@
+fileFormatVersion: 2
+guid: 81384b513f30efc41b3e0514fc3b8f82
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3690965394347100793
+    second: SeaEnemies_0
+  - first:
+      213: -8151896033334688455
+    second: SeaEnemies_1
+  - first:
+      213: -3864121095588665171
+    second: SeaEnemies_2
+  - first:
+      213: -1756156254627471667
+    second: SeaEnemies_3
+  - first:
+      213: 184897721197329207
+    second: SeaEnemies_4
+  - first:
+      213: -3287760395039361743
+    second: SeaEnemies_5
+  - first:
+      213: -8044385344326305024
+    second: SeaEnemies_6
+  - first:
+      213: 2784725303535216096
+    second: SeaEnemies_7
+  - first:
+      213: 4862056187350994596
+    second: SeaEnemies_8
+  - first:
+      213: 7815258970489932531
+    second: SeaEnemies_9
+  - first:
+      213: -719509428815257225
+    second: SeaEnemies_10
+  - first:
+      213: 5600304908957676804
+    second: SeaEnemies_11
+  - first:
+      213: -7623036485663420027
+    second: SeaEnemies_12
+  - first:
+      213: 6340140194558373070
+    second: SeaEnemies_13
+  - first:
+      213: 1858943338525847540
+    second: SeaEnemies_14
+  - first:
+      213: 1808112126124679095
+    second: SeaEnemies_15
+  - first:
+      213: 1152039493237472120
+    second: SeaEnemies_16
+  - first:
+      213: -2997846119794995371
+    second: SeaEnemies_17
+  - first:
+      213: 1684697846004131424
+    second: SeaEnemies_18
+  - first:
+      213: 5833778372713322912
+    second: SeaEnemies_19
+  - first:
+      213: -937881399384957270
+    second: SeaEnemies_20
+  - first:
+      213: -632656195825317696
+    second: SeaEnemies_21
+  - first:
+      213: 1545420501036140909
+    second: SeaEnemies_22
+  - first:
+      213: 2221994810023596789
+    second: SeaEnemies_23
+  - first:
+      213: -1081859738075688283
+    second: SeaEnemies_24
+  - first:
+      213: -2668710992408115940
+    second: SeaEnemies_25
+  - first:
+      213: -6791316030797743515
+    second: SeaEnemies_26
+  - first:
+      213: 7115838194414816090
+    second: SeaEnemies_27
+  - first:
+      213: -3204083952979346082
+    second: SeaEnemies_28
+  - first:
+      213: -7345016752327039567
+    second: SeaEnemies_29
+  - first:
+      213: 8500175767058428948
+    second: SeaEnemies_30
+  - first:
+      213: -3555986936229304199
+    second: SeaEnemies_31
+  - first:
+      213: -1072998524923668486
+    second: SeaEnemies_32
+  - first:
+      213: 7192285546637155133
+    second: SeaEnemies_33
+  - first:
+      213: 1457774240077703525
+    second: SeaEnemies_34
+  - first:
+      213: 681628636886217300
+    second: SeaEnemies_35
+  - first:
+      213: 8233756933150374067
+    second: SeaEnemies_36
+  - first:
+      213: 6390249319325269776
+    second: SeaEnemies_37
+  - first:
+      213: 4565876999316978128
+    second: SeaEnemies_38
+  - first:
+      213: -9213005301836281501
+    second: SeaEnemies_39
+  - first:
+      213: 4960717733432609123
+    second: SeaEnemies_40
+  - first:
+      213: 1058944610911218463
+    second: SeaEnemies_41
+  - first:
+      213: 5234892712001697955
+    second: SeaEnemies_42
+  - first:
+      213: 3202627025958209737
+    second: SeaEnemies_43
+  - first:
+      213: -7474838992532669462
+    second: SeaEnemies_44
+  - first:
+      213: -1628564035304696465
+    second: SeaEnemies_45
+  - first:
+      213: -4732493625668372708
+    second: SeaEnemies_46
+  - first:
+      213: -2783324411107981600
+    second: SeaEnemies_47
+  - first:
+      213: 5467779882490835019
+    second: SeaEnemies_48
+  - first:
+      213: 1540419598715419274
+    second: SeaEnemies_49
+  - first:
+      213: 9090275680227779760
+    second: SeaEnemies_50
+  - first:
+      213: -6461751671471803911
+    second: SeaEnemies_51
+  - first:
+      213: 9126117834609114580
+    second: SeaEnemies_52
+  - first:
+      213: 7720974886979595477
+    second: SeaEnemies_53
+  - first:
+      213: -296674467599677117
+    second: SeaEnemies_54
+  - first:
+      213: 8524154472309671742
+    second: SeaEnemies_55
+  - first:
+      213: 3248998994169788854
+    second: SeaEnemies_56
+  - first:
+      213: 6844694855912826028
+    second: SeaEnemies_57
+  - first:
+      213: 7512417133019784556
+    second: SeaEnemies_58
+  - first:
+      213: 7596340298140167278
+    second: SeaEnemies_59
+  - first:
+      213: -714482782871705529
+    second: SeaEnemies_60
+  - first:
+      213: -8940504031343627976
+    second: SeaEnemies_61
+  - first:
+      213: 459301942884870909
+    second: SeaEnemies_62
+  - first:
+      213: 4747871423952040829
+    second: SeaEnemies_63
+  - first:
+      213: 1710793572487520923
+    second: SeaEnemies_64
+  - first:
+      213: -2419703143752826140
+    second: SeaEnemies_65
+  - first:
+      213: -1421019102323692462
+    second: SeaEnemies_66
+  - first:
+      213: 4799018706617910020
+    second: SeaEnemies_67
+  - first:
+      213: -1669574899403867716
+    second: SeaEnemies_68
+  - first:
+      213: -7925009768772338464
+    second: SeaEnemies_69
+  - first:
+      213: -397918653533999313
+    second: SeaEnemies_70
+  - first:
+      213: -633044072624413574
+    second: SeaEnemies_71
+  - first:
+      213: -2992110037390967129
+    second: SeaEnemies_72
+  - first:
+      213: 8103291998885941300
+    second: SeaEnemies_73
+  - first:
+      213: -8910023959991674774
+    second: SeaEnemies_74
+  - first:
+      213: 2953404519764824490
+    second: SeaEnemies_75
+  - first:
+      213: 2356551421255622146
+    second: SeaEnemies_76
+  - first:
+      213: -5223089974408244395
+    second: SeaEnemies_77
+  - first:
+      213: 4142324862336993298
+    second: SeaEnemies_78
+  - first:
+      213: 4722759635231708759
+    second: SeaEnemies_79
+  - first:
+      213: -577578701327761684
+    second: SeaEnemies_80
+  - first:
+      213: 4679461932204740762
+    second: SeaEnemies_81
+  - first:
+      213: -4435366014947500970
+    second: SeaEnemies_82
+  - first:
+      213: -2336401999859008714
+    second: SeaEnemies_83
+  - first:
+      213: 4243334776802430647
+    second: SeaEnemies_84
+  - first:
+      213: 2103729173875027637
+    second: SeaEnemies_85
+  - first:
+      213: 1968199213244792993
+    second: SeaEnemies_86
+  - first:
+      213: 6822031140812616845
+    second: SeaEnemies_87
+  - first:
+      213: -1526606496862710968
+    second: SeaEnemies_88
+  - first:
+      213: 897991118062160005
+    second: SeaEnemies_89
+  - first:
+      213: 4661214394525649439
+    second: SeaEnemies_90
+  - first:
+      213: -1588725757484684600
+    second: SeaEnemies_91
+  - first:
+      213: -117050947753344853
+    second: SeaEnemies_92
+  - first:
+      213: -7343498029527009574
+    second: SeaEnemies_93
+  - first:
+      213: 667534094705884172
+    second: SeaEnemies_94
+  - first:
+      213: 1250066236395717757
+    second: SeaEnemies_95
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: SeaSlime
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 787
+        width: 227
+        height: 215
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e9b828a84e8e19418b2af306b9a60e5
+      internalID: -47645522
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SandCrab
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 793
+        width: 277
+        height: 194
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7afb579846f5264eb4254ebc23af6f5
+      internalID: -1020197151
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Starfish
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 779
+        width: 280
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1db073a2ab1341145a8f2ca7ea15690b
+      internalID: 1491047528
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HermitCrab
+      rect:
+        serializedVersion: 2
+        x: 1122
+        y: 781
+        width: 291
+        height: 240
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b198c2a3167218d4e97f4f83abb3be98
+      internalID: 932649314
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Jellyfish
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 405
+        width: 248
+        height: 276
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a857fad59aab934894d7f297776cc4a
+      internalID: 40695607
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pufferfish
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 439
+        width: 293
+        height: 226
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53132a0ee5d18ab44b0aa4b1ddb4d24b
+      internalID: 661103606
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MantaRay
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 362
+        width: 312
+        height: 299
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7824a086aea3d946a1dede1fbd4fdb6
+      internalID: -1987069947
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaSnake
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 422
+        width: 277
+        height: 258
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2eb0bed439b5ec428270f11f22b60a0
+      internalID: -1979165235
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CoralTurtle
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 59
+        width: 311
+        height: 269
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5deb49e3804704e4f9929e85d4a813bb
+      internalID: 1715737503
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ReefShark
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 93
+        width: 317
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08338f16ffa38cd4589eda1236e85289
+      internalID: 680745629
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Leviathan
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 33
+        width: 344
+        height: 329
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7b24e50d58abd14aa1e84d2ca8bd4e2
+      internalID: -962752032
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SeaTotem
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 59
+        width: 280
+        height: 265
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5891cd7500501a74da409be28cb2e623
+      internalID: -1654273752
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 2b37bf2d3ed02fe409b067343cd4db84
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CoralTurtle: 1715737503
+      HermitCrab: 932649314
+      Jellyfish: 40695607
+      Leviathan: -962752032
+      MantaRay: -1987069947
+      Pufferfish: 661103606
+      ReefShark: 680745629
+      SandCrab: -1020197151
+      SeaSlime: -47645522
+      SeaSnake: -1979165235
+      SeaTotem: -1654273752
+      Starfish: 1491047528
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

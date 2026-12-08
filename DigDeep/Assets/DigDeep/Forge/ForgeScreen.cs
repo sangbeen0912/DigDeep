@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,6 +30,7 @@ namespace DigDeep.Forge
         ListArea scrolling;
         RectTransform itemsPanel,shopPanel,confirmPanel,codexPanel;
         Text totemStatus;
+        Image totemPlate;
         readonly Text[] chanceValues=new Text[4];
         Text costMoney,costEnergy;
         Image battleOutcomePlate;
@@ -60,7 +62,8 @@ namespace DigDeep.Forge
             canvas.transform.SetParent(transform,false);canvas.renderMode=RenderMode.ScreenSpaceOverlay;
             canvas.GetComponent<CanvasScaler>().uiScaleMode=CanvasScaler.ScaleMode.ConstantPixelSize;
             Root=Node(canvas.transform,"Portrait 480x854",new Rect(0,0,480,854));Root.anchorMin=Root.anchorMax=Root.pivot=new Vector2(.5f,.5f);
-            var backdrop=page==ForgePage.Forge?forgeBackground:page==ForgePage.Map?mapBackground:page==ForgePage.Battle?battleBackground:null;
+            var stageBackground=settings.Stage(Session.Progress.selectedStage)?.battleBackground;
+            var backdrop=page==ForgePage.Forge?forgeBackground:page==ForgePage.Map?mapBackground:page==ForgePage.Battle?(stageBackground!=null?stageBackground:battleBackground):null;
             Box(Root,"Background",new Rect(0,0,480,854),backdrop!=null?Color.white:dark,backdrop);
             if(page==ForgePage.Forge&&forgeBackground!=null)gameObject.AddComponent<ForgeAmbience>().Initialize(Root);
             if(page==ForgePage.Forge)BuildForge();else if(page==ForgePage.Map)BuildMap();else if(page==ForgePage.Battle)BuildBattle();else BuildCodex();
@@ -119,7 +122,8 @@ namespace DigDeep.Forge
                 Label(chanceCard.transform,"Chance title "+i,new Rect(5,4,94,22),chanceTitles[i],14,new Color32(184,204,213,255),TextAnchor.MiddleCenter);
                 chanceValues[i]=Label(chanceCard.transform,"Chance value "+i,new Rect(4,26,96,34),"",22,chanceColors[i],TextAnchor.MiddleCenter);chanceValues[i].fontStyle=FontStyle.Bold;
             }
-            totemStatus=Label(Root,"Permanent totems",new Rect(20,163,440,22),"",13,gold,TextAnchor.MiddleCenter);
+            totemPlate=Frame(Root,"Totem status plate",new Rect(20,160,440,21));
+            totemStatus=Label(Root,"Permanent totems",new Rect(25,160,430,21),"",13,JournalUi.Ink,TextAnchor.MiddleCenter);
             Graphic sword;
             if(ironSword!=null)
             {
@@ -168,9 +172,9 @@ namespace DigDeep.Forge
             }
             route.SetVerticesDirty();
             Frame(Root,"Map legend",new Rect(20,718,440,110));
-            bool complete=Session.StageCleared("field");
-            Label(Root,"Map destination",new Rect(38,728,404,36),complete?"들판 탐험 완료!":"들판",21,gold,TextAnchor.MiddleCenter);
-            Label(Root,"Map instructions",new Rect(38,766,404,54),complete?"완료한 지점을 눌러 도감 보상을 확인하세요.":"구역 지점을 눌러 탐험하세요.",17,Color.white,TextAnchor.MiddleCenter);
+            var next=stages.FirstOrDefault(s=>Session.StageUnlocked(s.id)&&!Session.StageCleared(s.id));
+            Label(Root,"Map destination",new Rect(38,728,404,36),next!=null?next.title:"탐험 완료!",21,gold,TextAnchor.MiddleCenter);
+            Label(Root,"Map instructions",new Rect(38,766,404,54),next!=null?"구역 지점을 눌러 탐험하세요.":"완료한 지점을 눌러 도감 보상을 확인하세요.",17,Color.white,TextAnchor.MiddleCenter);
         }
         void BuildBattle()
         {
@@ -268,7 +272,9 @@ namespace DigDeep.Forge
                 slotCaptions[i].rectTransform.anchoredPosition=new Vector2(item?.icon!=null?43:14,-1);
                 slotCaptions[i].rectTransform.sizeDelta=new Vector2(item?.icon!=null?104:127,40);
             }
-            if(totemStatus!=null)totemStatus.text=Session.TotemMultiplier>1?"들판의 토템 · 성공률 ×1.05 상시 적용":"";
+            if(totemPlate!=null)totemPlate.gameObject.SetActive(Session.TotemMultiplier>1);
+            if(totemStatus!=null)totemStatus.text=Session.TotemMultiplier>1?
+                string.Join(" · ",(settings.totems??Array.Empty<ForgeTotemDefinition>()).Where(t=>t!=null&&Session.OwnsTotem(t.id)).Select(t=>t.title))+" · 성공률 ×"+Session.TotemMultiplier.ToString("0.####") : "";
             if(costMoney!=null){costMoney.text=Session.EnhancementMoney<0?"완료":Session.EnhancementMoney.ToString("N0")+"원";costEnergy.text=Session.EnhancementEnergy<0?"—":GameSettings.FormatEnergy(Session.EnhancementEnergy);}
             if(status!=null)status.text=Session.Progress.swordLevel>=settings.maximumSwordLevel?"최고 강화에 도달했어요.":!Session.EnhancementConfigured?"강화 수치를 준비 중이에요.":Session.CanEnhance?"준비가 되면 강화하기를 눌러주세요.":"강화에 필요한 재화를 확인하세요.";
             foreach(var row in itemRows)row.Caption.text="보유 "+Session.Stock(row.Item.id)+"개"+(Session.IsArmed(row.Item.id)?" · 선택됨":"");

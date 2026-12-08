@@ -22,6 +22,10 @@ MonoBehaviour:
     title: "\uB4E4\uD310\uC758 \uD1A0\uD15C"
     icon: {fileID: -1466793817, guid: c431e3c04f1372149ac6707869df1fe9, type: 3}
     successBonus: 0.05
+  - id: sea-totem
+    title: "\uBC14\uB2E4\uC758 \uD1A0\uD15C"
+    icon: {fileID: -1654273752, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    successBonus: 0.05
   enhancementRules:
   - level: 0
     normal:
@@ -292,6 +296,7 @@ MonoBehaviour:
     title: "\uB4E4\uD310"
     requiredBoss:
     boss: field-guardian
+    battleBackground: {fileID: 0}
     monsters:
     - field-leaf
     - field-snail
@@ -303,6 +308,22 @@ MonoBehaviour:
     - field-dog
     - field-beetle
     - field-stag
+  - id: sea
+    title: "\uBC14\uB2E4"
+    requiredBoss: field-guardian
+    boss: sea-leviathan
+    battleBackground: {fileID: 710713884, guid: 20a1cc23dfd8cd5438faafc44b09a59d, type: 3}
+    monsters:
+    - sea-slime
+    - sea-crab
+    - sea-star
+    - sea-hermit
+    - sea-jelly
+    - sea-puffer
+    - sea-ray
+    - sea-snake
+    - sea-turtle
+    - sea-shark
   monsters:
   - id: field-leaf
     title: "\uD480\uC78E \uC2AC\uB77C\uC784"
@@ -433,6 +454,138 @@ MonoBehaviour:
     firstReward:
       configured: 1
       totemId: field-totem
+      money: 0
+      energyTenths: 0
+      items: []
+  - id: sea-slime
+    title: "\uBB3C\uBC29\uC6B8 \uC2AC\uB77C\uC784"
+    image: {fileID: -47645522, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 13
+    rarity: 0
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 0
+      items: []
+  - id: sea-crab
+    title: "\uBAA8\uB798\uAC8C"
+    image: {fileID: -1020197151, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 13
+    rarity: 0
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 0
+      items: []
+  - id: sea-star
+    title: "\uBD88\uAC00\uC0AC\uB9AC"
+    image: {fileID: 1491047528, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 13
+    rarity: 0
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 0
+      items: []
+  - id: sea-hermit
+    title: "\uC18C\uB77C\uAC8C"
+    image: {fileID: 932649314, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 13
+    rarity: 0
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 0
+      items: []
+  - id: sea-jelly
+    title: "\uD574\uD30C\uB9AC"
+    image: {fileID: 40695607, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 13
+    rarity: 0
+    minimumSwordLevel: 3
+    firstReward:
+      configured: 1
+      totemId:
+      money: 135
+      energyTenths: 0
+      items: []
+  - id: sea-puffer
+    title: "\uAC00\uC2DC\uBCF5\uC5B4"
+    image: {fileID: 661103606, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 15
+    rarity: 1
+    minimumSwordLevel: 4
+    firstReward:
+      configured: 1
+      totemId:
+      money: 225
+      energyTenths: 20
+      items: []
+  - id: sea-ray
+    title: "\uD478\uB978 \uAC00\uC624\uB9AC"
+    image: {fileID: -1987069947, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 16
+    rarity: 1
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 30
+      items: []
+  - id: sea-snake
+    title: "\uBC14\uB2E4\uBC40"
+    image: {fileID: -1979165235, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 16
+    rarity: 1
+    minimumSwordLevel: 5
+    firstReward:
+      configured: 1
+      totemId:
+      money: 345
+      energyTenths: 30
+      items: []
+  - id: sea-turtle
+    title: "\uC0B0\uD638 \uAC70\uBD81"
+    image: {fileID: 1715737503, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 18
+    rarity: 2
+    minimumSwordLevel: 6
+    firstReward:
+      configured: 1
+      totemId:
+      money: 525
+      energyTenths: 44
+      items: []
+  - id: sea-shark
+    title: "\uB09C\uD3ED \uC0C1\uC5B4"
+    image: {fileID: 680745629, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 19
+    rarity: 2
+    minimumSwordLevel: 6
+    firstReward:
+      configured: 1
+      totemId:
+      money: 525
+      energyTenths: 44
+      items: []
+  - id: sea-leviathan
+    title: "\uB808\uBE44\uC544\uD0C4"
+    image: {fileID: -962752032, guid: 81384b513f30efc41b3e0514fc3b8f82, type: 3}
+    health: 25
+    rarity: 3
+    minimumSwordLevel: 7
+    firstReward:
+      configured: 1
+      totemId: sea-totem
       money: 0
       energyTenths: 0
       items: []

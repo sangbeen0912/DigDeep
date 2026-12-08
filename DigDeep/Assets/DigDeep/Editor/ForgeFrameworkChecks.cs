@@ -44,14 +44,14 @@ namespace DigDeep.Editor
         static void Unconfigured(ForgeSettings s,GameSettings mining)
         {
             Check(s.enhancementMoney==10&&s.enhancementEnergyTenths==1&&s.maximumSwordLevel==20&&s.enhancementRules.Length==20&&s.swordDamageByLevel.Length==21,"authorized prototype costs, twenty levels and sword damage are configured");
-            Check(s.monsters.Length==11&&s.stages.Length==1&&s.stages[0].id=="field"&&s.stages[0].monsters.Length==10&&!string.IsNullOrEmpty(s.stages[0].boss),"one real prototype field with ten field monsters and a boss");
+            Check(s.monsters.Length==22&&s.stages.Length==2&&s.stages[0].id=="field"&&s.stages[0].monsters.Length==10&&!string.IsNullOrEmpty(s.stages[0].boss),"field and sea registered with ten field monsters and a boss");
             Check(s.items.Length==3&&s.items.All(i=>i.moneyPrice>0),"three scrolls have prototype shop prices");
             var missing=ScriptableObject.CreateInstance<ForgeSettings>();missing.monsters=s.monsters;
             var run=new ForgeSession(missing,Data(mining),_=>true,1);string before=JsonUtility.ToJson(run.Data);
             Check(!run.CanEnhance&&!run.Enhance(out _)&&!run.CanAttack&&!run.Attack(out _)&&!run.Buy("protection")&&before==JsonUtility.ToJson(run.Data),"unconfigured actions never spend resources");
             UnityEngine.Object.DestroyImmediate(missing);
             var paths=EditorBuildSettings.scenes.Where(x=>x.enabled).Select(x=>x.path).ToArray();
-            Check(paths[0]==DigDeepSetup.ScenePath&&ForgeNavigation.AdventureScenes.All(n=>paths.Contains(ForgeNavigation.ScenePath(n))),"mining plus four real scenes registered");
+            Check(paths[0]==TitleScreenSetup.ScenePath&&paths.Contains(DigDeepSetup.ScenePath)&&ForgeNavigation.AdventureScenes.All(n=>paths.Contains(ForgeNavigation.ScenePath(n))),"title, mining and four adventure scenes registered");
         }
         static void Enhancement(ForgeSettings s,GameSettings mining)
         {

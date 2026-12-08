@@ -12,7 +12,7 @@ namespace DigDeep.Editor
         {
             var s=AssetDatabase.LoadAssetAtPath<ForgeSettings>("Assets/DigDeep/Forge/ForgeSettings.asset");var mine=AssetDatabase.LoadAssetAtPath<GameSettings>("Assets/DigDeep/GameSettings.asset");count=0;
             Check(s.items.All(x=>x.moneyPrice==100),"all scrolls cost 100");
-            Check(s.monsters.Length==11&&s.monsters.Count(x=>x.rarity==MonsterRarity.Common)==5&&s.monsters.Count(x=>x.rarity==MonsterRarity.Rare)==3&&s.monsters.Count(x=>x.rarity==MonsterRarity.Epic)==2,"five common, three rare, two epic and boss");
+            Check(s.monsters.Count(x=>x.id.StartsWith("field-"))==11&&s.monsters.Count(x=>x.id.StartsWith("field-")&&x.rarity==MonsterRarity.Common)==5&&s.monsters.Count(x=>x.id.StartsWith("field-")&&x.rarity==MonsterRarity.Rare)==3&&s.monsters.Count(x=>x.id.StartsWith("field-")&&x.rarity==MonsterRarity.Epic)==2,"five common, three rare, two epic and boss");
             for(int i=0;i<20;i++)
             {
                 foreach(float multiplier in new[]{1f,1.05f})foreach(bool boosted in new[]{false,true}){var r=s.Rates(i,boosted,multiplier);Check(r!=null&&r.Valid&&Mathf.Approximately(r.success,Mathf.Min(100,ForgeBalanceSetup.Success[i]*multiplier+(boosted?10:0))),"totem before additive scroll at level "+i);}
@@ -22,7 +22,7 @@ namespace DigDeep.Editor
             foreach(var m in s.monsters)
             {
                 Check(s.SwordDamage(m.minimumSwordLevel)>=m.health&&(m.minimumSwordLevel==0||s.SwordDamage(m.minimumSwordLevel-1)<m.health),"minimum sword threshold "+m.id);
-                if(m.rarity==MonsterRarity.Boss)Check(m.firstReward.money==0&&m.firstReward.energyTenths==0&&m.firstReward.items.Length==0&&m.firstReward.totemId=="field-totem","boss only grants totem");
+                if(m.rarity==MonsterRarity.Boss)Check(m.firstReward.money==0&&m.firstReward.energyTenths==0&&m.firstReward.items.Length==0&&s.Totem(m.firstReward.totemId)!=null,"boss only grants totem");
                 else Check(m.firstReward.money==ForgeBalanceSetup.Money.Take(m.minimumSwordLevel).Sum()*3&&m.firstReward.energyTenths==(m.rarity==MonsterRarity.Common?0:ForgeBalanceSetup.Energy.Take(m.minimumSwordLevel).Sum()*2)&&m.firstReward.items.Length==0,"new first reward replaces old scroll reward "+m.id);
             }
             var data=ProgressData.Initial(mine,1000);data.energyTenths=1000;data.forge.swordLevel=3;data.forge.discovered.Add("field-guardian");var claim=new ForgeSession(s,data,_=>true);

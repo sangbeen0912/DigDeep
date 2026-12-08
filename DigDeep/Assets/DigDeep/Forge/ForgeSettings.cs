@@ -54,6 +54,7 @@ namespace DigDeep.Forge
     [Serializable] public sealed class HuntStageDefinition
     {
         public string id, title, requiredBoss, boss;
+        public Sprite battleBackground;
         public string[] monsters = Array.Empty<string>();
     }
     [CreateAssetMenu(menuName = "DigDeep/Forge Settings")]
