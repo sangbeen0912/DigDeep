@@ -142,6 +142,39 @@
           ".validate": false
         }
       }
+    },
+    "events": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$event": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['name','session','time','event_id','seq','environment','version']) && newData.child('event_id').val() === $event",
+          "name": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,48}$/)"
+          },
+          "session": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "event_id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{32}$/)"
+          },
+          "seq": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() > 0 && newData.val() <= 2147483647"
+          },
+          "environment": {
+            ".validate": "newData.val() === 'production' || newData.val() === 'development'"
+          },
+          "version": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "$other": {
+            ".validate": "newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 128)"
+          }
+        }
+      }
     }
   }
 }

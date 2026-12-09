@@ -43,7 +43,13 @@ namespace DigDeep.Forge
         public bool CanBuy(string id)
         { var item = Settings.Item(id); return item != null && item.purchasable && item.moneyPrice >= 0 && Data.money >= item.moneyPrice && Stock(id) < int.MaxValue; }
         public bool Buy(string id)
-        { if (!CanBuy(id)) return false; var next = Clone(Data); next.money -= Settings.Item(id).moneyPrice; StockDelta(next.forge, id, 1); return Commit(next); }
+        {
+            if (!CanBuy(id)) return false;
+            int cost = Settings.Item(id).moneyPrice;
+            var next = Clone(Data); next.money -= cost; StockDelta(next.forge, id, 1);
+            if (!Commit(next)) return false;
+            DummyAnalytics.LogEvent("coin_spend", "amount", cost, "where", "scroll_purchase", "item", id); return true;
+        }
         public int EnhancementMoney => Settings.MoneyCost(Progress.swordLevel);
         public int EnhancementEnergy => Settings.EnergyCost(Progress.swordLevel);
         public bool OwnsTotem(string id) => !string.IsNullOrEmpty(id)&&Progress.claimedRewards.Exists(m=>Settings.Monster(m)?.firstReward?.totemId==id);
@@ -59,10 +65,13 @@ namespace DigDeep.Forge
             if (prevented) outcome = EnhancementOutcome.Maintain;
             int level = Progress.swordLevel;
             int after = outcome == EnhancementOutcome.Success ? Math.Min(Settings.maximumSwordLevel,level + (HasEffect(ForgeItemEffect.DoubleSuccess) ? 2 : 1)) : outcome == EnhancementOutcome.Damage ? Math.Max(0, level - 1) : outcome == EnhancementOutcome.Destroy ? 0 : level;
-            var next = Clone(Data); next.money -= EnhancementMoney; next.energyTenths -= EnhancementEnergy;
+            int cost = EnhancementMoney, energy = EnhancementEnergy;
+            var next = Clone(Data); next.money -= cost; next.energyTenths -= energy;
             foreach (string id in next.forge.armedItems) StockDelta(next.forge, id, -1);
             next.forge.armedItems.Clear(); next.forge.swordLevel = after;
             if (!Commit(next)) return false;
+            DummyAnalytics.Log("coin_spend", "amount", cost, "where", "sword_enhance");
+            DummyAnalytics.LogEvent("forge_enhance", "before", level, "after", after, "outcome", outcome.ToString().ToLowerInvariant(), "energy_tenths", energy, "protected", prevented);
             result = new SwordEnhancementResult { outcome = outcome, before = level, after = after, protectedResult = prevented }; return true;
         }
         public bool StageCleared(string id)
@@ -86,13 +95,16 @@ namespace DigDeep.Forge
                 if (choices.Count > 0) p.currentEnemy = choices[random.Next(choices.Count)];
                 else if (Array.TrueForAll(stage.monsters ?? Array.Empty<string>(), p.defeated.Contains) && !string.IsNullOrEmpty(stage.boss) && !p.defeated.Contains(stage.boss) && Settings.Monster(stage.boss) != null) p.currentEnemy = stage.boss;
             }
-            bool saved = Commit(next); if (saved) attackTaken = false; return saved;
+            bool saved = Commit(next);
+            if (saved) { attackTaken = false; DummyAnalytics.Log("hunt_enter", "stage", id); }
+            return saved;
         }
         public bool CanAttack => !attackTaken && CurrentMonster != null && CurrentMonster.health > 0 && !float.IsInfinity(CurrentMonster.health) && Settings.SwordDamage(Progress.swordLevel) > 0 && !float.IsInfinity(Settings.SwordDamage(Progress.swordLevel));
         public bool Attack(out HuntAttackResult result)
         {
             result = null; if (!CanAttack) return false;
-            var monster = CurrentMonster; float hp = Mathf.Max(0, monster.health - Settings.SwordDamage(Progress.swordLevel));
+            int sword = Progress.swordLevel;
+            var monster = CurrentMonster; float hp = Mathf.Max(0, monster.health - Settings.SwordDamage(sword));
             var next = Clone(Data); next.forge.swordLevel = 0;
             if (hp == 0)
             {
@@ -102,6 +114,9 @@ namespace DigDeep.Forge
             }
             // Failure keeps the encounter, not its damaged HP. The next attempt starts at full health.
             if (!Commit(next)) return false;
+            bool boss = Settings.Stage(Progress.selectedStage)?.boss == monster.id;
+            DummyAnalytics.LogEvent("hunt_result", "stage", Progress.selectedStage, "monster", monster.id, "success", hp == 0, "sword_level", sword, "boss", boss);
+            if (boss && hp == 0) DummyAnalytics.Log("boss_kill", "stage", Progress.selectedStage, "monster", monster.id);
             attackTaken = true; result = new HuntAttackResult { monster = monster, remainingHealth = hp, killed = hp == 0 }; return true;
         }
         public bool CanClaim(string id)
@@ -125,7 +140,10 @@ namespace DigDeep.Forge
             var next = Clone(Data); var reward = Settings.Monster(id).firstReward;
             next.money += reward.money; next.energyTenths += reward.energyTenths;
             foreach (var item in reward.items ?? Array.Empty<ForgeItemStock>()) StockDelta(next.forge, item.id, item.count);
-            next.forge.claimedRewards.Add(id); return Commit(next);
+            next.forge.claimedRewards.Add(id);
+            if (!Commit(next)) return false;
+            if (!string.IsNullOrEmpty(reward.totemId)) DummyAnalytics.Log("totem_claim", "totem", reward.totemId, "monster", id);
+            return true;
         }
     }
 }

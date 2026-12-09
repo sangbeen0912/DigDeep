@@ -19,7 +19,10 @@ namespace DigDeep
         bool tapPending, holding;
         int holdHits;
         Vector2Int? pendingDrop;
-        public TutorialFlow(GameManager owner) { game = owner; }
+        int recordedControls, recordedMenus;
+        bool recordedSwitch;
+        public TutorialFlow(GameManager owner)
+        { game = owner; recordedControls = Data.controlsStep; recordedMenus = Data.menuStep; recordedSwitch = Data.switchDone; }
         TutorialProgress Data => game.Session.Tutorial;
         public TutorialPrompt Prompt
         {
@@ -124,6 +127,16 @@ namespace DigDeep
             if (wasSwitchPrompt && game.Session.CanMine && !Data.switchDone) { Data.switchDone = true; Save(); game.View.ShowNotice("다른 곡괭이로 계속 채굴할 수 있어요.", false); }
         }
         public void CancelGesture() { tapPending = holding = false; holdHits = 0; pendingDrop = null; }
-        void Save() => game.SaveGrowth();
+        void Save()
+        {
+            game.SaveGrowth();
+            if (!string.IsNullOrEmpty(game.SaveWarning)) return;
+            for (int step = recordedControls + 1; step <= Data.controlsStep; step++)
+                DummyAnalytics.Log("tutorial_step", "area", "controls", "step", step);
+            for (int step = recordedMenus + 1; step <= Data.menuStep; step++)
+                DummyAnalytics.Log("tutorial_step", "area", "menus", "step", step);
+            if (!recordedSwitch && Data.switchDone) DummyAnalytics.Log("tutorial_step", "area", "switch", "step", 1);
+            recordedControls = Data.controlsStep; recordedMenus = Data.menuStep; recordedSwitch = Data.switchDone;
+        }
     }
 }

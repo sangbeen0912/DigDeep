@@ -36,6 +36,7 @@ namespace DigDeep
                 yield return cloud.Resolve(local.Value);
             }
             if (!cloud.Ready) { screen.SetLoginState(TitleLoginState.Error, cloud.Error); running = false; yield break; }
+            DummyAnalytics.Init(session.UserId, session.IdToken);
             SceneManager.LoadScene(Forge.ForgeNavigation.Mining);
         }
     }

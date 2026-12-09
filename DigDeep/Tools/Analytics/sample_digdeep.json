@@ -1,0 +1,283 @@
+{
+  "note": "EXAMPLE ONLY: synthetic development events, not actual users or revenue",
+  "events": {
+    "sample_a": {
+      "00000000000000000000000000000001": {
+        "name": "session_start",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000001",
+        "seq": 1,
+        "time": 1796741940000,
+        "environment": "development"
+      },
+      "00000000000000000000000000000002": {
+        "name": "game_start",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000002",
+        "seq": 2,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_a"
+      },
+      "00000000000000000000000000000003": {
+        "name": "game_over",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000003",
+        "seq": 3,
+        "time": 1796741940000,
+        "environment": "development",
+        "score": 15,
+        "reason": "regroup",
+        "run": "run_a"
+      },
+      "00000000000000000000000000000004": {
+        "name": "reward_offer",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000004",
+        "seq": 4,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_a"
+      },
+      "00000000000000000000000000000005": {
+        "name": "reward_select",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000005",
+        "seq": 5,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_a"
+      },
+      "00000000000000000000000000000006": {
+        "name": "reward_claim",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000006",
+        "seq": 6,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_a",
+        "source": "pass"
+      },
+      "00000000000000000000000000000007": {
+        "name": "forge_enhance",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000007",
+        "seq": 7,
+        "time": 1796741940000,
+        "environment": "development",
+        "before": 0,
+        "after": 1,
+        "outcome": "success"
+      },
+      "00000000000000000000000000000008": {
+        "name": "hunt_enter",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000008",
+        "seq": 8,
+        "time": 1796741940000,
+        "environment": "development",
+        "stage": "meadow"
+      },
+      "00000000000000000000000000000009": {
+        "name": "hunt_result",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000009",
+        "seq": 9,
+        "time": 1796741940000,
+        "environment": "development",
+        "stage": "meadow",
+        "success": true
+      },
+      "00000000000000000000000000000010": {
+        "name": "boss_kill",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000010",
+        "seq": 10,
+        "time": 1796741940000,
+        "environment": "development",
+        "stage": "meadow"
+      },
+      "00000000000000000000000000000011": {
+        "name": "purchase",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000011",
+        "seq": 11,
+        "time": 1796741940000,
+        "environment": "development",
+        "product": "resource_pack",
+        "state": "Pending",
+        "transaction": "p1",
+        "amount": 99000,
+        "is_test_purchase": true,
+        "currency": "KRW"
+      },
+      "00000000000000000000000000000012": {
+        "name": "purchase",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000012",
+        "seq": 12,
+        "time": 1796741940000,
+        "environment": "development",
+        "product": "resource_pack",
+        "state": "Success",
+        "transaction": "p1",
+        "amount": 99000,
+        "is_test_purchase": true,
+        "currency": "KRW"
+      },
+      "00000000000000000000000000000013": {
+        "name": "purchase",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000013",
+        "seq": 13,
+        "time": 1796741940000,
+        "environment": "development",
+        "product": "resource_pack",
+        "state": "Success",
+        "transaction": "p1",
+        "amount": 99000,
+        "is_test_purchase": true,
+        "currency": "KRW"
+      },
+      "00000000000000000000000000000014": {
+        "name": "coin_spend",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000014",
+        "seq": 14,
+        "time": 1796741940000,
+        "environment": "development",
+        "where": "sword_enhance",
+        "amount": 500
+      },
+      "00000000000000000000000000000015": {
+        "name": "tutorial_step",
+        "session": "Ssample_a",
+        "event_id": "00000000000000000000000000000015",
+        "seq": 15,
+        "time": 1796741940000,
+        "environment": "development",
+        "area": "controls",
+        "step": 1
+      },
+      "00000000000000000000000000000016": {
+        "name": "session_start",
+        "session": "Snext",
+        "event_id": "00000000000000000000000000000016",
+        "seq": 16,
+        "time": 1796742060000,
+        "environment": "development"
+      }
+    },
+    "sample_b": {
+      "00000000000000000000000000000017": {
+        "name": "boss_kill",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000017",
+        "seq": 17,
+        "time": 1796741940000,
+        "environment": "development",
+        "stage": "meadow"
+      },
+      "00000000000000000000000000000018": {
+        "name": "forge_enhance",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000018",
+        "seq": 18,
+        "time": 1796741940000,
+        "environment": "development",
+        "before": 3,
+        "after": 2,
+        "outcome": "damage"
+      },
+      "00000000000000000000000000000019": {
+        "name": "session_start",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000019",
+        "seq": 19,
+        "time": 1796741940000,
+        "environment": "development"
+      },
+      "00000000000000000000000000000020": {
+        "name": "game_start",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000020",
+        "seq": 20,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000021": {
+        "name": "game_over",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000021",
+        "seq": 21,
+        "time": 1796741940000,
+        "environment": "development",
+        "score": 5,
+        "reason": "exhausted",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000022": {
+        "name": "reward_offer",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000022",
+        "seq": 22,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000023": {
+        "name": "reward_select",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000023",
+        "seq": 23,
+        "time": 1796741940000,
+        "environment": "development",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000024": {
+        "name": "ad_show",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000024",
+        "seq": 24,
+        "time": 1796741940000,
+        "environment": "development",
+        "kind": "rewarded",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000025": {
+        "name": "ad_reward",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000025",
+        "seq": 25,
+        "time": 1796741940000,
+        "environment": "development",
+        "reward": "minerals_1_5",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000026": {
+        "name": "reward_claim",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000026",
+        "seq": 26,
+        "time": 1796741940000,
+        "environment": "development",
+        "source": "ad",
+        "run": "run_b"
+      },
+      "00000000000000000000000000000027": {
+        "name": "purchase",
+        "session": "Ssample_b",
+        "event_id": "00000000000000000000000000000027",
+        "seq": 27,
+        "time": 1796741940000,
+        "environment": "development",
+        "product": "no_interstitial",
+        "state": "Failed",
+        "amount": 3300,
+        "is_test_purchase": true,
+        "currency": "KRW"
+      }
+    }
+  }
+}

@@ -15,9 +15,10 @@ namespace DigDeep
     {
         public readonly string Id, Title, Description, Price;
         public readonly bool Consumable;
+        public readonly int Amount;
         public TestProduct(string id, string title, string description, int price, bool consumable = false)
         {
-            Id = id; Title = title; Description = description;
+            Id = id; Title = title; Description = description; Amount = price;
             Price = price.ToString("N0", CultureInfo.InvariantCulture) + "원";
             Consumable = consumable;
         }
@@ -91,6 +92,7 @@ namespace DigDeep
         string requestBody;
         long requestCode;
         bool transactionActive;
+        string checkoutId;
         readonly HashSet<string> audited = new HashSet<string>();
         readonly Queue<PurchaseReceipt> audit = new Queue<PurchaseReceipt>();
 
@@ -102,14 +104,16 @@ namespace DigDeep
             if (!Ready || BlocksInput) return;
             Selected = Array.Find(Products, p => p.Id == id);
             if (Selected == null) return;
+            checkoutId = Guid.NewGuid().ToString("N");
             Status = "시험 결제입니다. 실제 요금은 청구되지 않아요.";
-            if (Owns(id)) { Selected = null; SetState(PurchaseState.AlreadyOwned, "이미 구매한 상품이에요."); }
+            if (Owns(id)) { Selected = null; ReportPurchase(id, PurchaseState.AlreadyOwned, checkoutId); SetState(PurchaseState.AlreadyOwned, "이미 구매한 상품이에요."); }
             else if (HasPending(id)) { Selected = null; SetState(PurchaseState.Pending, "결제 대기 중이에요. 완료되면 자동 반영됩니다."); }
             Changed?.Invoke();
         }
         public void Cancel()
         {
             if (Busy || !HasDialog) return;
+            ReportPurchase(Selected.Id, PurchaseState.Cancelled, checkoutId);
             Selected = null;
             SetState(PurchaseState.Cancelled, "결제를 취소했어요.");
         }
@@ -122,11 +126,21 @@ namespace DigDeep
             if (!Ready || Busy || Selected == null) return;
             var product = Selected;
             Selected = null;
-            if (testMode == PurchaseTestMode.AlwaysFail) { SetState(PurchaseState.Failed, "시험 결제가 실패했어요. 재화를 지급하지 않았습니다."); return; }
+            if (testMode == PurchaseTestMode.AlwaysFail) { ReportPurchase(product.Id, PurchaseState.Failed, checkoutId); SetState(PurchaseState.Failed, "시험 결제가 실패했어요. 재화를 지급하지 않았습니다."); return; }
             StartCoroutine(Buy(product, testMode == PurchaseTestMode.Pending));
         }
 
         void SetState(PurchaseState state, string message) { LastState = state; Status = message; Changed?.Invoke(); }
+
+        void ReportPurchase(string productId, PurchaseState state, string transaction, bool once = false)
+        {
+            var product = Array.Find(Products, p => p.Id == productId);
+            if (product == null) return;
+            object[] fields = { "product", productId, "state", state.ToString(), "transaction", transaction,
+                "amount", product.Amount, "currency", "KRW", "is_test_purchase", true };
+            if (once) DummyAnalytics.LogOnce("purchase", transaction + ":" + state, fields);
+            else DummyAnalytics.LogEvent("purchase", fields);
+        }
 
         IEnumerator Connect()
         {
@@ -165,7 +179,7 @@ namespace DigDeep
         {
             Busy = true;
             transactionActive = true;
-            var id = Guid.NewGuid().ToString("N");
+            var id = checkoutId ?? Guid.NewGuid().ToString("N");
             bool saved = false;
             for (int attempt = 0; attempt < 4; attempt++)
             {
@@ -174,7 +188,7 @@ namespace DigDeep
                 yield return ReadWallet();
                 if (!requestOk) break;
                 if (!product.Consumable && Wallet.Owns(product.Id))
-                { Busy = transactionActive = false; SetState(PurchaseState.AlreadyOwned, "이미 구매한 상품이에요."); yield break; }
+                { Busy = transactionActive = false; ReportPurchase(product.Id, PurchaseState.AlreadyOwned, id); SetState(PurchaseState.AlreadyOwned, "이미 구매한 상품이에요."); yield break; }
                 if (Wallet.receipts.Exists(r => r.id != id && r.product == product.Id && !r.completed))
                 { Busy = transactionActive = false; SetState(PurchaseState.Pending, "결제 대기 중이에요. 완료되면 자동 반영됩니다."); yield break; }
                 var receipt = Wallet.receipts.Find(r => r.id == id);
@@ -198,6 +212,7 @@ namespace DigDeep
             }
             Busy = false;
             transactionActive = false;
+            ReportPurchase(product.Id, saved ? (pending ? PurchaseState.Pending : PurchaseState.Success) : PurchaseState.Failed, id, saved);
             SetState(saved ? (pending ? PurchaseState.Pending : PurchaseState.Success) : PurchaseState.Failed,
                 saved ? (pending ? "결제 대기 중이에요. 승인되면 자동 지급됩니다." : "구매 완료! 상품을 반영했습니다.") : "서버에서 구매를 확인하지 못했어요. 연결 후 다시 확인합니다.");
         }
@@ -222,7 +237,12 @@ namespace DigDeep
             Busy = false;
             transactionActive = false;
             if (!saved) Ready = false;
-            if (saved) SetState(PurchaseState.Success, "대기 중이던 결제가 완료됐어요.");
+            if (saved)
+            {
+                var receipt = Wallet.receipts.Find(r => r.id == id);
+                if (receipt != null) ReportPurchase(receipt.product, PurchaseState.Success, id, true);
+                SetState(PurchaseState.Success, "대기 중이던 결제가 완료됐어요.");
+            }
         }
 
         public void UseRewardSkip(Action<bool> completed)

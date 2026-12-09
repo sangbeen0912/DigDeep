@@ -24,6 +24,9 @@ namespace DigDeep
         public TestPurchases Purchases { get; private set; }
         AdStats adStats;
         bool resultCounted, rewardedShownOnResult;
+        bool rewardOffered;
+        string analyticsRun, endReason = "exhausted";
+        string AnalyticsRun => analyticsRun ?? "";
         bool InterstitialDue => Session.CompletedAdRuns > 0 && Session.CompletedAdRuns % 3 == 0;
         public bool CanWatchReward => Modal == GameModal.None && Session.State == SessionState.GameOver
             && Session.Tutorial.controlsStep == 4 && Session.HasBonusEligibleRunMinerals
@@ -97,6 +100,7 @@ namespace DigDeep
         void CountAdImpression(bool rewarded)
         {
             if (!rewarded) adStats.Count(false);
+            DummyAnalytics.LogEvent("ad_show", "kind", rewarded ? "rewarded" : "interstitial", "run", AnalyticsRun);
         }
 
         void OnSessionChanged()
@@ -104,16 +108,22 @@ namespace DigDeep
             MenuRevision++;
             if (Session.State != SessionState.GameOver)
             {
-                resultCounted = rewardedShownOnResult = false;
+                resultCounted = rewardedShownOnResult = rewardOffered = false;
                 return;
             }
             if (resultCounted) return;
             resultCounted = true;
             Session.CountCompletedAdRun();
+            DummyAnalytics.LogEvent("game_over", "score", Session.Deepest, "reason", endReason, "run", AnalyticsRun);
         }
 
         void Update()
         {
+            if (!rewardOffered && CanWatchReward)
+            {
+                rewardOffered = true;
+                DummyAnalytics.LogEvent("reward_offer", "run", AnalyticsRun, "source", UsesRewardSkip ? "pass" : "ad");
+            }
             if (!IsSwinging || Modal != GameModal.None || (Ads != null && Ads.IsShowing) || Purchases.BlocksInput) return;
             float progress = SwingProgress;
             if (!impactDone && progress >= StrikeImpactProgress)
@@ -164,7 +174,12 @@ namespace DigDeep
         }
         public void DropOutsideField() { StopMining(); View.ShowNotice("이동 범위를 벗어났어요."); }
         public void SelectPick(int index) { if (Modal != GameModal.None || !Tutorial.AllowsAction("pick" + index)) return; bool switching = Tutorial.Prompt == TutorialPrompt.Switch; StopMining(); if (Session.Select(index)) Tutorial.PickSelected(switching); }
-        public void Play() { if (Modal != GameModal.None || !Tutorial.AllowsAction("play")) return; StopMining(); Session.Start(); Tutorial.PlayStarted(); }
+        public void Play()
+        {
+            if (Modal != GameModal.None || Session.State != SessionState.Ready || !Tutorial.AllowsAction("play")) return;
+            StopMining(); analyticsRun = System.Guid.NewGuid().ToString("N"); endReason = "exhausted";
+            Session.Start(); DummyAnalytics.LogEvent("game_start", "run", AnalyticsRun); Tutorial.PlayStarted();
+        }
         public void Restart()
         {
             if (Modal != GameModal.None || Session.State != SessionState.GameOver || !Tutorial.AllowsAction("restart") || (Ads != null && Ads.IsShowing)) return;
@@ -176,6 +191,7 @@ namespace DigDeep
         {
             if (Modal != GameModal.None || Session.State != SessionState.Playing || !Tutorial.AllowsAction("regroup") || (Ads != null && Ads.IsShowing)) return;
             CancelInput();
+            endReason = "regroup";
             Session.EndRun();
         }
 
@@ -196,6 +212,12 @@ namespace DigDeep
         void WatchReward()
         {
             if (!CanWatchReward) return;
+            if (!rewardOffered)
+            {
+                rewardOffered = true;
+                DummyAnalytics.LogEvent("reward_offer", "run", AnalyticsRun, "source", UsesRewardSkip ? "pass" : "ad");
+            }
+            DummyAnalytics.LogEvent("reward_select", "run", AnalyticsRun, "source", UsesRewardSkip ? "pass" : "ad");
             CancelInput();
             if (UsesRewardSkip)
             {
@@ -204,7 +226,8 @@ namespace DigDeep
                     if (!ok) { View.ShowNotice("보상 사용을 확인하지 못했어요. 잠시 후 다시 시도해 주세요."); return; }
                     rewardedShownOnResult = true;
                     Session.StartRewardedAdCooldown();
-                    if (Session.GrantRunMineralBonus()) ReturnToReady();
+                    if (Session.GrantRunMineralBonus())
+                    { DummyAnalytics.LogEvent("reward_claim", "source", "pass", "run", AnalyticsRun); ReturnToReady(); }
                 });
                 return;
             }
@@ -217,6 +240,8 @@ namespace DigDeep
         {
             if (!earned || !Session.GrantRunMineralBonus()) return;
             adStats?.Count(true);
+            DummyAnalytics.LogEvent("ad_reward", "reward", "minerals_1_5", "run", AnalyticsRun);
+            DummyAnalytics.LogEvent("reward_claim", "source", "ad", "run", AnalyticsRun);
             ReturnToReady();
             View.ShowNotice("이번 판 광물 보너스를 받았어요.", false);
         }
@@ -251,6 +276,7 @@ namespace DigDeep
                 if (!store.Reset(initial)) return;
                 Session.GrowthChanged -= SaveGrowth; Session.Impact -= View.OnImpact; Session.RecordBroken -= View.OnRecordBroken; Session.Exploded -= View.OnExplosion; Session.Impact -= Tutorial.OnImpact; Session.Changed -= Tutorial.StateChanged; Session.Changed -= OnSessionChanged;
                 Session = new MiningSession(settings, initial);
+                Tutorial = new TutorialFlow(this);
                 resultCounted = rewardedShownOnResult = false;
                 Session.GrowthChanged += SaveGrowth; Session.Impact += View.OnImpact; Session.RecordBroken += View.OnRecordBroken; Session.Exploded += View.OnExplosion;
                 Session.Impact += Tutorial.OnImpact; Session.Changed += Tutorial.StateChanged; Session.Changed += OnSessionChanged;
@@ -263,7 +289,13 @@ namespace DigDeep
                 if (action == "shop-sell") { ShopTab = ShopPage.Sell; EnsureSaleSelection(); return; }
                 if (action == "shop-coupon") { ShopTab = ShopPage.Coupon; return; }
                 if (ShopTab == ShopPage.Coupon) return;
-                if (ShopTab == ShopPage.Buy) { if (action == "buy") Session.Buy(); return; }
+                if (ShopTab == ShopPage.Buy)
+                {
+                    int before = Session.Money;
+                    if (action == "buy" && Session.Buy() && string.IsNullOrEmpty(store.Warning))
+                        DummyAnalytics.Log("coin_spend", "amount", before - Session.Money, "where", "pickaxe_purchase");
+                    return;
+                }
                 var entry = OreCatalog.FromAction(action);
                 if (entry != null && Session.IsDiscovered(entry.Kind)) { SaleKind = entry.Kind; SaleQuantity = Session.Stock(SaleKind) > 0 ? 1 : 0; }
                 else if (entry != null) return;
@@ -306,7 +338,15 @@ namespace DigDeep
             if (Modal == GameModal.Upgrade && action.StartsWith("upgrade-pick") && int.TryParse(action.Substring(12), out int upgradeIndex))
             { if (upgradeIndex >= 0 && upgradeIndex < Session.Picks.Length) { UpgradeIndex = upgradeIndex; UpgradeTarget = null; Open(Session.Picks[upgradeIndex].Name == "SUPERALLOY" ? GameModal.EquipmentChoice : GameModal.UpgradeConfirm); } return; }
             if (Modal == GameModal.UpgradeConfirm && action == "upgrade-confirm")
-            { if (Session.UpgradePick(UpgradeIndex, UpgradeTarget)) { Modal = GameModal.Upgrade; UpgradeTarget = null; Tutorial.ActionCompleted(action, GameModal.UpgradeConfirm); } return; }
+            {
+                int before = Session.Money;
+                if (Session.UpgradePick(UpgradeIndex, UpgradeTarget))
+                {
+                    if (string.IsNullOrEmpty(store.Warning)) DummyAnalytics.Log("coin_spend", "amount", before - Session.Money, "where", "pickaxe_upgrade");
+                    Modal = GameModal.Upgrade; UpgradeTarget = null; Tutorial.ActionCompleted(action, GameModal.UpgradeConfirm);
+                }
+                return;
+            }
             if (Modal != GameModal.None) return;
             if (action == "play") Play();
             else if (action == "restart") Restart();

@@ -149,6 +149,6 @@ namespace DigDeep
                 if (SignedIn && uid == UserId) yield return FirebaseHttp.Send(DatabaseUrl + "/" + path + ".json?auth=" + Uri.EscapeDataString(IdToken), method, body, reply, tag, match);
             }
         }
-        public void EndSession() { UserId = IdToken = null; }
+        public void EndSession() { DummyAnalytics.EndSession(); UserId = IdToken = null; }
     }
 }

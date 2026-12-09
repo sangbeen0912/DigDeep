@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>DigDeep · 기록과 지표</title>
+<style>
+:root{color-scheme:light;--ink:#203a3a;--muted:#5e6e6a;--paper:#f4f0e7;--accent:#166b60;--line:#d4dcd1}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:40px 24px 70px}h1{font-size:38px;margin:0 0 8px;letter-spacing:-1px}h2{font-size:23px;margin:0 0 16px}.eyebrow{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:800}p{margin:8px 0 18px}.muted,small{color:var(--muted)}.upload,section{border:1px solid var(--line);border-radius:16px;background:#fffdf8;padding:24px;margin:22px 0}.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:end}label{display:grid;gap:5px;font-size:14px}input,select,button{font:inherit;padding:9px 12px;border:1px solid #aabbb0;border-radius:7px;background:white;color:var(--ink)}button{cursor:pointer;background:var(--accent);color:white;border:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #df9a30;outline-offset:3px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#fffdf8}.value{font-size:30px;font-weight:800;line-height:1.4}.card small{display:block;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.grid section{margin:0}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid #e5e7dd;padding:10px 7px;vertical-align:top}th{color:var(--muted);font-weight:600}.scroll{overflow:auto}#status{min-height:26px;overflow-wrap:anywhere}.badge{font-size:13px;border-radius:30px;background:#e4efe9;padding:5px 11px;display:inline-block}.note{font-size:14px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:760px){main{padding:24px 15px}.grid{grid-template-columns:1fr}h1{font-size:30px}.upload,section{padding:18px}.value{font-size:26px}}
+</style></head><body><main>
+<div class="eyebrow">DIGDEEP / ANALYTICS</div><h1>플레이를 기록하고, 다음 변화를 찾기</h1>
+<p class="muted">채굴부터 강화와 사냥까지. Firebase에서 내보낸 이벤트를 이 브라우저 안에서 분석합니다.</p>
+<div class="upload"><label for="file">Firebase 이벤트 JSON<input id="file" type="file" accept=".json,application/json"></label>
+<p class="note">Firebase 데이터 탭 → events → JSON 내보내기. 데이터베이스 전체 내보내기도 지원합니다. 파일과 계정 정보는 서버에 전송하지 않습니다. <a href="sample_digdeep.json" download>예제 JSON 내려받기</a> · 예제를 볼 때는 ‘개발·테스트’를 선택하세요.</p>
+<div class="filters"><label>기록 구분<select id="environment"><option value="production">일반 플레이</option><option value="development">개발·테스트</option><option value="legacy">강의 예시·구형 기록</option><option value="all">모든 기록</option></select></label>
+<label>시작일 (한국 시간)<input id="from" type="date"></label><label>종료일 (한국 시간)<input id="to" type="date"></label><button id="clear" type="button">기간 초기화</button></div>
+<p id="status" role="status" aria-live="polite">JSON을 선택하면 지표를 표시합니다. 샘플 기록은 실제 이용 실적이 아닙니다.</p></div>
+<div id="output" hidden><span class="badge" id="scope"></span><div id="cards" class="cards" style="margin-top:18px"></div>
+<section><h2>플레이 성장 흐름</h2><p class="note">같은 사용자가 단계를 순서대로 거쳤을 때만 다음 단계에 포함합니다. 접속을 이어서 진행한 기록도 포함합니다. 선택 기간 밖의 행동은 포함하지 않습니다.</p><div id="progression" class="scroll"></div></section>
+<div class="grid"><section><h2>광고와 보상</h2><div id="ads" class="scroll"></div><p class="note">선택 가능했던 판은 reward_offer가 기록된 판입니다. 보상 선택률은 보상 버튼을 누른 판 ÷ 선택 가능 판입니다. 광고 생략 보상은 광고 완료율에서 제외합니다.</p></section>
+<section><h2>시험 결제</h2><p id="purchaseSummary"></p><div id="purchases" class="scroll"></div><p class="note">실제 과금·매출이 아닙니다. 대기와 성공은 같은 거래의 서로 다른 상태입니다. 시험 구매 금액은 거래 번호별 성공을 한 번만 합산합니다.</p></section></div>
+<section><h2>접속 → 광고 → 시험 구매 흐름</h2><div id="commerce" class="scroll"></div><p class="note">광고를 거치지 않고 구매한 사용자는 이 경로의 마지막 단계에 포함되지 않습니다. 전체 구매 전환율은 위 요약에서 별도로 계산합니다.</p></section>
+<div class="grid"><section><h2>일별 이용</h2><div id="daily" class="scroll"></div></section><section><h2>재화 사용처</h2><div id="spend" class="scroll"></div></section></div>
+<section><h2>검 강화 결과</h2><div id="enhancements" class="scroll"></div></section>
+<div class="grid"><section><h2>사냥 진행</h2><div id="stages" class="scroll"></div></section><section><h2>튜토리얼 완료</h2><div id="tutorials" class="scroll"></div></section></div>
+<section><h2>숫자를 읽기 전에</h2><p class="note">사용자는 Firebase 손님 UID 기준입니다. 다른 브라우저·기기는 다른 사용자일 수 있습니다. 재방문은 선택 기간 중 2일 이상 이벤트가 있는 사용자 비율이며 D1·D7 리텐션과 다릅니다. 판 종료 수가 적다고 모두 이탈은 아닙니다. 진행 중인 판, 탭 종료, 미전송 기록이 있을 수 있습니다. 단말기 시계 대신 서버 수신 날짜를 사용하므로 늦게 전송된 이벤트의 날짜는 실제 행동 날짜와 다를 수 있습니다. 재정비도 정상 판 종료입니다. 분모가 없으면 —로 표시합니다.</p></section></div>
+</main><script src="metrics.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id), M=window.DigDeepMetrics;
+let loaded=null;
+const num=n=>n===null?'—':new Intl.NumberFormat('ko-KR',{maximumFractionDigits:1}).format(n);
+const pct=n=>n===null?'—':num(n*100)+'%';
+function table(id,headers,rows){const table=document.createElement('table'),head=document.createElement('thead'),body=document.createElement('tbody');
+ const tr=document.createElement('tr');for(const h of headers){const th=document.createElement('th');th.textContent=h;tr.append(th)}head.append(tr);
+ for(const row of rows){const tr=document.createElement('tr');for(const v of row){const td=document.createElement('td');td.textContent=String(v??'—');tr.append(td)}body.append(tr)}
+ if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=headers.length;td.textContent='해당 기록 없음';tr.append(td);body.append(tr)}table.append(head,body);$(id).replaceChildren(table)}
+const places={pickaxe_purchase:'곡괭이 구매',pickaxe_upgrade:'곡괭이 강화',scroll_purchase:'스크롤 구매',sword_enhance:'검 강화'};
+const stages={field:'들판',meadow:'들판',sea:'바다',volcano:'화산'};
+function render(){if(!loaded)return;const options={environment:$('environment').value,from:$('from').value,to:$('to').value};
+ if(options.from&&options.to&&options.from>options.to){$('status').textContent='시작일은 종료일보다 늦을 수 없습니다.';$('output').hidden=true;return}
+ const rows=M.filter(loaded.rows,options),s=M.summarize(rows);$('output').hidden=false;
+ $('status').textContent=`선택 ${num(rows.length)}건 / 전체 ${num(loaded.rows.length)}건 · 중복 제외 ${num(loaded.duplicates)}건 · 형식 오류 제외 ${num(loaded.invalid)}건`+(rows.length?'':' · 조건에 맞는 기록이 없습니다. 기록 구분과 기간을 확인해 주세요.');
+ $('scope').textContent=$('environment').selectedOptions[0].textContent+' · 한국 시간';
+ const cards=[['접속 사용자',num(s.users),'이벤트가 있는 고유 UID'],['세션',num(s.sessions),'접속 시작 기록 기준'],['채굴 시작',num(s.plays),'종료 '+num(s.ended)+'회 · 재정비 '+num(s.regroups)+'회'],['평균 도달 깊이',num(s.meanDepth)+(s.meanDepth===null?'':'M'),'기록된 종료 판 기준'],['기간 내 재방문',pct(s.returnRate),'2일 이상 활동 '+num(s.returning)+'명'],['시험 구매 전환율',pct(s.conversion),'구매 성공 사용자 '+num(s.buyerCount)+'명']];
+ $('cards').replaceChildren(...cards.map(([title,value,desc])=>{const card=document.createElement('div');card.className='card';const t=document.createElement('div'),v=document.createElement('div'),d=document.createElement('small');t.textContent=title;v.className='value';v.textContent=value;d.textContent=desc;card.append(t,v,d);return card}));
+ for(const id of ['progression','commerce'])table(id,['단계','사용자','이전 단계 대비'],s[id].map(r=>[r.name,num(r.users),pct(r.conversion)]));
+ table('ads',['항목','값'],[['전면 광고 노출',num(s.interstitials)],['보상 광고 노출',num(s.rewardedShows)],['보상 광고 완료',num(s.rewardedCompletions)],['보상 광고 완료율',pct(s.adCompletion)],['보상 선택 가능 판',num(s.offeredRuns)],['보상 버튼 선택 판',num(s.selectedRuns)],['보상을 받은 판',num(s.claimedRuns)],['보상 선택률',pct(s.rewardChoice)],['광고 생략 보상',num(s.passClaims)]]);
+ $('purchaseSummary').textContent='시험 구매 금액 '+num(s.trialAmount)+'원 (실제 매출 아님)';
+ table('purchases',['상품 / 결과','기록 수'],s.purchaseStates.map(r=>[r.state,num(r.count)]));
+ table('daily',['날짜','DAU','채굴 시작'],s.daily.map(r=>[r.date,num(r.users),num(r.plays)]));
+ table('spend',['사용처','횟수','사용한 돈'],s.spend.map(r=>[places[r.where]||r.where,num(r.count),num(r.amount)]));
+ table('enhancements',['시작 강화','시도','성공','유지','손상','파괴'],s.enhancements.map(r=>[r.before+'강',r.count,r.success,r.maintain,r.damage,r.destroy]));
+ table('stages',['구역','진입 사용자','사냥 시도','성공률','보스 처치 사용자'],s.stages.map(r=>[stages[r.stage]||r.stage,r.users,r.attempts,pct(r.attempts?r.wins/r.attempts:null),r.bosses]));
+ table('tutorials',['단계','완료 사용자'],s.tutorials.map(r=>[r.step,r.users]));}
+ $('file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>50*1024*1024)throw new Error('50MB 이하의 JSON을 선택해 주세요.');loaded=M.read(JSON.parse(await file.text()));render()}catch(err){loaded=null;$('output').hidden=true;$('status').textContent='파일을 읽지 못했습니다: '+err.message}});
+ for(const id of ['environment','from','to'])$(id).addEventListener('change',render);
+ $('clear').addEventListener('click',()=>{$('from').value=$('to').value='';render()});
+</script></body></html>
