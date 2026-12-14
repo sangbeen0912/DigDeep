@@ -46,3 +46,6 @@ DragonStageChecks는 .Verification 저장으로 정확한+3강 처치 경계, �
 ### 최초 제작 검증 기록
 - 에디터4스테이지 검사433개·이전 스테이지·UI·기록 수집 회귀·실제 씬 전환을 통과했다. 최종 UI 글자 높이 초과0건이다.
 - WebGL 산출물은 생성됐고 data 파일25,826,386바이트로 Cloudflare25MiB 제한 이내다. 최초 자동 배포는 현재 Wrangler 토큰에 Workers 권한이 없어 거부됐다(Pages 권한만 확인). 공개 최신화 완료 여부는 재인증 후 Builds/CloudflareVerification/DragonStage-2026-12-14/verification.json으로 확인한다. 실패 상태에서 이전 공개 게임을 최신이라고 보고하지 않는다.
+
+### 후속 공개 배포 완료
+4스테이지는 후속 피드백 수용 작업과 함께2026-12-14 20:24 KST에 실제 공개 배포됐다. 앞의 Workers 권한 대기는 해소됐으며 해금·전투·토템·모바일 터치·서버 복원을 확인했다. 최종 기록은 Docs/Feedback-2026-12-14.md와 Builds/CloudflareVerification/Feedback-2026-12-14/verification.json을 따른다.
