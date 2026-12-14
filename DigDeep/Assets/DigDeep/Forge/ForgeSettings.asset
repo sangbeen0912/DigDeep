@@ -30,6 +30,10 @@ MonoBehaviour:
     title: "\uD654\uC0B0\uC758 \uD1A0\uD15C"
     icon: {fileID: 38947386, guid: dd33e53c303a5d94ba4c846ef8d990b2, type: 3}
     successBonus: 0.05
+  - id: dragon-totem
+    title: "\uC6A9\uC758 \uD611\uACE1\uC758 \uD1A0\uD15C"
+    icon: {fileID: 778655565, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    successBonus: 0.05
   enhancementRules:
   - level: 0
     normal:
@@ -344,6 +348,22 @@ MonoBehaviour:
     - volcano-vulture
     - volcano-turtle
     - volcano-boar
+  - id: dragon
+    title: "\uC6A9\uC758 \uD611\uACE1"
+    requiredBoss: volcano-behemoth
+    boss: dragon-ancient
+    battleBackground: {fileID: 1095390977, guid: 4d150caeef1db1c4c9314d575c773eed, type: 3}
+    monsters:
+    - dragon-slime
+    - dragon-lizard
+    - dragon-bat
+    - dragon-rockling
+    - dragon-hatchling
+    - dragon-beetle
+    - dragon-wyvern
+    - dragon-serpent
+    - dragon-drake
+    - dragon-twin
   monsters:
   - id: field-leaf
     title: "\uD480\uC78E \uC2AC\uB77C\uC784"
@@ -738,6 +758,138 @@ MonoBehaviour:
     firstReward:
       configured: 1
       totemId: volcano-totem
+      money: 0
+      energyTenths: 0
+      items: []
+  - id: dragon-slime
+    title: "\uD611\uACE1 \uC2AC\uB77C\uC784"
+    image: {fileID: -848418529, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 35
+    rarity: 0
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 0
+      items: []
+  - id: dragon-lizard
+    title: "\uBE44\uB298 \uB3C4\uB9C8\uBC40"
+    image: {fileID: 1934664295, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 35
+    rarity: 0
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 0
+      items: []
+  - id: dragon-bat
+    title: "\uBFD4 \uBC15\uC950"
+    image: {fileID: 1352799065, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 35
+    rarity: 0
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 0
+      items: []
+  - id: dragon-rockling
+    title: "\uBC14\uC704 \uC0C8\uB07C\uC6A9"
+    image: {fileID: 1898804996, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 35
+    rarity: 0
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 0
+      items: []
+  - id: dragon-hatchling
+    title: "\uAC00\uC2DC \uAF2C\uB9C8\uC6A9"
+    image: {fileID: -1085224285, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 35
+    rarity: 0
+    minimumSwordLevel: 8
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1215
+      energyTenths: 0
+      items: []
+  - id: dragon-beetle
+    title: "\uC218\uC815 \uB531\uC815\uBC8C\uB808"
+    image: {fileID: 123800854, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 53
+    rarity: 1
+    minimumSwordLevel: 9
+    firstReward:
+      configured: 1
+      totemId:
+      money: 1875
+      energyTenths: 138
+      items: []
+  - id: dragon-wyvern
+    title: "\uD478\uB978 \uBE44\uB8E1"
+    image: {fileID: -1141752537, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 87
+    rarity: 1
+    minimumSwordLevel: 10
+    firstReward:
+      configured: 1
+      totemId:
+      money: 2925
+      energyTenths: 202
+      items: []
+  - id: dragon-serpent
+    title: "\uCCAD\uC625 \uC6A9\uBC40"
+    image: {fileID: -359898375, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 87
+    rarity: 1
+    minimumSwordLevel: 10
+    firstReward:
+      configured: 1
+      totemId:
+      money: 2925
+      energyTenths: 202
+      items: []
+  - id: dragon-drake
+    title: "\uCCAD\uB3D9 \uC9C0\uB8E1"
+    image: {fileID: 1181633374, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 136
+    rarity: 2
+    minimumSwordLevel: 11
+    firstReward:
+      configured: 1
+      totemId:
+      money: 4575
+      energyTenths: 292
+      items: []
+  - id: dragon-twin
+    title: "\uC740\uBE5B \uC30D\uB450\uB8E1"
+    image: {fileID: -736894668, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 157
+    rarity: 2
+    minimumSwordLevel: 11
+    firstReward:
+      configured: 1
+      totemId:
+      money: 4575
+      energyTenths: 292
+      items: []
+  - id: dragon-ancient
+    title: "\uD611\uACE1\uC758 \uACE0\uB8E1"
+    image: {fileID: -119453214, guid: 9361fb09079d68e4aa9987d270be18d7, type: 3}
+    health: 313
+    rarity: 3
+    minimumSwordLevel: 12
+    firstReward:
+      configured: 1
+      totemId: dragon-totem
       money: 0
       energyTenths: 0
       items: []

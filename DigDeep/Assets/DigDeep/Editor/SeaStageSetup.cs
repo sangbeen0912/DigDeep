@@ -51,7 +51,7 @@ namespace DigDeep.Editor
             var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(path);var pixels=tex.GetPixels32();
             var factory=new SpriteDataProviderFactories();factory.Init();var provider=factory.GetSpriteEditorDataProviderFromObject(imp);provider.InitSpriteEditorDataProvider();var old=provider.GetSpriteRects();
             // Generated sprites can extend slightly beyond their nominal cell. Split at the
-            // nearest transparent column so wide horns and tails stay intact.
+            // nearest transparent row/column so wide wings, horns and tails stay intact.
             bool EmptyColumn(int x,int sy,int ey)
             { for(int y=sy;y<ey;y++)if(pixels[y*tex.width+x].a>165)return false;return true; }
             int Separator(int nominal,int sy,int ey)
@@ -63,12 +63,24 @@ namespace DigDeep.Editor
                 }
                 throw new Exception("No transparent sprite gutter near "+nominal+" in "+path);
             }
+            bool EmptyRow(int y)
+            {for(int x=0;x<tex.width;x++)if(pixels[y*tex.width+x].a>165)return false;return true;}
+            int RowSeparator(int nominal)
+            {
+                for(int d=0;d<tex.height/6;d++)
+                {
+                    if(nominal-d>0&&EmptyRow(nominal-d))return nominal-d;
+                    if(nominal+d<tex.height&&EmptyRow(nominal+d))return nominal+d;
+                }
+                throw new Exception("No transparent row gutter near "+nominal+" in "+path);
+            }
+            var rows=new[]{0,RowSeparator(tex.height/3),RowSeparator(tex.height*2/3),tex.height};
             var edges=new int[3,5];
-            for(int r=0;r<3;r++){edges[r,0]=0;edges[r,4]=tex.width;for(int c=1;c<4;c++)edges[r,c]=Separator(c*tex.width/4,(2-r)*tex.height/3,(3-r)*tex.height/3);}
+            for(int r=0;r<3;r++){edges[r,0]=0;edges[r,4]=tex.width;for(int c=1;c<4;c++)edges[r,c]=Separator(c*tex.width/4,rows[2-r],rows[3-r]);}
             var rects=new SpriteRect[names.Length];
             for(int i=0;i<names.Length;i++)
             {
-                int sx=edges[i/4,i%4],ex=edges[i/4,i%4+1],sy=(2-i/4)*tex.height/3,ey=(3-i/4)*tex.height/3,x0=ex,y0=ey,x1=sx,y1=sy;
+                int sx=edges[i/4,i%4],ex=edges[i/4,i%4+1],sy=rows[2-i/4],ey=rows[3-i/4],x0=ex,y0=ey,x1=sx,y1=sy;
                 for(int y=sy;y<ey;y++)for(int x=sx;x<ex;x++)if(pixels[y*tex.width+x].a>165){x0=Math.Min(x0,x);x1=Math.Max(x1,x);y0=Math.Min(y0,y);y1=Math.Max(y1,y);}
                 if(x0>x1)throw new Exception("Empty stage sprite "+i);
                 rects[i]=new SpriteRect{name=names[i],rect=new Rect(x0,y0,x1-x0+1,y1-y0+1),alignment=SpriteAlignment.Center,pivot=new Vector2(.5f,.5f),spriteID=old.FirstOrDefault(r=>r.name==names[i])?.spriteID??GUID.Generate()};
