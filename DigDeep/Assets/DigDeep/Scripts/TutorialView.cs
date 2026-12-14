@@ -62,9 +62,9 @@ namespace DigDeep
                     action = "<color=#8E591F>다시 준비</color>를 눌러주세요.";
                     note = "곡괭이를 회복하고 다음 안내로 가요."; break;
                 case TutorialPrompt.Inventory:
-                    caption = "화면 1/3 · 인벤"; focus = game.Modal == GameModal.None ? game.View.ButtonBounds("inventory") : new Rect(55, 682, 370, 44);
-                    action = game.Modal == GameModal.None ? "<color=#8E591F>인벤</color> 버튼을 눌러보세요." : "확인했으면 <color=#8E591F>뒤로가기</color>를 누르세요.";
-                    note = game.Modal == GameModal.None ? "보유 광물과 에너지를 확인할 수 있어요." : "광물과 에너지가 이곳에 보관돼요."; break;
+                    caption = "화면 1/3 · 가방"; focus = game.Modal == GameModal.None ? game.View.ButtonBounds("inventory") : new Rect(55, 682, 370, 44);
+                    action = game.Modal == GameModal.None ? "<color=#8E591F>가방</color> 버튼을 눌러보세요." : "확인했으면 <color=#8E591F>뒤로가기</color>를 누르세요.";
+                    note = game.Modal == GameModal.None ? "보유 광물과 에너지를 확인할 수 있어요." : "제련의 변환에서 에너지를 만들어요."; break;
                 case TutorialPrompt.Shop:
                     caption = "화면 2/3 · 상점"; focus = game.Modal == GameModal.None ? game.View.ButtonBounds("shop") : new Rect(55, 682, 370, 44);
                     action = game.Modal == GameModal.None ? "<color=#8E591F>상점</color> 버튼을 눌러보세요." : "확인했으면 <color=#8E591F>뒤로가기</color>를 누르세요.";
@@ -73,7 +73,7 @@ namespace DigDeep
                     caption = "화면 3/3 · 제련";
                     focus = game.Modal == GameModal.None ? game.View.ButtonBounds("upgrade") : game.Modal == GameModal.Upgrade ? new Rect(55, 346, 370, 252) : new Rect(55, 682, 370, 44);
                     action = game.Modal == GameModal.None ? "<color=#8E591F>제련</color> 버튼을 눌러보세요." : game.Modal == GameModal.Upgrade ? "<color=#8E591F>곡괭이</color>를 하나 선택하세요." : "확인했으면 <color=#8E591F>뒤로가기</color>를 누르세요.";
-                    note = game.Modal == GameModal.None ? "강화와 에너지 변환을 할 수 있어요." : game.Modal == GameModal.Upgrade ? "강화 탭에서 필요한 재료를 확인해요." : "강화하지 않아도 안내를 마칠 수 있어요."; break;
+                    note = game.Modal == GameModal.None ? "에너지는 장비 제작·검 강화에 써요." : game.Modal == GameModal.Upgrade ? "강화 탭에서 필요한 재료를 확인해요." : "강화하지 않아도 안내를 마칠 수 있어요."; break;
                 case TutorialPrompt.Switch:
                     caption = "곡괭이 교체";
                     for (int i = 0; i < game.Session.Picks.Length; i++) if (game.Session.Picks[i].Remaining > 0) { focus = new Rect(20 + i * 54, 15, 49, 77); break; }

@@ -71,16 +71,18 @@ namespace DigDeep
             Action(saleFooter, "sale-all", new Rect(340, 583, 85, 40), "전부", muted, Color.white);
             saleButton = Action(saleFooter, "sell", new Rect(55, 635, 370, 40), "판매", gold, dark);
             inventory = Node(layer, "Inventory content", new Rect(0, 0, 480, 854));
-            var energyCard = Box(inventory, "Energy inventory card", new Rect(55, 299, 370, 58), muted);
-            Box(energyCard.transform, "Energy accent", new Rect(0, 0, 4, 58), new Color32(63, 216, 231, 255));
-            var energyIcon = Box(energyCard.transform, "Energy icon", new Rect(14, 14, 30, 30), game.energyIcon != null ? Color.white : new Color32(63, 216, 231, 255), game.energyIcon); energyIcon.preserveAspect = true;
-            var energyName = Label(energyCard.transform, "Energy name", new Rect(54, 0, 90, 58), "에너지", 18, Color.white); energyName.alignment = TextAnchor.MiddleLeft;
-            energy = Label(energyCard.transform, "Energy amount", new Rect(147, 0, 205, 58), "", 24, new Color32(101, 233, 242, 255)); energy.alignment = TextAnchor.MiddleRight;
-            inventoryList = CreateList(inventory, "Discovered inventory list", new Rect(55, 368, 370, 296), 148, columns: 2);
-            inventoryEmpty = Label(inventory, "Empty inventory", new Rect(55, 389, 370, 80), "아직 확인한 광물이 없어요.\n채굴한 광물이 여기에 보관됩니다.", 16, Color.white);
+            var energyCard = Box(inventory, "Energy inventory card", new Rect(55, 299, 370, 94), muted);
+            Box(energyCard.transform, "Energy accent", new Rect(0, 0, 4, 94), new Color32(63, 216, 231, 255));
+            var energyIcon = Box(energyCard.transform, "Energy icon", new Rect(14, 6, 30, 30), game.energyIcon != null ? Color.white : new Color32(63, 216, 231, 255), game.energyIcon); energyIcon.preserveAspect = true;
+            var energyName = Label(energyCard.transform, "Energy name", new Rect(54, 0, 90, 36), "에너지", 18, Color.white); energyName.alignment = TextAnchor.MiddleLeft;
+            energy = Label(energyCard.transform, "Energy amount", new Rect(147, 0, 205, 36), "", 24, new Color32(101, 233, 242, 255)); energy.alignment = TextAnchor.MiddleRight;
+            var sources = string.Join("·", OreCatalog.All.Where(e => game.settings.ConversionRate(e.Kind) > 0).Select(e => e.Name));
+            Label(energyCard.transform, "Energy guidance", new Rect(12, 41, 346, 44), sources + " → 제련 > 변환\n장비 제작 · 검 강화에 사용해요.", 13, JournalUi.Ink);
+            inventoryList = CreateList(inventory, "Discovered inventory list", new Rect(55, 404, 370, 260), 148, columns: 2);
+            inventoryEmpty = Label(inventory, "Empty inventory", new Rect(55, 428, 370, 80), "아직 확인한 광물이 없어요.\n채굴한 광물이 여기에 보관됩니다.", 16, Color.white);
             refinery = Node(layer, "Refinery content", new Rect(0, 0, 480, 854));
             upgradeTab = Action(refinery, "refinery-upgrade", new Rect(55, 298, 178, 36), "강화", muted, Color.white);
-            convertTab = Action(refinery, "refinery-convert", new Rect(247, 298, 178, 36), "변환", muted, Color.white);
+            convertTab = Action(refinery, "refinery-convert", new Rect(247, 298, 178, 36), "에너지 변환", muted, Color.white);
             upgrades = Node(refinery, "Upgrade selection", new Rect(0, 0, 480, 854));
             for (int i = 0; i < 4; i++)
             {
@@ -92,6 +94,7 @@ namespace DigDeep
                 pickLabels[i] = Label(pickCards[i].transform, "Stats", new Rect(5, 64, 168, 47), "", 13, Color.white);
             }
             Label(upgrades, "Upgrade hint", new Rect(45, 606, 390, 30), "강화할 장비를 선택하세요", 15, gold);
+            Label(upgrades, "Energy conversion hint", new Rect(55, 640, 370, 32), "에너지는 변환 탭에서 광물로 만들어요.", 14, JournalUi.Ink);
             CreateConversion();
             confirmation = Node(layer, "Confirmation content", new Rect(0, 0, 480, 854));
             body = Label(confirmation, "Requirements", new Rect(48, 315, 384, 210), "", 18, Color.white);
@@ -142,7 +145,7 @@ namespace DigDeep
             }
             else if (modal == GameModal.Inventory)
             {
-                title.text = "인벤토리";
+                title.text = "가방";
                 energy.text = GameSettings.FormatEnergy(session.EnergyTenths);
                 UpdateList(inventoryList, false); inventoryEmpty.gameObject.SetActive(inventoryList.Visible.Count == 0);
             }
@@ -293,9 +296,9 @@ namespace DigDeep
         void CreateConversion()
         {
             conversion = Node(refinery, "Mineral conversion", new Rect(0, 0, 480, 854));
-            converterImage = Box(conversion, "Energy converter", new Rect(65, 346, 92, 88), Color.white, game.energyConverter); converterImage.preserveAspect = true;
-            conversionInfo = Label(conversion, "Conversion balance", new Rect(174, 348, 251, 80), "", 20, new Color32(101, 233, 242, 255));
-            Label(conversion, "Choose conversion mineral", new Rect(55, 431, 370, 18), "변환할 광물을 선택하세요", 12, Color.white);
+            converterImage = Box(conversion, "Energy converter", new Rect(65, 346, 92, 60), Color.white, game.energyConverter); converterImage.preserveAspect = true;
+            conversionInfo = Label(conversion, "Conversion balance", new Rect(174, 346, 251, 60), "", 20, new Color32(101, 233, 242, 255));
+            Label(conversion, "Choose conversion mineral", new Rect(55, 412, 370, 38), "광물을 선택해 에너지로 바꿔요.\n사용처: 장비 제작 · 검 강화", 13, JournalUi.Ink);
             conversionList = CreateList(conversion, "Convertible mineral list", new Rect(55, 450, 370, 104), 64,
                 OreCatalog.All.Where(e => game.settings.ConversionRate(e.Kind) > 0).ToArray());
             Action(conversion, "convert-less", new Rect(55, 565, 64, 36), "-", muted, Color.white, 24);

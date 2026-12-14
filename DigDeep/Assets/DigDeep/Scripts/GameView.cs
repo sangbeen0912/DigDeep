@@ -140,7 +140,7 @@ namespace DigDeep
             status = Label(root, "Instructions", new Rect(15, Height - 39, 325, 34), "", 12, new Color32(180, 203, 210, 255), TextAnchor.MiddleLeft);
             regroupButton = Button(root, "재정비", new Rect(20, 118, 208, 50), new Color32(47, 69, 76, 255), Color.white);
             shopButton = SkinnedButton("shop", "상점", GameUILayout.Shop, game.shopSkin);
-            inventoryButton = SkinnedButton("inventory", "인벤", GameUILayout.Inventory, game.inventorySkin);
+            inventoryButton = SkinnedButton("inventory", "가방", GameUILayout.Inventory, game.inventorySkin);
             upgradeButton = SkinnedButton("upgrade", "제련", GameUILayout.Upgrade, game.upgradeSkin);
             resetButton = Button(root, "데이터 초기화", new Rect(354, 814, 112, 34), new Color32(62, 39, 42, 255), new Color32(241, 163, 151, 255), 11);
             readyButton = SkinnedButton("play", "Dig!!", GameUILayout.Dig, game.digSkin, true);
@@ -150,7 +150,7 @@ namespace DigDeep
             readyBrand = JournalUi.Surface(RectNode(root, "Ready brand", new Rect(106, 425, 268, 76)), JournalKind.Steel, Color.white);
             Label(readyBrand.transform, "Brand title", new Rect(10, 3, 248, 45), "DIGDEEP", 36, gold, TextAnchor.MiddleCenter);
             Label(readyBrand.transform, "Brand note", new Rect(10, 48, 248, 20), "더 깊이, 더 단단하게", 14, JournalUi.Light, TextAnchor.MiddleCenter);
-            readyHint = Label(root, "Start hint", new Rect(70, 607, 340, 25), "Dig!!를 눌러 채굴 시작", 14, Color.white, TextAnchor.MiddleCenter);
+            readyHint = Label(root, "Start hint", new Rect(70, 607, 340, 25), "채굴 → 제련 → 검 강화 → 사냥", 14, Color.white, TextAnchor.MiddleCenter);
             overlay = RectNode(root, "Session panel", new Rect(40, 345, 400, 280));
             Box(overlay, "Panel shadow", new Rect(5, 7, 400, 280), new Color(0, 0, 0, .35f));
             Box(overlay, "Panel", new Rect(0, 0, 400, 280), new Color32(20, 34, 41, 249));

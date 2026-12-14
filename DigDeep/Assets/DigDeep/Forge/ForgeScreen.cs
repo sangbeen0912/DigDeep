@@ -28,12 +28,12 @@ namespace DigDeep.Forge
         readonly List<ItemRow> itemRows=new List<ItemRow>(),shopRows=new List<ItemRow>();
         readonly List<ListArea> lists=new List<ListArea>();
         ListArea scrolling;
-        RectTransform itemsPanel,shopPanel,confirmPanel,codexPanel;
+        RectTransform itemsPanel,shopPanel,confirmPanel,codexPanel,energyHelpPanel;
         Text totemStatus;
         Image totemPlate;
         readonly Text[] chanceValues=new Text[4];
         Text costMoney,costEnergy;
-        Image battleOutcomePlate;
+        Image battleOutcomePlate,battleRulePlate;
         Text walletMoney,walletEnergy,level,status,enhanceCaption,confirmTitle,confirmHint,confirmYes,enemyHp,resultTitle,detailTitle,detailReward,detailClaim;
         Image hpFill,detailImage,resultReturn,confirmIcon;
         ForgeEnhancementFx enhancementFx;
@@ -90,7 +90,7 @@ namespace DigDeep.Forge
                 if(lastDisplayedHealth!=displayedHealth){lastDisplayedHealth=displayedHealth;enemyHp.text="체력 "+displayedHealth+" / "+maximumHealth;}
                 if(!Busy&&t>=1)
                 {
-                    resultTitle.text=attackResult.killed?"처치 성공\n검이 파괴되었어요.":"처치 실패\n검이 파괴되었어요.";
+                    resultTitle.text=attackResult.killed?"처치 성공!\n검은 0강 철검으로 돌아왔어요.":"처치 실패\n검은 0강, 적은 다음 도전 때 회복돼요.";
                     resultReturn.gameObject.SetActive(true);attackVisualFinished=true;stylesDirty=true;
                 }
             }
@@ -109,7 +109,8 @@ namespace DigDeep.Forge
             Frame(Root,"Wallet",new Rect(20,18,270,82));
             Box(Root,"Money icon",new Rect(31,29,28,28),Color.white,moneyIcon);Box(Root,"Energy icon",new Rect(31,65,28,24),Color.white,energyIcon);
             walletMoney=Label(Root,"Money",new Rect(70,25,207,30),"",21,gold);
-            walletEnergy=Label(Root,"Energy",new Rect(70,61,207,30),"",21,new Color32(63,216,226,255));
+            walletEnergy=Label(Root,"Energy",new Rect(70,61,164,30),"",21,new Color32(63,216,226,255));
+            Button(Root,"energy-help",new Rect(240,55,44,44),"?");
             Button(Root,"back",new Rect(20,110,176,50),"채굴로 돌아가기");Button(Root,"codex",new Rect(330,20,130,54),"도감");
             Button(Root,"shop",new Rect(330,94,130,50),"상점");
             Frame(Root,"Workshop title",new Rect(140,181,200,46));
@@ -138,7 +139,7 @@ namespace DigDeep.Forge
                 slotIcons[i]=Box(socket.transform,"Selected icon",new Rect(10,5,28,32),Color.white);slotIcons[i].preserveAspect=true;
                 slotCaptions[i]=Label(socket.transform,"Selected item",new Rect(14,1,127,40),"빈 슬롯",16,gold,TextAnchor.MiddleCenter);
             }
-            Button(Root,"items",new Rect(20,625,120,56),"아이템");Button(Root,"hunt",new Rect(340,625,120,56),"사냥하기");
+            Button(Root,"items",new Rect(20,625,120,56),"가방");Button(Root,"hunt",new Rect(340,625,120,56),"사냥하기");
             Frame(Root,"Enhancement materials",new Rect(65,685,350,45));
             Picture(Root,"Enhance money icon",new Rect(78,696,24,24),moneyIcon,Color.white);
             Picture(Root,"Enhance energy icon",new Rect(253,696,24,24),energyIcon,Color.white);
@@ -187,6 +188,9 @@ namespace DigDeep.Forge
             enemyHp=Label(Root,"Enemy health",new Rect(60,237,360,35),enemy!=null?"체력 "+enemy.health.ToString("0.##"):"체력 —",18,Color.white,TextAnchor.MiddleCenter);
             var enemyImage=Picture(Root,"Enemy image",new Rect(110,310,260,240),enemy?.image,Color.white);enemyImage.enabled=enemy?.image!=null;
             var enemyGlyph=Glyph(Root,"Unknown enemy",new Rect(150,330,180,180),ForgeGlyphKind.Unknown);enemyGlyph.gameObject.SetActive(enemy?.image==null);
+            battleRulePlate=Frame(Root,"Sword consumption rule",new Rect(40,575,400,122));battleRulePlate.gameObject.SetActive(enemy!=null);
+            Label(battleRulePlate.transform,"Sword rule heading",new Rect(18,10,364,30),"공격 한 번에 검 한 자루",20,JournalUi.Ink,TextAnchor.MiddleCenter);
+            Label(battleRulePlate.transform,"Sword rule explanation",new Rect(18,47,364,63),"성공·실패와 관계없이 소모돼요.\n사용 후 0강 철검으로 돌아가요.",17,JournalUi.Ink,TextAnchor.MiddleCenter);
             battleOutcomePlate=Frame(Root,"Battle outcome",new Rect(40,565,400,112));battleOutcomePlate.gameObject.SetActive(enemy==null);
             resultTitle=Label(Root,"Attack result",new Rect(40,565,400,100),enemy==null?"이 구역의 탐험을 완료했어요.\n도감에서 최초 보상을 확인하세요.":"",22,gold,TextAnchor.MiddleCenter);
             Button(Root,"attack",new Rect(110,720,260,64),"공격하기",()=>Session.CanAttack&&!Busy&&attackResult==null);
@@ -208,10 +212,24 @@ namespace DigDeep.Forge
             SetHeight(list,Mathf.Ceil(n/3f)*154);
             if(n==0)Label(Root,"Empty codex",new Rect(45,350,390,120),"아직 등록된 몬스터가 없어요.\n처치한 몬스터와 보상이 이곳에 쌓여요.",20,new Color32(140,161,171,255),TextAnchor.MiddleCenter);
         }
+        void BuildEnergyHelp()
+        {
+            energyHelpPanel=Panel("Energy help panel","에너지 안내");
+            Label(energyHelpPanel,"Energy source instructions",new Rect(48,237,384,64),"채굴한 광물을 모아\n제련 > 에너지 변환에서 바꿔요.",19,JournalUi.Ink,TextAnchor.MiddleCenter);
+            var recipes=CreateList(energyHelpPanel,"Energy recipe list",new Rect(40,318,400,222));int n=0;
+            foreach(var entry in OreCatalog.All.Where(e=>miningSettings.ConversionRate(e.Kind)>0))
+            {
+                var row=Frame(recipes.Content,"Recipe "+entry.Kind,new Rect(0,n*74,400,64));
+                Label(row.transform,"Recipe value",new Rect(14,6,372,52),entry.Name+" 1개 → 에너지 "+GameSettings.FormatEnergy(miningSettings.ConversionRate(entry.Kind)),18,JournalUi.Ink,TextAnchor.MiddleCenter);n++;
+            }
+            SetHeight(recipes,n*74);
+            Label(energyHelpPanel,"Energy use heading",new Rect(48,558,384,34),"어디에 쓰나요?",22,JournalUi.Ink,TextAnchor.MiddleCenter);
+            Label(energyHelpPanel,"Energy uses",new Rect(48,601,384,80),"장비 제작 · 검 강화에 사용해요.\n대장간에서는 돈과 함께 소모돼요.",18,JournalUi.Ink,TextAnchor.MiddleCenter);
+        }
         void BuildItemPanels()
         {
-            itemsPanel=Panel("Items panel","아이템");shopPanel=Panel("Shop panel","대장간 상점");
-            Label(itemsPanel,"Item limit",new Rect(40,230,400,30),"서로 다른 아이템을 최대 2개 선택해요.",16,gold,TextAnchor.MiddleCenter);
+            itemsPanel=Panel("Items panel","가방");shopPanel=Panel("Shop panel","대장간 상점");
+            Label(itemsPanel,"Item limit",new Rect(40,230,400,30),"서로 다른 스크롤을 최대 2개 선택해요.",16,gold,TextAnchor.MiddleCenter);
             Label(shopPanel,"Shop hint",new Rect(40,230,400,30),"강화에 사용할 스크롤",16,gold,TextAnchor.MiddleCenter);
             var itemList=CreateList(itemsPanel,"Item grid",new Rect(40,280,400,400));
             var shopList=CreateList(shopPanel,"Shop grid",new Rect(40,280,400,400));int a=0,b=0;
@@ -283,7 +301,7 @@ namespace DigDeep.Forge
             {
                 confirmIcon.sprite=settings.Item(selectedItem)?.icon;confirmIcon.enabled=confirmIcon.sprite!=null;
                 confirmTitle.text=(settings.Item(selectedItem)?.title??"")+"\n"+(Session.IsArmed(selectedItem)?"사용을 해제하시겠습니까?":"사용하시겠습니까?");
-                confirmHint.text=Session.IsArmed(selectedItem)?"다음 강화의 선택에서 제외해요.":Session.CanArm(selectedItem)?"다음 강화 한 번에 적용돼요.\n강화 결과와 관계없이 소모돼요.":Session.Stock(selectedItem)==0?"보유한 아이템이 없어요.":"한 번에 서로 다른 아이템 2개까지 선택해요.";
+                confirmHint.text=Session.IsArmed(selectedItem)?"다음 강화의 선택에서 제외해요.":Session.CanArm(selectedItem)?"다음 강화 한 번에 적용돼요.\n강화 결과와 관계없이 소모돼요.":Session.Stock(selectedItem)==0?"보유한 스크롤이 없어요.":"한 번에 서로 다른 스크롤 2개까지 선택해요.";
                 confirmYes.text=Session.IsArmed(selectedItem)?"해제":"사용";
             }
             if(codexPanel!=null&&codexPanel.gameObject.activeSelf)
@@ -305,13 +323,15 @@ namespace DigDeep.Forge
         public void Handle(string id)
         {
             if(Busy)return;
+            if(Modal=="energy-help"&&id!="close-panel")return;
             if(Modal=="confirm"&&id!="confirm-item"&&id!="cancel-item")return;
             if(Modal=="items"&&id!="close-panel"&&!id.StartsWith("item:"))return;
             if(Modal=="shop"&&id!="close-panel"&&!id.StartsWith("buy:"))return;
             if(Modal=="codex"&&id!="close-panel"&&id!="claim")return;
             if(id=="result-return"){if(attackResult!=null)ForgeNavigation.Go(ForgeNavigation.Forge);return;}
             if(id=="back") {ForgeNavigation.Go(page==ForgePage.Forge?ForgeNavigation.Mining:page==ForgePage.Battle&&attackResult==null?ForgeNavigation.Map:ForgeNavigation.Forge);return;}
-            if(id=="close-panel"){Modal=null;if(itemsPanel!=null)itemsPanel.gameObject.SetActive(false);if(shopPanel!=null)shopPanel.gameObject.SetActive(false);if(codexPanel!=null)codexPanel.gameObject.SetActive(false);Refresh();return;}
+            if(id=="close-panel"){Modal=null;if(itemsPanel!=null)itemsPanel.gameObject.SetActive(false);if(shopPanel!=null)shopPanel.gameObject.SetActive(false);if(codexPanel!=null)codexPanel.gameObject.SetActive(false);if(energyHelpPanel!=null)energyHelpPanel.gameObject.SetActive(false);Refresh();return;}
+            if(id=="energy-help"){if(energyHelpPanel==null)BuildEnergyHelp();Modal="energy-help";energyHelpPanel.gameObject.SetActive(true);Refresh();return;}
             if(id=="items"||id=="shop"){if(itemsPanel==null)BuildItemPanels();Modal=id;itemsPanel.gameObject.SetActive(id=="items");shopPanel.gameObject.SetActive(id=="shop");Refresh();return;}
             if(id=="hunt"){ForgeNavigation.Go(ForgeNavigation.Map);return;}
             if(id=="codex"){ForgeNavigation.Go(ForgeNavigation.Codex);return;}
@@ -333,7 +353,7 @@ namespace DigDeep.Forge
                 status.text=result.protectedResult?"스크롤이 검을 지켰어요. 강화 유지!":result.outcome==EnhancementOutcome.Success?"강화 성공!":result.outcome==EnhancementOutcome.Damage?"손상 · 강화 단계가 1 내려갔어요.":result.outcome==EnhancementOutcome.Destroy?"파괴 · 0강 철검으로 다시 시작해요.":"강화 실패 · 단계 유지";return;
             }
             if(id=="attack"&&attackResult==null&&Session.Attack(out var hit))
-            {attackResult=hit;battleOutcomePlate.gameObject.SetActive(true);attackVisualFinished=false;lastDisplayedHealth=-1;maximumHealth=hit.monster.health.ToString("0.##");attackStarted=Time.unscaledTime;busyUntil=attackStarted+1.1f;resultTitle.text="";return;}
+            {attackResult=hit;battleRulePlate.gameObject.SetActive(false);battleOutcomePlate.gameObject.SetActive(true);attackVisualFinished=false;lastDisplayedHealth=-1;maximumHealth=hit.monster.health.ToString("0.##");attackStarted=Time.unscaledTime;busyUntil=attackStarted+1.1f;resultTitle.text="";return;}
         }
         RectTransform Panel(string name,string title)
         {
@@ -348,8 +368,8 @@ namespace DigDeep.Forge
         {rect.GetWorldCorners(corners);var a=Root.InverseTransformPoint(corners[1]);var b=Root.InverseTransformPoint(corners[3]);return new Rect(a.x+240,427-a.y,b.x-a.x,a.y-b.y);}
         bool IsInModal(ActionTarget a)
         {
-            if(Modal==null)return !Under(a,itemsPanel)&&!Under(a,shopPanel)&&!Under(a,codexPanel)&&!Under(a,confirmPanel);
-            var layer=Modal=="confirm"?confirmPanel:Modal=="items"?itemsPanel:Modal=="shop"?shopPanel:codexPanel;
+            if(Modal==null)return !Under(a,itemsPanel)&&!Under(a,shopPanel)&&!Under(a,codexPanel)&&!Under(a,confirmPanel)&&!Under(a,energyHelpPanel);
+            var layer=Modal=="confirm"?confirmPanel:Modal=="items"?itemsPanel:Modal=="shop"?shopPanel:Modal=="energy-help"?energyHelpPanel:codexPanel;
             return Under(a,layer);
         }
         static bool Under(ActionTarget a,Transform layer)=>layer!=null&&a.Image.transform.IsChildOf(layer);
@@ -397,7 +417,7 @@ namespace DigDeep.Forge
             if(page==ForgePage.Codex)return true;
             if(name=="Money"||name=="Energy"||name=="Sword level"||name=="Page title"||name.StartsWith("Map ")||name=="Enemy name"||name=="Enemy health"||name=="Attack result"||name.StartsWith("Enhance money")||name.StartsWith("Enhance energy"))return true;
             for(var t=parent;t!=null&&t!=Root;t=t.parent)
-                if(t.name=="Items panel"||t.name=="Shop panel"||t.name=="Item confirmation"||t.name=="Codex detail"||t.GetComponent<JournalImage>() is JournalImage j&&(j.Kind==JournalKind.Sheet||j.Kind==JournalKind.Slot||j.Kind==JournalKind.Book||j.Kind==JournalKind.PaperButton))return true;
+                if(t.name=="Items panel"||t.name=="Energy help panel"||t.name=="Shop panel"||t.name=="Item confirmation"||t.name=="Codex detail"||t.GetComponent<JournalImage>() is JournalImage j&&(j.Kind==JournalKind.Sheet||j.Kind==JournalKind.Slot||j.Kind==JournalKind.Book||j.Kind==JournalKind.PaperButton))return true;
             return false;
         }
         Text Label(Transform parent,string name,Rect r,string text,int size,Color color,TextAnchor align=TextAnchor.MiddleLeft)
